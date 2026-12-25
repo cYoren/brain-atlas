@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Brain Atlas in research or teaching, please cite it as below, and cite the original papers for every map you use."
+title: "Brain Atlas"
+type: software
+authors:
+  - family-names: Marcelino
+    given-names: Gustavo César Sola Barreto
+    alias: cYoren
+    website: "https://github.com/cYoren"
+repository-code: "https://github.com/cYoren/brain-atlas"
+url: "https://cyoren.github.io/brain-atlas/"
+abstract: "Interactive 3D brain atlas of published brain maps of disorders and behavior. Each map is drawn on the same cortex and linked to its paper and source files."
+license: Apache-2.0
+version: "1.0.0"
+date-released: 2026-12-25
+keywords:
+  - brain atlas
+  - neuroimaging
+  - neuroscience
+  - 3D visualization
+  - brain mapping
+  - lesion network mapping
+  - TMS
+  - DBS

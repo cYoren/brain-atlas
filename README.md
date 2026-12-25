@@ -1,7 +1,7 @@
 # Brain Atlas
 
 [![Open the live atlas](https://img.shields.io/badge/open-cyoren.github.io%2Fbrain--atlas-6a35f0)](https://cyoren.github.io/brain-atlas/)
-[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6a35f0)](LICENSE)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-6a35f0)](LICENSE)
 
 **Brain Atlas is an interactive 3D brain atlas of published brain maps.** See where depression, Parkinson's disease, OCD and other disorders and behaviors show up on one cortex you can turn, with every map linked to its paper and source files.
 
@@ -64,8 +64,16 @@ Open http://localhost:8000.
 - `data/`: maps, cards, voxel volumes, connectome and parcellation
 - `tms/`: TMS studies and sites tables
 
+## Use it in research
+
+Brain Atlas is a research tool and a renderer of published brain maps. Use it to find and show where a paper's map falls on the cortex, to compare maps across studies, or to check which studies found something at a point.
+
+If Brain Atlas or a map rendered in it helps your paper, poster or teaching, cite Brain Atlas with the metadata in [`CITATION.cff`](CITATION.cff), and cite the original paper of every map you use. Each map's paper, authors and licence are under **About this map** in the app.
+
+Apache License 2.0 with a [`NOTICE`](NOTICE) file: use, modify and redistribute it, including commercially, as long as you keep the copyright and NOTICE attribution and state what changed.
+
 ## Licence
 
-Code: GNU Affero General Public License v3.0 (see `LICENSE`). `vendor/` keeps its own notices (three.js MIT, d3 ISC). `fonts/` is SIL OFL 1.1. The bundled maps, atlases and templates keep the licences of their sources; the in-app Licences section lists them.
+Code: Apache License 2.0 (see `LICENSE` and `NOTICE`). `vendor/` keeps its own notices (three.js MIT, d3 ISC). `fonts/` is SIL OFL 1.1. The bundled maps, atlases and templates keep the licences of their sources; the in-app Licences section lists them.
 
 Research tool, not for clinical decisions.

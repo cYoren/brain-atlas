@@ -1,4 +1,4 @@
-/*! Brain Atlas. AGPL-3.0 licence: see LICENSE. */
+/*! Brain Atlas. Apache-2.0 licence: see LICENSE and NOTICE. */
 // The (i) buttons: one small box that says what a term means and how to read it here. The words live in data/glossary.json.
 (() => {
   "use strict";
