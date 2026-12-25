@@ -239,6 +239,7 @@
   function unitOf(m, note, category) {
     const t = String(note || "");
     if (/^R-map/.test(t)) return ["Correlation with outcome, R", "R"];
+    if (/^Partial correlation/.test(t)) return ["Partial correlation, r", "r"];
     if (/^Cohen's d/.test(t)) return ["Effect size, Cohen’s d", "d"];
     if (/^ALE/i.test(t)) return /^ALE z/i.test(t) ? ["ALE z-score", "z"] : ["ALE statistic", ""];
     if (/^z, FDR/.test(t) || "Z map" === m.map_type) return ["z-score", "z"];
