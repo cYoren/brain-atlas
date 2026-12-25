@@ -3252,17 +3252,14 @@
         "",
       ) || '<tr><td colspan="3">Every listed group has a map here.</td></tr>');
   }
-  const Ra = ["maps", "explorer", "yoked", "favorites", "index", "metascience", "tms", "decimate", "ephys"],
+  const Ra = ["maps", "explorer", "yoked", "favorites", "index", "metascience", "tms", "decimate"],
     Pa = (e) => ("favorites" === e ? "maps" : e);
-  let Oa = !1;
-  const za = () => !!window.AtlasEphys?.ready;
   function ja(a) {
     (c || (a = "decimate"),
-      "ephys" !== a || za() ? (Oa = !1) : ((Oa = !0), (a = "maps")),
       (Ra.includes(a) && ("yoked" !== a || ze)) || (a = c ? "maps" : "decimate"),
       "explorer" !== a && ft(),
       (u.tab = a),
-      c && !Oa && d.set("tab", a),
+      c && d.set("tab", a),
       Ue(),
       t('#tabs [role="tab"]').forEach((e) => {
         const t = e.dataset.tab === a;
@@ -3272,11 +3269,11 @@
       "decimate" === a
         ? (e(".brand .name").removeAttribute("role"), e(".brand .name").removeAttribute("aria-level"))
         : (e(".brand .name").setAttribute("role", "heading"), e(".brand .name").setAttribute("aria-level", "1")),
-      (e("#toolsbtn").hidden = "metascience" === a || "index" === a || "ephys" === a || "decimate" === a),
-      ["maps", "explorer", "yoked", "index", "metascience", "tms", "decimate", "ephys"].forEach((t) => {
+      (e("#toolsbtn").hidden = "metascience" === a || "index" === a || "decimate" === a),
+      ["maps", "explorer", "yoked", "index", "metascience", "tms", "decimate"].forEach((t) => {
         e("#tab-" + t).hidden = t !== Pa(a);
       }),
-      (e(".hud .toolbar").hidden = "metascience" === a || "index" === a || "ephys" === a || "decimate" === a));
+      (e(".hud .toolbar").hidden = "metascience" === a || "index" === a || "decimate" === a));
     const n = "favorites" === a;
     ((e("#who").closest(".tgroup").hidden = !(n || "maps" === a)),
       (e("#preset").closest(".tgroup").hidden = "explorer" === a || "yoked" === a || "tms" === a),
@@ -3308,16 +3305,12 @@
             });
           }
         })(),
-      "ephys" === a && window.AtlasEphys.show(),
       "decimate" === a && window.AtlasDecimate && window.AtlasDecimate.show(),
       "tms" === a && window.AtlasTMS && window.AtlasTMS.show(),
       window.scrollTo(0, 0),
       Nt());
   }
-  (document.addEventListener("atlas:ephys", () => {
-    ((e('#tabs [data-tab="ephys"]').hidden = !1), Oa && ja("ephys"));
-  }),
-    (async function () {
+  ((async function () {
       c && X("Loading brain data…");
       try {
         const [t, n, o, r, s] = await Promise.all(

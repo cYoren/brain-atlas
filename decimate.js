@@ -64,7 +64,7 @@
     for (const t in u) t in e && (m[t] = e[t]);
     (e.map && ((f = !0), (v = String(e.map)), (m.map = "")),
       "offset" === m.elec && (m.elec = "beams"),
-      (m.tractSrc && !String(m.tractSrc).startsWith("ephys:")) || (m.tractSrc = "all"),
+      m.tractSrc || (m.tractSrc = "all"),
       0.5 === e.talpha && "all" === m.tractSrc && (m.talpha = u.talpha),
       700 === e.connN && "all" === m.tractSrc && (m.connN = u.connN));
   } catch (e) {}
