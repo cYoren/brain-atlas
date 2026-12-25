@@ -19,6 +19,8 @@ Open http://localhost:8000.
 - `app.js`: main app (Grid, Map detail, Compare two, Favorites, Search, Metascience) and the map picker
 - `decimate.js`: Explore, the 3D view visitors open on
 - `tms.js`: the TMS targets view
+- `study.js`, `data/regions.json`: the Study view: 62 parts of the brain step by step, and the quiz; every fact lists its sources
+- `data/deep.json`: surfaces of the deep parts, made from the Harvard-Oxford atlas by `scripts/deep_structures.py`
 - `glossary.js`, `data/glossary.json`: the (i) buttons and the words they explain, each with its source
 - `data/plain.json`: one plain sentence per map, and what the two ends of its color bar stand for
 - `dither.js`: the turning brain in dots shown while the maps load and in About; decoration only, it carries no data. `data/brain-lite.json` is its small mesh, `brain-still.png` its still for browsers without WebGL
