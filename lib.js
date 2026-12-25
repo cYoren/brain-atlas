@@ -1,4 +1,4 @@
-/*! Brain Atlas. MIT licence: see LICENSE. */
+/*! Brain Atlas. Apache-2.0 licence: see LICENSE and NOTICE. */
 !(function (t) {
   "use strict";
   const e = [

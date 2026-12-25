@@ -1,4 +1,4 @@
-/*! Brain Atlas. MIT licence: see LICENSE. */
+/*! Brain Atlas. Apache-2.0 licence: see LICENSE and NOTICE. */
 // Study: the same brain without a map. Pick a part, read it one step at a time, then test yourself.
 // Every sentence comes from data/regions.json, where each one lists its sources; this file adds no facts of its own.
 (() => {
