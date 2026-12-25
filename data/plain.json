@@ -1,0 +1,786 @@
+{
+ "_about": "Plain words for each map. says: one sentence on what is colored. cool, warm: what the two ends of the color bar stand for. low: the dark end of a pathway bar, where dark lines carry the opposite meaning. terms: glossary ids, the kind of map first.",
+ "maps": {
+  "1014542": {
+   "says": "The small spot connected to all 12 brain injuries after which people could no longer picture things in their mind.",
+   "warm": "Stronger link to these injuries",
+   "terms": [
+    "lnm",
+    "connectome",
+    "fdr"
+   ]
+  },
+  "9000094": {
+   "says": "Areas connected to sites where stimulation went with better memory for words, and to lesions that went with worse memory.",
+   "cool": "Linked to worse memory",
+   "warm": "Linked to better memory",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "9000095": {
+   "says": "Predicted stimulation sites for word memory, scored by how closely each area's connections match a network linked to memory change.",
+   "cool": "Predicted worse memory target",
+   "warm": "Predicted better memory target",
+   "terms": [
+    "target",
+    "connectome"
+   ]
+  },
+  "901039": {
+   "says": "White matter pathways that run through lesions followed by new criminal behavior more than through other lesions.",
+   "warm": "Stronger link to crime",
+   "terms": [
+    "lnm",
+    "tract",
+    "t"
+   ]
+  },
+  "901040": {
+   "says": "White matter pathways that run through lesions followed by violent crime more than through other lesions.",
+   "warm": "Stronger link to violence",
+   "terms": [
+    "lnm",
+    "tract",
+    "t"
+   ]
+  },
+  "899080": {
+   "says": "Areas connected more to lesions followed by psychosis, or more to lesions followed by other symptoms.",
+   "cool": "Linked to other symptoms",
+   "warm": "Linked to psychosis",
+   "terms": [
+    "lnm",
+    "t",
+    "connectome"
+   ]
+  },
+  "899144": {
+   "says": "Areas connected to brain lesions after which people became more, or less, intensely involved in politics.",
+   "cool": "Linked to more political involvement",
+   "warm": "Linked to less political involvement",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "9000030": {
+   "says": "Pathways whose stimulation in Parkinson's disease went with more, or less, overall improvement in mood, thinking and behavior.",
+   "warm": "More overall improvement",
+   "low": "Less overall improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000031": {
+   "says": "Pathways whose stimulation in Parkinson's disease went with better mood and thinking but more impulsiveness, or with the reverse.",
+   "warm": "Better mood, more impulsive",
+   "low": "Worse mood, less impulsive",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000032": {
+   "says": "Pathways whose stimulation in Parkinson's disease went with better, or worse, scores on thinking tests.",
+   "warm": "Better thinking scores",
+   "low": "Worse thinking scores",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000033": {
+   "says": "Pathways whose stimulation in Parkinson's disease went with more empathy but worse impulse control, or with the reverse.",
+   "warm": "More empathy, worse impulse control",
+   "low": "Less empathy, better impulse control",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000009": {
+   "says": "Spots in and around the subthalamic nucleus, deep in the brain, where stimulation went with better, or worse, results in people with dystonia.",
+   "cool": "Worse outcome",
+   "warm": "Better outcome",
+   "terms": [
+    "sweetspot",
+    "dbs",
+    "r"
+   ]
+  },
+  "9000010": {
+   "says": "Spots in and around the subthalamic nucleus, deep in the brain, where stimulation went with better, or worse, results in people with Parkinson's disease.",
+   "cool": "Worse outcome",
+   "warm": "Better outcome",
+   "terms": [
+    "sweetspot",
+    "dbs",
+    "r"
+   ]
+  },
+  "9000011": {
+   "says": "Spots in and around the subthalamic nucleus, deep in the brain, where stimulation went with better, or worse, results in people with Tourette syndrome.",
+   "cool": "Worse outcome",
+   "warm": "Better outcome",
+   "terms": [
+    "sweetspot",
+    "dbs",
+    "r"
+   ]
+  },
+  "9000012": {
+   "says": "Spots in and around the subthalamic nucleus, deep in the brain, where stimulation went with better, or worse, results in people with obsessive-compulsive disorder.",
+   "cool": "Worse outcome",
+   "warm": "Better outcome",
+   "terms": [
+    "sweetspot",
+    "dbs",
+    "r"
+   ]
+  },
+  "9000021": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with dystonia.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000022": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with Parkinson's disease.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000023": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with Tourette syndrome.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000024": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with obsessive-compulsive disorder.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "795500": {
+   "says": "Areas connected to brain lesions that left people unaware of their vision loss, or unaware of their weakness.",
+   "cool": "Unaware of weakness",
+   "warm": "Unaware of vision loss",
+   "terms": [
+    "lnm",
+    "t",
+    "connectome"
+   ]
+  },
+  "840244": {
+   "says": "Areas connected to multiple sclerosis lesions in people with worse, or better, memory for words.",
+   "cool": "Linked to better memory",
+   "warm": "Linked to worse memory",
+   "terms": [
+    "lnm",
+    "t",
+    "connectome"
+   ]
+  },
+  "9000006": {
+   "says": "Areas connected to the spots where gray matter is smaller across six psychiatric conditions, estimated from healthy people's scans.",
+   "cool": "Opposite activity to shrunken areas",
+   "warm": "Connected to shrunken areas",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "9000078": {
+   "says": "The small deep area where deep brain stimulation went with the most relief of essential tremor.",
+   "warm": "More tremor relief",
+   "terms": [
+    "sweetspot",
+    "dbs"
+   ]
+  },
+  "9000045": {
+   "says": "How much each area of the cortex shares in the thinning seen across 13 brain conditions.",
+   "cool": "Less shared thinning",
+   "warm": "More shared thinning",
+   "terms": [
+    "meta",
+    "pc",
+    "enigma"
+   ]
+  },
+  "9000028": {
+   "says": "Pathways near the fornix, a memory tract, whose stimulation went with better thinking scores in people with mild Alzheimer's disease.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000026": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with dystonia across much of the body.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000027": {
+   "says": "Pathways whose deep brain stimulation went with improvement in people with dystonia of the neck.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000076": {
+   "says": "Pathways that run through the spot, low in the front of the brain, stimulated in people with depression.",
+   "warm": "More lines here",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "787858": {
+   "says": "Which depression symptoms magnetic stimulation at each spot is predicted to ease more: low mood, or anxiety and body symptoms.",
+   "cool": "Predicted: eases low mood more",
+   "warm": "Predicted: eases anxiety more",
+   "terms": [
+    "target",
+    "tms",
+    "connectome"
+   ]
+  },
+  "787859": {
+   "says": "Areas connected to brain injuries that went with more, or less, depression. Stimulating spots connected to the “more” areas eased it.",
+   "cool": "Linked to less depression",
+   "warm": "Linked to more depression",
+   "terms": [
+    "lnm",
+    "t",
+    "connectome"
+   ]
+  },
+  "787866": {
+   "says": "Areas connected to multiple sclerosis lesions in people with more, or less, depression.",
+   "cool": "Linked to less depression",
+   "warm": "Linked to more depression",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "886976": {
+   "says": "Areas connected to war injuries in the brain that were followed by post-traumatic stress more, or less, often.",
+   "cool": "Linked to less post-traumatic stress",
+   "warm": "Linked to more post-traumatic stress",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "1082165": {
+   "says": "Areas connected to brain injuries that went with more, or less, lasting anxiety. Stimulating spots connected to the “more” areas eased it.",
+   "cool": "Linked to less anxiety",
+   "warm": "Linked to more anxiety",
+   "terms": [
+    "lnm",
+    "tms",
+    "connectome"
+   ]
+  },
+  "1082166": {
+   "says": "Areas connected to brain lesions that were followed by the slowness, stiffness and tremor typical of Parkinson's disease.",
+   "cool": "Opposite activity to these lesions",
+   "warm": "Connected to these lesions",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  },
+  "9000034": {
+   "says": "Average differences in cortex thickness and deep brain size between people with depression and people without it. Even the strongest are very small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000035": {
+   "says": "Average differences in cortex thickness and deep brain size between people with schizophrenia and people without it. The strongest are medium in size.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000036": {
+   "says": "Average differences in cortex thickness and deep brain size between people with bipolar disorder and people without it. Even the strongest are small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000037": {
+   "says": "Average differences in cortex thickness and deep brain size between people with obsessive-compulsive disorder and people without it. Even the strongest are very small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000038": {
+   "says": "Average differences in cortex thickness and deep brain size between people with autism and people without it. Even the strongest are small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000039": {
+   "says": "Average differences in cortex thickness and deep brain size between people with ADHD and people without it. Even the strongest are very small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000040": {
+   "says": "Average differences in cortex thickness and deep brain size between people with epilepsy and people without it. Even the strongest are small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000041": {
+   "says": "Average differences in cortex thickness between people with Parkinson's disease and people without it. Even the strongest are very small.",
+   "cool": "Thinner",
+   "warm": "Thicker",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000042": {
+   "says": "Average differences in cortex thickness and deep brain size between people with anorexia nervosa and people without it. The strongest are large.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000043": {
+   "says": "Average differences in cortex thickness and deep brain size between people with 22q11.2 deletion syndrome and people without it. The strongest are large.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000044": {
+   "says": "Average differences in cortex thickness and deep brain size between people with antisocial behavior and people without it. Even the strongest are very small.",
+   "cool": "Thinner or smaller",
+   "warm": "Thicker or larger",
+   "terms": [
+    "enigma",
+    "d",
+    "coverage"
+   ]
+  },
+  "9000029": {
+   "says": "A pathway from the cortex to a deep movement hub whose stimulation went with improvement in people with Parkinson's disease.",
+   "warm": "Stronger link to improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000025": {
+   "says": "Pathways whose deep brain stimulation went with more, or less, improvement in people with obsessive-compulsive disorder.",
+   "warm": "More improvement",
+   "low": "Less improvement",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "9000015": {
+   "says": "Where studies agree that people with psychiatric disorders show more, or less, activity than others during emotional tasks.",
+   "cool": "Less activity in patients",
+   "warm": "More activity in patients",
+   "terms": [
+    "meta",
+    "ale",
+    "z"
+   ]
+  },
+  "9000059": {
+   "says": "A pathway from the midbrain to the front of the brain, used as a deep brain stimulation target for depression.",
+   "warm": "More lines here",
+   "terms": [
+    "tract",
+    "streamline",
+    "target"
+   ]
+  },
+  "9000080": {
+   "says": "The pathway from the cerebellum through the midbrain to the thalamus, a deep brain stimulation target for tremor.",
+   "warm": "More lines here",
+   "terms": [
+    "tract",
+    "streamline",
+    "target"
+   ]
+  },
+  "9000077": {
+   "says": "Areas connected to brain lesions that were followed by relief of essential tremor, estimated from healthy people's scans.",
+   "warm": "Stronger link to tremor relief",
+   "terms": [
+    "lnm",
+    "prob",
+    "connectome"
+   ]
+  },
+  "9000017": {
+   "says": "A pattern learned from brain scans: activity at each spot raises or lowers the prediction of pain.",
+   "cool": "Lowers predicted pain",
+   "warm": "Raises predicted pain",
+   "terms": [
+    "signature",
+    "weight"
+   ]
+  },
+  "9000079": {
+   "says": "The small area of the left thalamus where a planned ultrasound lesion went with the most relief of essential tremor.",
+   "warm": "More tremor relief",
+   "terms": [
+    "sweetspot"
+   ]
+  },
+  "9000067": {
+   "says": "Where electrodes most likely sat, in the nucleus accumbens, in deep brain stimulation studies of addiction.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000068": {
+   "says": "Where electrodes most likely sat, beside the fornix, in deep brain stimulation studies of Alzheimer's disease.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000069": {
+   "says": "Where electrodes most likely sat, in the globus pallidus, in deep brain stimulation studies of dystonia.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000070": {
+   "says": "Where electrodes most likely sat, in the thalamus, in deep brain stimulation studies of essential tremor.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000071": {
+   "says": "Where electrodes most likely sat, just below the front of the corpus callosum, in deep brain stimulation studies of depression.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000072": {
+   "says": "Where electrodes most likely sat, in the front of the internal capsule, in deep brain stimulation studies of obsessive-compulsive disorder.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000073": {
+   "says": "Where electrodes most likely sat, in the nucleus accumbens, in deep brain stimulation studies of obsessive-compulsive disorder.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000074": {
+   "says": "Where electrodes most likely sat, in the subthalamic nucleus, in deep brain stimulation studies of Parkinson's disease.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000075": {
+   "says": "Where electrodes most likely sat, in the thalamus, in deep brain stimulation studies of Tourette syndrome.",
+   "warm": "More likely electrode site",
+   "terms": [
+    "target",
+    "prob",
+    "dbs"
+   ]
+  },
+  "9000014": {
+   "says": "Where studies agree that people with psychiatric disorders show more, or less, activity in tasks needing focus and self-control.",
+   "cool": "Less activity in patients",
+   "warm": "More activity in patients",
+   "terms": [
+    "meta",
+    "ale",
+    "z"
+   ]
+  },
+  "9000013": {
+   "says": "The three areas where gray matter is smaller, on average, across six kinds of psychiatric diagnosis.",
+   "warm": "Smaller across diagnoses",
+   "terms": [
+    "meta",
+    "mask",
+    "ale"
+   ]
+  },
+  "12156": {
+   "says": "Where scan studies agree that people with Alzheimer's disease show less activity than others while remembering.",
+   "warm": "More agreement: less activity",
+   "terms": [
+    "meta",
+    "ale"
+   ]
+  },
+  "9000016": {
+   "says": "A pattern learned from brain scans: activity at each spot raises or lowers the predicted distress from viewing unpleasant pictures.",
+   "cool": "Lowers predicted distress",
+   "warm": "Raises predicted distress",
+   "terms": [
+    "signature",
+    "weight"
+   ]
+  },
+  "9000500": {
+   "says": "The four pathways shared by people whose depression improved with deep brain stimulation, redrawn from the published description.",
+   "warm": "Each color: one pathway",
+   "terms": [
+    "tract",
+    "streamline",
+    "dbs"
+   ]
+  },
+  "24849": {
+   "says": "Where scan studies agree that brain structure differs, in either direction, between people with autism and people without it.",
+   "warm": "More agreement on a difference",
+   "terms": [
+    "meta",
+    "ale"
+   ]
+  },
+  "12084": {
+   "says": "Where scan studies of long-lasting nerve pain agree in reporting brain activity.",
+   "warm": "More agreement between studies",
+   "terms": [
+    "meta",
+    "ale"
+   ]
+  },
+  "9000046": {
+   "says": "Where brain scan papers that often use the words “major depression” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000047": {
+   "says": "Where brain scan papers that often use the word “anxiety” report activity more than other papers do.",
+   "cool": "Fewer reports",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000048": {
+   "says": "Where brain scan papers that often use the word “PTSD” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000049": {
+   "says": "Where brain scan papers that often use the words “obsessive compulsive” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000050": {
+   "says": "Where brain scan papers that often use the word “addiction” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000051": {
+   "says": "Where brain scan papers that often use the word “Parkinson” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000052": {
+   "says": "Where brain scan papers that often use the word “Alzheimer” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000053": {
+   "says": "Where brain scan papers that often use the word “autism” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000054": {
+   "says": "Where brain scan papers that often use the word “ADHD” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000055": {
+   "says": "Where brain scan papers that often use the word “bipolar” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000056": {
+   "says": "Where brain scan papers that often use the word “epilepsy” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000057": {
+   "says": "Where brain scan papers that often use the words “chronic pain” report activity more than other papers do.",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "9000058": {
+   "says": "Where brain scan papers that often use the word “pain” report activity more than other papers do.",
+   "cool": "Fewer reports",
+   "warm": "More reports",
+   "terms": [
+    "neurosynth",
+    "fdr",
+    "z"
+   ]
+  },
+  "889224": {
+   "says": "Areas connected to the scattered spots where gray matter is smaller in people with schizophrenia, estimated from healthy people's scans.",
+   "warm": "Connected to shrunken areas",
+   "terms": [
+    "lnm",
+    "mask",
+    "connectome"
+   ]
+  },
+  "9000005": {
+   "says": "Areas connected to the spots where gray matter is smaller in substance use disorders, estimated from healthy people's scans.",
+   "cool": "Opposite activity to shrunken areas",
+   "warm": "Connected to shrunken areas",
+   "terms": [
+    "lnm",
+    "connectome"
+   ]
+  }
+ }
+}
