@@ -284,9 +284,7 @@
         year: a.year,
         paper_title: a.paper_title,
         abstract: o,
-        sources: (a.metadata.image.data_sources || []).map((e) =>
-          "PhD work dashboard (Engaged tracts panel)" === e.label ? { ...e, label: "Tiruvadi et al. 2022, medRxiv", detail: "engaged streamlines, prepared for this atlas" } : e,
-        ),
+        sources: a.metadata.image.data_sources || [],
       };
     }
     const i = "disorder" === e.kind ? e.key : null;
