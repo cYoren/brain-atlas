@@ -781,6 +781,89 @@
     "lnm",
     "connectome"
    ]
+  },
+  "23670": {
+   "says": "Areas where brain activity during reward anticipation differs between healthy controls and people with substance or gambling addiction across 25 fMRI studies.",
+   "warm": "Stronger in controls than addiction",
+   "terms": [
+    "meta",
+    "z"
+   ],
+   "cool": "Stronger in addiction than controls"
+  },
+  "279718": {
+   "says": "Areas more active in people with PTSD than in controls while recalling trauma-related memories, pooled across published fMRI studies.",
+   "warm": "More active in PTSD",
+   "terms": [
+    "meta",
+    "z"
+   ]
+  },
+  "441965": {
+   "says": "Areas where whole-brain resting-state connectivity is higher or lower in people with acute anorexia nervosa compared to healthy controls.",
+   "warm": "Higher connectivity in anorexia",
+   "terms": [
+    "t",
+    "connectome"
+   ],
+   "cool": "Lower connectivity in anorexia"
+  },
+  "459291": {
+   "says": "Areas where brain activity during memory encoding differs between people with left temporal lobe epilepsy and healthy controls.",
+   "warm": "Stronger in left TLE",
+   "terms": [
+    "t"
+   ],
+   "cool": "Stronger in controls"
+  },
+  "127875": {
+   "says": "Areas where brain activity changes differently during stimulus-response learning in adults with ADHD compared to neurotypical controls.",
+   "warm": "Higher in ADHD contrast",
+   "terms": [
+    "z"
+   ],
+   "cool": "Higher in neurotypical contrast"
+  },
+  "58489": {
+   "says": "Areas whose functional connection to the left amygdala shifts most strongly between manic and depressed mood phases in adults with bipolar disorder.",
+   "warm": "Stronger shift across mood phases",
+   "terms": [
+    "connectome"
+   ]
+  },
+  "45463": {
+   "says": "Areas consistently activated by learned threat cues (warm) or safety cues (cool) across 27 human fear-conditioning fMRI studies.",
+   "warm": "More active for threat cue (CS+)",
+   "terms": [
+    "meta",
+    "z"
+   ],
+   "cool": "More active for safety cue (CS-)"
+  },
+  "887584": {
+   "says": "Pattern of voxel weights that predicts how pleasant an experience feels across pictures, tastes and monetary rewards.",
+   "warm": "Predicts higher pleasure",
+   "terms": [
+    "signature",
+    "weight"
+   ],
+   "cool": "Predicts lower pleasure"
+  },
+  "3190": {
+   "says": "Areas that ramp up under higher working-memory load (2-back vs 0-back) and default-mode areas that quiet down, across 486 Human Connectome Project participants.",
+   "warm": "More active under 2-back load",
+   "terms": [
+    "z"
+   ],
+   "cool": "Less active under 2-back load"
+  },
+  "3142": {
+   "says": "Areas more active when listening to stories (warm) versus solving math problems (cool) across 486 Human Connectome Project participants.",
+   "warm": "More active for stories",
+   "terms": [
+    "z"
+   ],
+   "cool": "More active for math"
   }
  }
 }
