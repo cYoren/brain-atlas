@@ -4,61 +4,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brain Atlas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:ital,wght@0,500;0,600;1,400&display=swap">
+<title>Brain Atlas: published brain maps of disorders and behavior, in 3D</title>
+<meta name="description" content="See where depression, OCD, Parkinson's and other conditions show up in the brain. 84 published maps on one 3D cortex, each with its paper, peaks and sources.">
+<meta name="theme-color" content="#111015">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-tab="decimate">
+<script>/* before first paint: visitors see Explore, ?staging opens every view */ if (!/[?&]staging\b/.test(location.search)) document.body.classList.add("decimate-only");</script>
 
+<a class="skip" href="#main">Skip to the atlas</a>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <div class="wrap">
   <div class="hud">
     <header class="command">
-      <div class="brand"><span class="name">Brain Atlas</span><span class="tagline">Maps and Territories</span></div>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="m1" cx="16" cy="16" rx="14.4" ry="7.4" transform="rotate(-28 16 16)"/><ellipse class="m2" cx="16" cy="16" rx="11" ry="4.8" transform="rotate(-28 16 16)"/><circle class="m3" cx="16" cy="16" r="6.6"/><circle class="m4" cx="16" cy="16" r="3.4"/></svg>
+        <span class="name">Brain Atlas</span>
+      </div>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Views">
         <button type="button" role="tab" data-tab="maps" aria-selected="true">Grid</button>
-        <button type="button" role="tab" data-tab="explorer" aria-selected="false">Explorer</button>
-        <button type="button" role="tab" data-tab="yoked" aria-selected="false" title="Two maps side by side, turned by one camera">Yoked</button>
+        <button type="button" role="tab" data-tab="explorer" aria-selected="false" title="One map in full: surface, slices and every value at a point">Map detail</button>
+        <button type="button" role="tab" data-tab="yoked" aria-selected="false" title="Two maps side by side, turned by one camera">Compare two</button>
         <button type="button" role="tab" data-tab="favorites" aria-selected="false">Favorites</button>
-        <button type="button" role="tab" data-tab="index" aria-selected="false">Index</button>
-        <button type="button" role="tab" data-tab="metascience" aria-selected="false">Metascience</button>
-        <button type="button" role="tab" data-tab="tms" aria-selected="false" title="Clinical rTMS targets and linear pushforward from any stimulation spot across all disease and behavior maps">TMS</button>
-        <button type="button" role="tab" data-tab="decimate" aria-selected="false" title="3D EEG + game-shaded disease-map cortex + tractography rendered together, with animated layer split and collapsible controls">Decimate</button>
+        <button type="button" role="tab" data-tab="index" aria-selected="false" title="Search every map, or list the strongest maps at a point">Search</button>
+        <button type="button" role="tab" data-tab="metascience" aria-selected="false" title="How much the published maps agree with each other">Metascience</button>
+        <button type="button" role="tab" data-tab="tms" aria-selected="false" title="Where rTMS trials aimed, and what a stimulation spot reaches across all maps">TMS targets</button>
+        <button type="button" role="tab" data-tab="decimate" aria-selected="false" title="Map, white matter and scalp sensors in one 3D view">Explore</button>
         <button type="button" role="tab" data-tab="ephys" aria-selected="false" hidden title="Prototype: scalp EEG response to SCC stimulation, with the engaged tracts">Ephys</button>
       </nav>
+      <button type="button" id="toolsbtn" class="infobtn toolsbtn" aria-expanded="false" aria-controls="toolbar">Display</button>
       <button type="button" id="propbtn" class="infobtn propbtn" hidden aria-pressed="true" title="Proprietary maps (not public, dotted borders): show or hide them everywhere, e.g. before showing Brain Atlas to others">Proprietary: shown</button>
-      <button type="button" id="infobtn" class="infobtn" aria-expanded="false" aria-controls="info">Info ▾</button>
+      <button type="button" id="infobtn" class="infobtn" aria-expanded="false" aria-controls="info">About</button>
     </header>
-    <div id="info" class="info" hidden>
+    <div id="info" class="info" role="region" aria-label="About Brain Atlas" hidden>
+      <div class="infohead"><h2>About Brain Atlas</h2><button type="button" class="iconbtn" id="infoclose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+      <p>Published brain maps of disorders and behaviors, drawn on the same 3D cortex so you can compare them. Each map keeps its authors’ values and links to its paper and source file.</p>
+      <p class="caution">For research and teaching. Not for clinical decisions.</p>
       <p class="stats" id="stats"></p>
+      <h3>Reading the colors</h3>
+      <p>Warm colors are positive values and cool colors are negative. What positive means depends on the study, so read each map’s sign note. Color is full at the 99.5th percentile of the map’s absolute values. Values weaker than the cutoff stay grey or leave only a faint tint.</p>
+      <h3 id="decinfoh">Explore</h3>
+      <p><b>Map</b> paints the chosen map on the cortex. <b>White matter</b> shows population-averaged pathways (HCP842) with clinical bundles in gold. <b>Sensors</b> shows 257 scalp EEG positions for orientation. No recording is loaded yet, so they carry no signal.</p>
+      <p>Click a peak, a stretch of cortex, a pathway or a sensor to list the studies, pathways and rTMS trials near it. <b>Pull apart</b> separates the layers. Drag to turn, scroll or pinch to zoom, or use the arrow keys and + and −.</p>
       <div class="non-dec">
       <h3>Grid</h3>
-      <p>Flagship maps from the field's leading groups, each as its authors published it and drawn the same way. Drag any brain to turn them all. Tract cards are always drawn as the old Tracts tab drew them: glass brain and streamlines, colored by weight. Click a card to open it in the Explorer, with its paper and data sources. The Grid shows one category (layer) at a time. The rail at the right goes through the layers: click or drag it, scroll the wheel over it, or use the arrow keys. The page does not move, and each disease keeps its position in every layer. ‹ › switches between several maps in one slot. Disorders and behaviors are separate blocks in every layer. <b>Categories</b>, <b>Disorders</b> and <b>Behaviors</b> choose what is shown. Groups with no usable map, and why, are listed in Metascience.</p>
-      <p>Threshold is a share of each card's 99.5th-percentile |value|. Smoothing (Gaussian FWHM) applies to Smooth glass; moving it switches to that view.</p>
-      <p><b>Parcellation</b> (Desikan-Killiany) draws the cortex in a toon look of its own: flat colors in light bands and ink outlines, over the map. <b>Colors</b> off keeps only the boundaries: the surface shows the map's own colors in the current Style, with the lobe and region lines on top. It starts at the six major lobes (thick outlines; region borders faint); <b>Highlight regions</b> switches to Regions (FreeSurfer's 68 regions and colors) and highlights a whole lobe or single regions, left or right, with one click. Highlighted parts keep their color and the rest turn grey (with Colors off, the other boundaries go faint). In the Explorer, hovering names the lobe or region under the pointer, shift-click highlights it, and the cursor line names the region at the cursor.</p>
-      <p><b>Style</b> shades Surface and Inflated: Toon (cel bands, ink outlines), Contours (a line every 10% of the map), Thermal (positive hot, negative cold), Hologram, and Burn (cortex below the threshold burns away; the map stays). Every change of render or style fades over about a second.</p>
-      <h3>Yoked</h3>
-      <p>Two maps side by side, as big as the Explorer's brain, each picked with its own <b>Switch map</b>. One camera turns both: drag either brain, and the <b>View</b> row under them sets both. <b>Swap sides</b> trades left and right. Render, Style, Parcellation and Threshold in the toolbar apply to both. A cell in Metascience's competing-maps grids opens its two maps here.</p>
+      <p>Flagship maps from the field’s leading groups, each as its authors published it and drawn the same way. Drag any brain to turn them all. Click a card to open it in Map detail. Tract cards are always a glass brain with streamlines, colored by weight.</p>
+      <p>The Grid shows one category at a time. The rail at the right moves through them: click or drag it, scroll over it, or use the arrow keys. Each disease keeps its place in every category. ‹ › switches between maps that share a slot. <b>Categories</b>, <b>Disorders</b> and <b>Behaviors</b> choose what is shown. Groups with no usable map, and why, are listed in Metascience.</p>
+      <h3>Display options</h3>
+      <p><b>Threshold</b> is a share of each card’s 99.5th-percentile |value|. <b>Smoothing</b> (Gaussian FWHM) applies to Smooth glass, and moving it switches to that view.</p>
+      <p><b>Style</b> shades Surface and Inflated: Toon (light bands, ink outlines), Contours (a line every 10% of the map), Thermal (positive hot, negative cold), Hologram, and Burn (cortex below the threshold burns away and the map stays).</p>
+      <p><b>Parcellation</b> (Desikan-Killiany) draws flat colors with ink outlines over the map. Turn <b>Colors</b> off to keep only the boundaries. It starts at the six major lobes. <b>Highlight regions</b> switches to FreeSurfer’s 68 regions and highlights a lobe or single regions, left or right. Highlighted parts keep their color and the rest turn grey. In Map detail, hovering names the region under the pointer and shift-click highlights it.</p>
+      <h3>Map detail</h3>
+      <p>One map in full. <b>Change map</b> picks another and <b>Method and notes</b> holds its method, value range and notes. The bars read every compared map at the cursor and show the strongest one per condition.</p>
+      <h3>Compare two</h3>
+      <p>Two maps side by side under one camera. <b>Swap sides</b> trades left and right. Brain, Appearance and Threshold apply to both. A cell in Metascience’s competing-maps grids opens its two maps here.</p>
       <h3>Favorites</h3>
-      <p>Your own cards side by side, for example your tracts against Mayberg's and chosen lesion network maps. <b>Choose cards</b> (or the Add slot) picks any card from the Grid. ‹ › or dragging a card by its title moves it; × removes it. Saved in this browser.</p>
-      <h3>Explorer and Index</h3>
-      <p>The Explorer focuses on the one map you opened; <b>Switch map</b> picks another, <b>Details</b> holds its method, value range and notes. Its brain has its own <b>View</b> row underneath; the toolbar's View row turns the Grid cards. Render, Style and Threshold apply to both. The bars read every compared map at the cursor and show, per condition, the strongest one. The Index tab searches every map in the index (swap in any map) and lists the strongest maps at a point; <b>Open</b> shows one in the Explorer, <b>Add to my set</b> adds it to the Explorer's comparison set.</p>
+      <p>Your own cards side by side, saved in this browser. <b>Choose cards</b> or the Add slot picks any card from the Grid. ‹ › or dragging a card by its title moves it, and × removes it.</p>
+      <h3>Search</h3>
+      <p>Searches every map in the index and lists the strongest maps at a point. <b>Open</b> shows one in Map detail. <b>Add to my set</b> adds it to the comparison set there.</p>
       <h3>Metascience</h3>
       <p>Similarity is |Pearson r| between two maps on the common grid (dense maps over their non-zero voxels, sparse ones over the whole brain). Studies code signs differently, so summaries ignore the sign. Read every number with its pair count.</p>
-      <p><b>All maps:</b> blocks on the diagonal are one group's maps against each other. A bright block of different diseases means the method produces a shared pattern regardless of disease. Click a cell to open its map.</p>
-      <p><b>Within an approach:</b> the lesion network mapping critique (van den Heuvel et al. 2026) predicts that one method's maps converge across disorders. A positive difference flags that pattern. Shared connectomes, templates and thresholds can produce it too, and thresholded (mostly empty) maps push correlations toward 0, so it is a flag, not a verdict. The connectome degree map is not compared yet.</p>
-      <p><b>Competing maps, disease by disease:</b> one grid per disease or dimension that two or more groups mapped. Rows and columns are its maps, numbered and grouped by group (lines split the groups); a cell is r, colored by |r|. Click a cell to see the two maps side by side in Yoked.</p>
-      <p><b>Group against group:</b> median |r| over all pairs of maps from two groups; the diagonal is a group against itself.</p>
-      <h3>TMS</h3>
-      <p>Shows where sham-controlled rTMS studies in the European evidence-based guidelines (Lefaucheur et al. 2014, 2020) aimed, per indication, alongside a <b>Linear pushforward</b> from any target spot across every indexed disease and behavior map. Click a guideline target, click anywhere on the cortex, drag the slices, or enter MNI coordinates to move the spot. Drive supports <b>Excitatory (+)</b>, <b>Inhibitory (−)</b>, and <b>Resection (⊘)</b> (cancer/surgical ablation cavity: maps directly +1 onto lesion network maps and −1 onto functional/stimulation/tract maps). In <b>Smooth glass</b> view, cortex inside the active target sphere forces full colored <b>Surface</b> rendering so local map details remain crisp inside the target window. Pin a baseline spot to compare differential pushforward Δy and cosine similarity.</p>
+      <p><b>All maps:</b> blocks on the diagonal are one group’s maps against each other. A bright block of different diseases means the method produces a shared pattern regardless of disease.</p>
+      <p><b>Within an approach:</b> the lesion network mapping critique (van den Heuvel et al. 2026) predicts that one method’s maps converge across disorders. A positive difference flags that pattern. Shared connectomes, templates and thresholds can produce it too, and thresholded (mostly empty) maps push correlations toward 0, so it is a flag, not a verdict. The connectome degree map is not compared yet.</p>
+      <p><b>Competing maps:</b> one grid per disease or dimension that two or more groups mapped. Rows and columns are its maps, grouped by group, and a cell is r, colored by |r|. Click a cell to compare the two.</p>
+      <p><b>Group against group:</b> median |r| over all pairs of maps from two groups. The diagonal is a group against itself.</p>
+      <h3>TMS targets</h3>
+      <p>Where sham-controlled rTMS studies in the European evidence-based guidelines (Lefaucheur et al. 2014, 2020) aimed, per indication, with a <b>Linear pushforward</b> from any spot across every indexed map. Click a target or the cortex, drag the slices, or enter MNI coordinates to move the spot. Drive can be <b>Excitatory (+)</b>, <b>Inhibitory (−)</b> or <b>Resection (⊘)</b> (a surgical cavity: +1 onto lesion network maps and −1 onto functional, stimulation and tract maps). Pin a baseline spot to compare the difference Δy and the cosine similarity.</p>
       </div>
-      <h3 id="decinfoh">Decimate</h3>
-      <p>A focused full-stage 3D view combining the <b>oscillatory state</b> (TBD; gray 257-ch MNI scalp sensor net), a stylized <b>disease map</b> (dropdown with <b>Cortex</b> and <b>Tracts</b> sections, shaded directly on the surface with Luminous PBR, Toon, Hologram, Contours, Thermal, Burn, and Glass shaders), and the <b>skeletal anchor</b> (dropdown across all available white matter tracts), with smooth animated splitting, full <b>literature references</b>, and <b>click-to-research</b>: click any map peak, cortical region, white-matter bundle, HCP842 pathway, or scalp sensor in 3D to pull up the relevant published studies, citations, DOIs, abstracts, connected regions, and clinical rTMS trials.</p>
     </div>
-  <div class="toolbar" role="toolbar" aria-label="Brain view controls">
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Brain view controls">
     <div class="tgroup">
       <span class="tlabel">Maps</span>
       <div class="seg" id="who">
@@ -70,7 +87,7 @@
       </div>
     </div>
     <div class="tgroup">
-      <span class="tlabel">Render</span>
+      <span class="tlabel">Brain</span>
       <div class="seg" id="mode">
         <button type="button" data-mode="surface" aria-pressed="true">Surface</button>
         <button type="button" data-mode="inflated" aria-pressed="false">Inflated</button>
@@ -78,6 +95,24 @@
         <button type="button" data-mode="smooth" aria-pressed="false" title="Glass brain with the smoothed map ray-marched as a glowing volume">Smooth glass</button>
       </div>
     </div>
+    <div class="tgroup">
+      <span class="tlabel">View</span>
+      <div class="seg" id="preset">
+        <button type="button" data-view="spin" aria-pressed="true">Spin</button>
+        <button type="button" data-view="left" aria-pressed="false">Left</button>
+        <button type="button" data-view="right" aria-pressed="false">Right</button>
+        <button type="button" data-view="lmed" aria-pressed="false" title="Left hemisphere, medial side">L medial</button>
+        <button type="button" data-view="rmed" aria-pressed="false" title="Right hemisphere, medial side">R medial</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+      </div>
+    </div>
+    <div class="tgroup">
+      <label class="tlabel" for="thr">Threshold</label>
+      <input id="thr" type="range" min="0.05" max="0.95" step="0.01" value="0.35">
+      <span id="thrv" class="mono">35%</span>
+    </div>
+    <details class="dropdown lookdrop" id="lookdrop"><summary>Appearance</summary><div class="menu lookmenu">
     <div class="tgroup" title="Styles shade the Surface and Inflated views; picking one in a glass view switches to Surface">
       <span class="tlabel">Style</span>
       <div class="seg" id="style">
@@ -108,31 +143,16 @@
       <input id="fwhm" type="range" min="0" max="12" step="1" value="6">
       <span id="fwhmv" class="mono">6 mm</span>
     </div>
-    <div class="tgroup">
-      <span class="tlabel">View</span>
-      <div class="seg" id="preset">
-        <button type="button" data-view="spin" aria-pressed="true">Spin</button>
-        <button type="button" data-view="left" aria-pressed="false">Left</button>
-        <button type="button" data-view="right" aria-pressed="false">Right</button>
-        <button type="button" data-view="lmed" aria-pressed="false" title="Left hemisphere, medial side">L medial</button>
-        <button type="button" data-view="rmed" aria-pressed="false" title="Right hemisphere, medial side">R medial</button>
-        <button type="button" data-view="top" aria-pressed="false">Top</button>
-        <button type="button" data-view="front" aria-pressed="false">Front</button>
-      </div>
-    </div>
-    <div class="tgroup">
-      <label class="tlabel" for="thr">Threshold</label>
-      <input id="thr" type="range" min="0.05" max="0.95" step="0.01" value="0.35">
-      <span id="thrv" class="mono">35%</span>
-    </div>
+    </div></details>
     <div class="legend" aria-label="Color scale">
       <span>−</span><span class="bar" id="legendbar"></span><span>+</span>
     </div>
   </div>
   </div>
-  <p id="status" hidden></p>
+  <p id="status" role="status" hidden></p>
+  <main id="main">
 
-  <div id="tab-maps">
+  <div id="tab-maps" role="tabpanel">
   <div id="drawer" hidden>
     <div class="tgroup"><span class="tlabel">Diseases</span><div class="seg" id="pick-disorder"></div></div>
     <div class="tgroup"><div class="seg"><button type="button" id="reset">Reset layout</button></div></div>
@@ -144,12 +164,12 @@
   </div>
   </div>
 
-  <div id="tab-explorer" hidden>
+  <div id="tab-explorer" role="tabpanel" hidden>
   <section class="block explorer" id="focus" aria-labelledby="ftitle">
     <div class="fhead">
       <div class="fkick">
         <p class="kicker" id="fgroup">Open card</p>
-        <details class="dropdown fdetails"><summary>Details</summary><div class="menu">
+        <details class="dropdown fdetails"><summary>Method and notes</summary><div class="menu">
           <div class="meta" id="fmeta"></div>
           <p class="sign" id="fsign"></p>
           <p class="desc" id="fdesc"></p>
@@ -157,10 +177,10 @@
       </div>
       <div class="ftitlerow">
         <h2 id="ftitle">No card open</h2>
-        <details class="dropdown mappick" id="mappick"><summary>Switch map</summary>
+        <details class="dropdown mappick" id="mappick"><summary>Change map</summary>
           <div class="menu pickmenu">
             <div class="pickbar">
-              <input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps">
+              <div class="pickrow"><input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps"><button type="button" class="iconbtn pickclose" aria-label="Close the map list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
               <div class="pickcats"></div>
             </div>
             <div class="picklist"></div>
@@ -216,7 +236,7 @@
         </div>
         <details class="fold peaksfold" id="peaksfold">
           <summary id="peakssum">Peaks</summary>
-          <div class="tablewrap"><table class="peaks" id="peaks"></table></div>
+          <div class="tablewrap" tabindex="0"><table class="peaks" id="peaks"></table></div>
         </details>
       </div>
       <div class="fright">
@@ -246,17 +266,17 @@
   </section>
   </div>
 
-  <div id="tab-yoked" hidden>
+  <div id="tab-yoked" role="tabpanel" hidden>
   <section class="block yoked" aria-label="Two maps, one camera">
     <div class="yheads">
       <div class="yhead" data-side="0">
         <p class="kicker ykick">Left map</p>
         <div class="ytitlerow">
           <h2 class="ytitle">Loading…</h2>
-          <details class="dropdown mappick ypick"><summary>Switch map</summary>
+          <details class="dropdown mappick ypick"><summary>Change map</summary>
             <div class="menu pickmenu">
               <div class="pickbar">
-                <input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps for the left brain">
+                <div class="pickrow"><input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps for the left brain"><button type="button" class="iconbtn pickclose" aria-label="Close the map list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
                 <div class="pickcats"></div>
               </div>
               <div class="picklist"></div>
@@ -269,10 +289,10 @@
         <p class="kicker ykick">Right map</p>
         <div class="ytitlerow">
           <h2 class="ytitle">Loading…</h2>
-          <details class="dropdown mappick ypick"><summary>Switch map</summary>
+          <details class="dropdown mappick ypick"><summary>Change map</summary>
             <div class="menu pickmenu">
               <div class="pickbar">
-                <input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps for the right brain">
+                <div class="pickrow"><input type="search" class="pickq" placeholder="Search maps: disorder, group, method…" autocomplete="off" aria-label="Search maps for the right brain"><button type="button" class="iconbtn pickclose" aria-label="Close the map list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
                 <div class="pickcats"></div>
               </div>
               <div class="picklist"></div>
@@ -301,28 +321,27 @@
       </div>
       <div class="seg"><button type="button" id="yswap" title="Swap the left and right maps">Swap sides</button></div>
     </div>
-    <p class="fnote">Both brains share one camera: drag either to turn both, scroll or pinch to zoom, right-drag to pan. Render, Style, Parcellation and Threshold in the toolbar apply to both.</p>
+    <p class="fnote">Both brains share one camera: drag either to turn both, scroll or pinch to zoom, right-drag to pan. Brain, Appearance and Threshold in the toolbar apply to both.</p>
   </section>
   </div>
 
-  <div id="tab-index" hidden>
+  <div id="tab-index" role="tabpanel" hidden>
   <section class="block indextab" aria-labelledby="ixtitle">
-    <h2 id="ixtitle">Index</h2>
-    <p class="fnote">Every map in the index. Opening one shows it in the Explorer.</p>
-    <h3 class="tlabel">Swap in any map</h3>
+    <h2 id="ixtitle">Search the maps</h2>
+    <h3>Find a map</h3>
     <div class="swap">
       <div class="tgroup"><input type="search" id="swapq" aria-label="Search maps" placeholder="Search maps: disease, task, title, author"><label class="tlabel" for="swapd">or by disease or behavior</label><select id="swapd"></select><select id="swapm" aria-label="Maps for this disease"></select></div>
       <div class="results" id="swapresults"></div>
     </div>
-    <h3 class="tlabel">Strongest maps in the whole index at this point · 4 mm sphere</h3>
-    <div class="tgroup ixpoint"><span class="tlabel">Point, MNI mm</span>
+    <h3>Strongest maps at a point</h3>
+    <div class="tgroup ixpoint"><span class="tlabel">MNI, mm</span>
       <label>x <input type="number" id="ix" step="2"></label><label>y <input type="number" id="iy" step="2"></label><label>z <input type="number" id="iz" step="2"></label>
-      <span class="fnote">The same point as the Explorer's cursor.</span></div>
-    <div class="tablewrap"><table class="peaks" id="voxel"></table></div>
+      <span class="fnote">Averaged over a 4 mm sphere. Shared with the cursor in Map detail.</span></div>
+    <div class="tablewrap" tabindex="0"><table class="peaks" id="voxel"></table></div>
   </section>
   </div>
 
-  <div id="tab-metascience" hidden>
+  <div id="tab-metascience" role="tabpanel" hidden>
 
     <section class="block mpair">
       <div class="mmain">
@@ -333,7 +352,7 @@
       <div class="mside">
         <div class="pairsel" id="mpick"><span class="fnote">Click a cell to compare two maps. Click a name to open it.</span></div>
         <h3>Within an approach: one group, different diseases</h3>
-        <div class="tablewrap"><table class="peaks" id="within"></table></div>
+        <div class="tablewrap" tabindex="0"><table class="peaks" id="within"></table></div>
       </div>
     </section>
 
@@ -350,7 +369,7 @@
       </div>
       <div class="mside">
         <h3>Groups with no map compared, and why</h3>
-        <div class="tablewrap"><table class="peaks" id="gmissing"></table></div>
+        <div class="tablewrap" tabindex="0"><table class="peaks" id="gmissing"></table></div>
       </div>
     </section>
 
@@ -360,31 +379,33 @@
   </div>
 
   <!-- TMS targets: tms.js builds it from tms/studies.tsv and tms/sites.tsv (public sources) -->
-  <div id="tab-tms" hidden>
+  <div id="tab-tms" role="tabpanel" hidden>
   <section class="block ephys tms" id="tms" aria-labelledby="ttitle"></section>
   </div>
 
   <!-- Decimate: 3D EEG + stylized disease-map cortex + tractography with animated layer split -->
-  <div id="tab-decimate" hidden>
-  <section class="block decimate" id="decimate" aria-label="Decimate: 3D EEG, disease-map cortex, and tractography"></section>
+  <div id="tab-decimate" role="tabpanel">
+  <section class="block decimate" id="decimate" aria-label="Explore a map in 3D"><div class="dx-boot"><i class="orbit" aria-hidden="true"></i><p>Loading the brain…</p><noscript><p>Brain Atlas draws its maps in 3D, so it needs JavaScript.</p></noscript></div></section>
   </div>
 
   <!-- Ephys: a staging prototype; ephys.js builds it where ephys/index.json exists (the staging build) -->
-  <div id="tab-ephys" hidden>
+  <div id="tab-ephys" role="tabpanel" hidden>
   <section class="block ephys" id="ephys" aria-labelledby="etitle"></section>
   </div>
 
+  </main>
+
   <footer>
-    <details class="fold"><summary>Sources and limits</summary>
-      <p>Every map, its paper and its file are listed in <code>maps.toml</code>; an open card links its paper and source. <a href="/docs" target="_blank" rel="noopener">API reference</a></p>
+    <details class="fold" id="limits"><summary>Sources and limits</summary>
+      <p>Every map links its paper and its source file under This map, in Method and sources.</p>
       <ul id="sources"></ul>
       <p>Surface: fsaverage5 pial and inflated meshes, each map sampled between the white and pial surfaces (nilearn). Slices: MNI152 2 mm template. Peak labels: Harvard-Oxford max-probability atlas (25%); blank where a peak sits in white matter or cerebellum.</p>
     </details>
     <details class="fold" id="licences"><summary>Licences</summary>
       <p><b>In short:</b> fine for non-commercial research, not for commercial use (the Lead-DBS atlases and the Harvard-Oxford atlas forbid it).
-        Three sources state no licence (11 of 78 maps): by default their authors keep all rights, and this site shows and offers those maps without their written permission.
+        Three sources state no licence (11 of 84 maps): by default their authors keep all rights, and this site shows and offers those maps without their written permission.
         Each licence was read at the linked source on 2026-11-30.</p>
-      <div class="tablewrap"><table class="peaks lic">
+      <div class="tablewrap" tabindex="0"><table class="peaks lic">
         <thead><tr><th>Source</th><th>Groups here</th><th>Licence</th><th>What it allows</th></tr></thead>
         <tbody>
           <tr class="grp"><td colspan="4">Maps</td></tr>
@@ -392,22 +413,24 @@
           <tr><td>Neurosynth</td><td>Poldrack · Yarkoni</td><td><a href="https://github.com/neurosynth/neurosynth-data" target="_blank" rel="noopener">ODbL 1.0</a></td><td>Any use with credit; a database built from it must stay open under ODbL. Stated for the Neurosynth data; the website's term pages state none.</td></tr>
           <tr><td>ENIGMA Toolbox</td><td>Thompson (ENIGMA)</td><td><a href="https://github.com/MICA-MNI/ENIGMA/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a></td><td>Any use; keep the copyright notice. Regions are placed with the Harvard-Oxford atlas (below).</td></tr>
           <tr><td>CANlab pattern masks</td><td>Wager</td><td><a href="https://github.com/canlab/Neuroimaging_Pattern_Masks/blob/master/LICENSE" target="_blank" rel="noopener">GPL-3.0</a></td><td>Any use; copies stay GPL-3.0.</td></tr>
-          <tr><td>HCP842 80-bundle atlas (Yeh 2018)</td><td>Mayberg (reconstruction); Explorer connectome underlay</td><td><a href="https://doi.org/10.6084/m9.figshare.7375883.v2" target="_blank" rel="noopener">CC BY 4.0</a></td><td>Any use with credit.</td></tr>
+          <tr><td>HCP842 80-bundle atlas (Yeh 2018)</td><td>Mayberg (reconstruction); white matter behind the brain</td><td><a href="https://doi.org/10.6084/m9.figshare.7375883.v2" target="_blank" rel="noopener">CC BY 4.0</a></td><td>Any use with credit.</td></tr>
           <tr><td>Lead-DBS atlases</td><td>Horn, Coenen</td><td><a href="https://github.com/netstim/leaddbs/blob/master/LICENSE.md" target="_blank" rel="noopener">GPL-3.0, no commercial use</a></td><td>Non-commercial only: the atlas owners ask for it.</td></tr>
           <tr class="nolic"><td>Human Dysfunctome Atlas (Hollunder 2024)</td><td>Horn (8 tract maps)</td><td><a href="https://osf.io/zu9c6/" target="_blank" rel="noopener">None set</a></td><td>Nothing granted. Ask the authors.</td></tr>
           <tr class="nolic"><td>Hansen 2022 repository</td><td>Mišić (1 map)</td><td><a href="https://github.com/netneurolab/hansen_crossdisorder_vulnerability" target="_blank" rel="noopener">None</a></td><td>Nothing granted. Ask the authors.</td></tr>
           <tr class="nolic"><td>nimlab: Stubbs 2023, Taylor 2023</td><td>Fox · Siddiqi (2 maps: Substance use, Transdiagnostic)</td><td><a href="https://github.com/nimlab/NMH_Stubbs2023" target="_blank" rel="noopener">None</a>, <a href="https://github.com/nimlab/NHB_Taylor2023" target="_blank" rel="noopener">none</a></td><td>Nothing granted. Ask the authors.</td></tr>
           <tr><td>Nature Communications supplementary maps (Howard 2026)</td><td>Fox · Siddiqi (2 maps: Verbal episodic memory network &amp; target)</td><td><a href="https://doi.org/10.1038/s41467-026-80528-2" target="_blank" rel="noopener">CC BY 4.0</a></td><td>Any use with credit.</td></tr>
           <tr><td>SCC DBS engaged tracts</td><td>Brain Atlas</td><td>The atlas's own</td><td>Shared with the atlas.</td></tr>
-          <tr class="grp"><td colspan="4">Base layers, on every card</td></tr>
+          <tr class="grp"><td colspan="4">Base layers, behind every map</td></tr>
           <tr><td>MNI152 2009 template</td><td>Slices</td><td><a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009" target="_blank" rel="noopener">McGill notice</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>fsaverage5 surface (FreeSurfer)</td><td>3D brains</td><td><a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a></td><td>Any use; copies must carry Part B of the licence.</td></tr>
-          <tr><td>Desikan-Killiany parcellation</td><td>Parcellation view</td><td><a href="https://github.com/MICA-MNI/ENIGMA/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a> (vertex labels, ENIGMA Toolbox); <a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a> (colors)</td><td>Any use; keep the copyright notice; copies of FreeSurfer files carry Part B.</td></tr>
+          <tr><td>Desikan-Killiany parcellation</td><td>Region names and outlines</td><td><a href="https://github.com/MICA-MNI/ENIGMA/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a> (vertex labels, ENIGMA Toolbox); <a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a> (colors)</td><td>Any use; keep the copyright notice; copies of FreeSurfer files carry Part B.</td></tr>
           <tr><td>Harvard-Oxford atlas (FSL)</td><td>Peak labels; ENIGMA and Mišić regions</td><td><a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/#/license" target="_blank" rel="noopener">FSL licence</a></td><td>Non-commercial only.</td></tr>
           <tr class="grp"><td colspan="4">Software</td></tr>
           <tr><td>Brain Atlas (this site's code)</td><td>Brain Atlas contributors</td><td><a href="LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>three.js, OrbitControls</td><td>3D brains</td><td><a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>d3</td><td>Plots and grids</td><td><a href="https://github.com/d3/d3/blob/main/LICENSE" target="_blank" rel="noopener">ISC</a></td><td>Any use; keep the copyright notice.</td></tr>
+          <tr><td>Archivo typeface</td><td>All text</td><td><a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a></td><td>Any use; the font files keep this licence.</td></tr>
+          <tr><td>Transitions.dev</td><td>Sliding tabs, menu opening</td><td><a href="https://github.com/Jakubantalik/transitions.dev/blob/main/LICENSE" target="_blank" rel="noopener">Transitions.dev licence</a></td><td>Free in any product; the collection itself may not be resold.</td></tr>
         </tbody>
       </table></div>
     </details>
