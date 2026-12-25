@@ -52,6 +52,7 @@
       </nav>
       <button type="button" id="toolsbtn" class="infobtn toolsbtn" aria-expanded="false" aria-controls="toolbar">Display</button>
       <button type="button" id="propbtn" class="infobtn propbtn" hidden aria-pressed="true" title="Proprietary maps (not public, dotted borders): show or hide them everywhere, e.g. before showing Brain Atlas to others">Proprietary: shown</button>
+      <div class="modes" role="group" aria-label="What to do here"><button type="button" id="modemaps" aria-pressed="true">Maps</button><button type="button" id="modestudy" aria-pressed="false" onclick="window.AtlasStudy || ((location.hash = 'study'), this.setAttribute('aria-busy', 'true'))">Study</button></div>
       <button type="button" id="infobtn" class="infobtn" aria-expanded="false" aria-controls="info">About</button>
     </header>
     <div id="info" class="info" role="region" aria-label="About Brain Atlas" hidden>
@@ -64,6 +65,7 @@
       <p>The words under the color bar say what each side means for the map you are looking at. Brighter means stronger. Gray means weak or no data, not proof that nothing is there.</p>
       <h3 id="decinfoh">Finding your way</h3>
       <p>Drag to turn the brain, scroll or pinch to zoom, or use the arrow keys and + and −. Tap any spot to see which maps are strongest there. <b>About this map</b> holds its paper, strongest points and method. <b>View options</b> adds white matter pathways and scalp sensor positions, and changes the style.</p>
+      <p><b>Study</b>, at the top, takes the map away. Tap a part of the brain to learn it step by step, then quiz yourself. Every fact lists its source.</p>
       <details class="fold" id="wordsfold"><summary>All the words explained</summary><div class="wordlist" id="wordlist"></div></details>
       <div class="non-dec">
       <h3>Grid</h3>
@@ -441,7 +443,7 @@
           <tr><td>MNI152 2009 template</td><td>Slices</td><td><a href="https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009" target="_blank" rel="noopener">McGill notice</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>fsaverage5 surface (FreeSurfer)</td><td>3D brains</td><td><a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a></td><td>Any use; copies must carry Part B of the licence.</td></tr>
           <tr><td>Desikan-Killiany parcellation</td><td>Region names and outlines</td><td><a href="https://github.com/MICA-MNI/ENIGMA/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a> (vertex labels, ENIGMA Toolbox); <a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a> (colors)</td><td>Any use; keep the copyright notice; copies of FreeSurfer files carry Part B.</td></tr>
-          <tr><td>Harvard-Oxford atlas (FSL)</td><td>Peak labels; ENIGMA and Mišić regions</td><td><a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/#/license" target="_blank" rel="noopener">FSL licence</a></td><td>Non-commercial only.</td></tr>
+          <tr><td>Harvard-Oxford atlas (FSL)</td><td>Peak labels; ENIGMA and Mišić regions; the deep parts drawn in Study</td><td><a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/#/license" target="_blank" rel="noopener">FSL licence</a></td><td>Non-commercial only.</td></tr>
           <tr class="grp"><td colspan="4">Software</td></tr>
           <tr><td>Brain Atlas (this site's code)</td><td>Brain Atlas contributors</td><td><a href="LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>three.js, OrbitControls</td><td>3D brains</td><td><a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
@@ -467,6 +469,7 @@
 <script src="tms.js"></script>
 <script src="glossary.js"></script>
 <script src="decimate.js"></script>
+<script src="study.js"></script>
 
 </body>
 </html>
