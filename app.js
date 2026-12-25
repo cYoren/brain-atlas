@@ -34,8 +34,6 @@
     document.body.classList.add("decimate-only");
     const t = e('#tabs [data-tab="decimate"]');
     t && ((t.textContent = "Explore"), (t.title = "Explore disease maps, white matter tracts, and oscillatory state"));
-    const a = e("#decinfoh");
-    a && (a.textContent = "Explore");
   }
   const d = {
       get(e, t) {
@@ -156,6 +154,7 @@
       n = a.filter((e) => e.maps.some(F)).length;
     e("#stats").innerHTML =
       `<b>${t.map_order.length}</b> maps · <b>${n}</b> of ${a.length} leading groups have a usable map${t.maps_failed ? ` · <b>${t.maps_failed}</b> failed to load` : ""} · fsaverage5 surface · MNI152 2 mm`;
+    document.body.classList.contains("decimate-only") && (e("#stats").innerHTML = `<b>${t.map_order.length}</b> maps from <b>${t.collections_indexed}</b> papers`);
   }
   const q = (e) => t("#grid .card").find((t) => t.dataset.id === z.panelId(e));
   let G = null;
@@ -2676,7 +2675,7 @@
             t
               .map(
                 (t) =>
-                  `<button type="button" data-cat="${a(t)}" aria-pressed="false"><i class="cdot" style="--c:${va(t)}"></i>${a(t)} <span class="n">${e.filter((e) => ye(e) === t).length}</span></button>`,
+                  `<button type="button" data-cat="${a(t)}" aria-pressed="false"><i class="cdot" style="--c:${va(t)}"></i>${a({ "Tracts / dysfunctomes": "White matter pathways", "Meta-analyses": "Combined studies" }[t] || t)} <span class="n">${e.filter((e) => ye(e) === t).length}</span></button>`,
               )
               .join(""),
           i = (o) => {
@@ -2688,7 +2687,7 @@
               r
                 .map((e) => {
                   const t = ge(e),
-                    r = [t.short, t.title, t.leader, n(t.leader || ""), o, ye(e)].join(" ").toLowerCase();
+                    r = [t.short, t.title, t.leader, n(t.leader || ""), o, ye(e), { "Tracts / dysfunctomes": "white matter pathways", "Meta-analyses": "combined studies" }[ye(e)] || ""].join(" ").toLowerCase();
                   return `<button type="button" class="pick" data-id="${e}" data-cat="${a(ye(e))}" data-hay="${a(r)}" title="${a(`${t.title || t.short} · ${ye(e)}`)}"><i class="cdot" style="--c:${va(ye(e))}"></i><span>${s(t.short, t.leader)}</span></button>`;
                 })
                 .join("") +
@@ -3526,7 +3525,7 @@
         (e.stopPropagation(), i(o.hidden));
       }),
         document.addEventListener("click", (e) => {
-          o.hidden || o.contains(e.target) || i(!1);
+          o.hidden || o.contains(e.target) || e.target.closest?.("#gloss") || !e.target.isConnected || i(!1);
         }),
         document.addEventListener("click", (e) => {
           t(".dropdown[open]").forEach((t) => {

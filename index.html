@@ -27,7 +27,8 @@
 <link rel="preload" href="dither.js" as="script">
 </head>
 <body data-tab="decimate">
-<script>/* before first paint: visitors see Explore, ?staging opens every view */ if (!/[?&]staging\b/.test(location.search)) document.body.classList.add("decimate-only");</script>
+<script>/* before first paint: visitors see Explore, ?staging opens every view */ if (!/[?&]staging\b/.test(location.search)) document.body.classList.add("decimate-only");
+/* whoever left the details open gets them back, before anything is drawn */ try { localStorage.getItem("atlas.details") && document.body.classList.add("dx-details"); } catch (e) {}</script>
 
 <a class="skip" href="#main">Skip to the atlas</a>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -59,11 +60,11 @@
       <p>Published brain maps of disorders and behaviors, drawn on the same 3D cortex so you can compare them. Each map keeps its authors’ values and links to its paper and source file.</p>
       <p class="caution">For research and teaching. Not for clinical decisions.</p>
       <p class="stats" id="stats"></p>
-      <h3>Reading the colors</h3>
-      <p>Warm colors are positive values and cool colors are negative. What positive means depends on the study, so read each map’s sign note. Color is full at the 99.5th percentile of the map’s absolute values. Values weaker than the cutoff stay grey or leave only a faint tint.</p>
-      <h3 id="decinfoh">Explore</h3>
-      <p><b>Map</b> paints the chosen map on the cortex. <b>White matter</b> shows population-averaged pathways (HCP842) with clinical bundles in gold. <b>Sensors</b> shows 257 scalp EEG positions for orientation. No recording is loaded yet, so they carry no signal.</p>
-      <p>Click a peak, a stretch of cortex, a pathway or a sensor to list the studies, pathways and rTMS trials near it. <b>Pull apart</b> separates the layers. Drag to turn, scroll or pinch to zoom, or use the arrow keys and + and −.</p>
+      <h3>Reading a map</h3>
+      <p>The words under the color bar say what each side means for the map you are looking at. Brighter means stronger. Gray means weak or no data, not proof that nothing is there.</p>
+      <h3 id="decinfoh">Finding your way</h3>
+      <p>Drag to turn the brain, scroll or pinch to zoom, or use the arrow keys and + and −. Tap any spot to see which maps are strongest there. <b>About this map</b> holds its paper, strongest points and method. <b>View options</b> adds white matter pathways and scalp sensor positions, and changes the style.</p>
+      <details class="fold" id="wordsfold"><summary>All the words explained</summary><div class="wordlist" id="wordlist"></div></details>
       <div class="non-dec">
       <h3>Grid</h3>
       <p>Flagship maps from the field’s leading groups, each as its authors published it and drawn the same way. Drag any brain to turn them all. Click a card to open it in Map detail. Tract cards are always a glass brain with streamlines, colored by weight.</p>
@@ -413,7 +414,7 @@
 
   <footer>
     <details class="fold" id="limits"><summary>Sources and limits</summary>
-      <p>Every map links its paper and its source file under This map, in Method and sources.</p>
+      <p>Every map links its paper and its source file in About this map, under Values, method and source files.</p>
       <ul id="sources"></ul>
       <p>Surface: fsaverage5 pial and inflated meshes, each map sampled between the white and pial surfaces (nilearn). Slices: MNI152 2 mm template. Peak labels: Harvard-Oxford max-probability atlas (25%); blank where a peak sits in white matter or cerebellum.</p>
     </details>
@@ -464,6 +465,7 @@
 <script src="static.js"></script>
 <script src="app.js"></script>
 <script src="tms.js"></script>
+<script src="glossary.js"></script>
 <script src="decimate.js"></script>
 
 </body>
