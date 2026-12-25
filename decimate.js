@@ -3198,6 +3198,27 @@ restyle(m.style, m.morph),
     show: function () {
       (C || Ot(), P || void 0 === window.AtlasGL || Xe(window.AtlasGL), Wt());
     },
+    getScene: () => k,
+    getCamera: () => E,
+    getControls: () => $,
+    getViewEl: () => e("#decview"),
+    getMap: () => nowMap(),
+    getState: () => ({
+      style: m.style,
+      pal: m.pal,
+      morph: m.morph,
+      mthr: m.mthr,
+      glow: m.glow,
+      opacity: m.opacity,
+      autoRotate: !!($ && $.autoRotate),
+    }),
+    setSpin: (on) => {
+      if (!$) return;
+      camMove = null;
+      $.autoRotate = !!on;
+      Ht($.autoRotate ? "spin" : "");
+      P && P.dirty();
+    },
   }),
     document.addEventListener("atlas:gl", () => {
       C && !P && (Xe(window.AtlasGL), Wt());
