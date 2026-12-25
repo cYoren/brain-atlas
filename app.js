@@ -200,7 +200,7 @@
       const t = ee(e);
       return new Int8Array(t.buffer, t.byteOffset, t.byteLength);
     },
-    ae = (e) => (e.binary ? "" : "T map" === e.map_type ? "t" : "v"),
+    ae = (e) => (e.binary ? "" : "t" === e.unit?.[1] ? "t" : "v"),
     ne = (e, t) => AtlasLib.fmt(t),
     oe = (e) => (e.binary ? "binary mask" : `|${ae(e)}| ≥ ${AtlasLib.fmt(u.thr * e.scale).replace("+", "")}`),
     re = (e, t) => {
@@ -240,14 +240,14 @@
     const t = String(note || "");
     if (/^R-map/.test(t)) return ["Correlation with outcome, R", "R"];
     if (/^Cohen's d/.test(t)) return ["Effect size, Cohen’s d", "d"];
-    if (/^ALE/i.test(t)) return /^ALE z/i.test(t) ? ["ALE z-score", "z"] : ["ALE value", ""];
+    if (/^ALE/i.test(t)) return /^ALE z/i.test(t) ? ["ALE z-score", "z"] : ["ALE statistic", ""];
     if (/^z, FDR/.test(t) || "Z map" === m.map_type) return ["z-score", "z"];
     if (/^Probability|posterior probability/.test(t)) return ["Probability", ""];
     if (/^Pattern weights/.test(t)) return ["Pattern weight", ""];
     if (/^First principal component/.test(t)) return ["Component score", ""];
-    // a t map whose largest value is about 0.2 cannot hold t values, whatever its label says
-    if ("T map" === m.map_type) return Math.max(Math.abs(m.vmin), Math.abs(m.vmax)) >= 1 ? ["t-statistic", "t"] : ["Map value", ""];
-    if ("Tracts / dysfunctomes" === category) return ["Streamline density", ""];
+    if ("T map" === m.map_type) return ["t-statistic", "t"];
+    // three tract maps never say what their volume counts, so they stay unnamed
+    if ("Tracts / dysfunctomes" === category && /\bdensity\b/i.test(t)) return ["Streamline density", ""];
     return ["Map value", ""];
   }
 
@@ -2111,7 +2111,7 @@
         s && (s.textContent = `${o.binary ? "Clusters" : "Peaks"} (${r.length})`);
         const i = o.binary
           ? "<tr><th>Cluster</th><th>MNI x, y, z (mm)</th><th>Voxels</th><th>Region (Harvard-Oxford)</th></tr>"
-          : `<tr><th>Peak</th><th>MNI x, y, z (mm)</th><th>${"T map" === o.map_type ? "t" : "Value"}</th><th>Region (Harvard-Oxford)</th></tr>`;
+          : `<tr><th>Peak</th><th>MNI x, y, z (mm)</th><th>${"t" === ae(o) ? "t" : "Value"}</th><th>Region (Harvard-Oxford)</th></tr>`;
         ((e("#peaks").innerHTML =
           i +
           r
