@@ -19,6 +19,8 @@ Open http://localhost:8000.
 - `app.js`: main app (Grid, Map detail, Compare two, Favorites, Search, Metascience) and the map picker
 - `decimate.js`: Explore, the 3D view visitors open on
 - `tms.js`: the TMS targets view
+- `glossary.js`, `data/glossary.json`: the (i) buttons and the words they explain, each with its source
+- `data/plain.json`: one plain sentence per map, and what the two ends of its color bar stand for
 - `dither.js`: the turning brain in dots shown while the maps load and in About; decoration only, it carries no data. `data/brain-lite.json` is its small mesh, `brain-still.png` its still for browsers without WebGL
 - `icon*`, `favicon-*`, `apple-touch-icon.png`, `manifest.webmanifest`, `preview.png`: icons and the link preview image
 - `scripts/`: how the small mesh and the icons are made

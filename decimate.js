@@ -459,6 +459,7 @@
     ((t.innerHTML =
       '<div class="load dx-fail"><img src="brain-still.png" width="300" height="240" alt=""><p><b>The 3D brain can’t run in this browser.</b> WebGL is turned off or not supported here. You can still choose a map and read its peaks, papers and sources.</p></div>'),
       e("#decimate").classList.add("no-gl"),
+      document.body.classList.add("dx-details"),
       (P = (window.Atlas && window.Atlas.dataOnly) || null),
       P && (Ze(), lt(), _t(), It(!0)));
   }
@@ -607,7 +608,7 @@
       // on wide screens the title and legend sit on the left, so the brain's center moves a little to the right
       (function () {
         const e = matchMedia("(min-width: 1000px)"),
-          t = () => (E.setViewOffset(1, 1, e.matches ? -0.055 : 0, e.matches ? (m.showEEG ? 0.045 : 0.005) : 0.085, 1, 1), P.dirty());
+          t = () => (E.setViewOffset(1, 1, e.matches ? -0.055 : 0, e.matches ? (m.showEEG ? 0.045 : 0.005) : 0.01, 1, 1), P.dirty());
         ((frame = t), e.addEventListener("change", t), t());
       })(),
       ($ = new THREE.OrbitControls(E, i)),
@@ -634,6 +635,7 @@
       (T.params.Points.threshold = 3.4),
       (T.params.Line.threshold = 3.2));
     let S = null,
+      rest = null,
       C = 0;
     (i.addEventListener("wheel", touched, { passive: !0 }),
       i.addEventListener("keydown", stageKey),
@@ -646,12 +648,17 @@
         if (!S || 0 !== S.button || Math.hypot(e.clientX - S.x, e.clientY - S.y) > 5) return void (S = null);
         if (((S = null), e.target && e.target.closest && e.target.closest(".decpick"))) return;
         const t = Mt(e, !0);
-        t && (xt(), Rt(t), toDock());
+        if (!t) return void (Ne && Ct("item" === Be));
+        // the brain can slide under a resting pointer as the panel opens: no hover label until the pointer itself moves
+        rest = [e.clientX, e.clientY];
+        (cancelAnimationFrame(C), xt(), Rt(t), toDock());
       }),
       i.addEventListener("pointercancel", () => {
         S = null;
       }),
       i.addEventListener("pointermove", (t) => {
+        if ("touch" === t.pointerType || (rest && Math.hypot(t.clientX - rest[0], t.clientY - rest[1]) < 4)) return void xt();
+        rest = null;
         (S && Math.hypot(t.clientX - S.x, t.clientY - S.y) > 5 && Ht(""), t.buttons) || (t.target && t.target.closest && t.target.closest(".decpick"))
           ? xt()
           : (cancelAnimationFrame(C),
@@ -671,16 +678,18 @@
                     l = s?.binary ? `Cluster #${e.index + 1}` : e.sign > 0 ? "Positive peak" : "Negative peak",
                     r = s?.binary ? `${i.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(i.v)}${gt(s)}`;
                   St(
-                    `<b>${a(l)}</b>${i.label ? ` · ${a(i.label)}` : ""}<br><span class="mono">MNI ${bt(i.xyz)} · ${a(r)}</span><br><span style="color:var(--ink-3)">Click to see the studies here</span>`,
+                    `<b>${a(sideWord(s, i.v) || l)}</b>${peakName(s, i) ? ` · ${a(peakName(s, i))}` : ""}<br><span class="mono">MNI ${bt(i.xyz)} · ${a(r)}</span><br><span style="color:var(--ink-3)">Click to see what was found here</span>`,
                     n,
                   );
                 } else if ("region" === t.kind) {
                   const e = t.regionId && i ? i.byId.get(t.regionId) : null,
                     l = e ? `${e.hemi} ${e.name}` : "Cortical point",
-                    r = e ? `${e.lobe} lobe · Desikan-Killiany` : `MNI ${bt(t.pialPt)}`,
-                    o = s && !s.binary ? ` · ${AtlasLib.fmt(t.val * (s.scale || 1))}${gt(s)}` : "";
+                    w = s && !s.binary && !s.hasFibers,
+                    f = Math.abs(t.val || 0) >= Math.max(m.mthr, 0.05),
+                    r = w ? (f ? sideWord(s, t.val) || (t.val < 0 ? "Below 0" : "Above 0") : "Weak or no result") : e ? `${e.lobe} lobe` : `MNI ${bt(t.pialPt)}`,
+                    o = w && f ? ` (${AtlasLib.fmt(t.val * (s.scale || 1))}${gt(s)})` : "";
                   St(
-                    `<b>${a(l)}</b><br><span style="color:var(--ink-2)">${a(r)}</span><span class="mono">${a(o)}</span><br><span style="color:var(--ink-3)">Click to see the studies here</span>`,
+                    `<b>${a(l)}</b><br><span style="color:var(--ink-2)">${a(r)}</span><span class="mono">${a(o)}</span><br><span style="color:var(--ink-3)">Click to see what was found here</span>`,
                     n,
                   );
                 } else if ("bundle" === t.kind) {
@@ -944,7 +953,7 @@
     !e.some((e) => e.id === m.map) && e.length && (m.map = e[0].id);
   }
   function pickMap(e) {
-    touched();
+    met = !0;
     failed = "";
     const t = `map:${e}`;
     if (((f = !0), !P || P.maps().some((e) => e.id === t))) return Gt("map", t);
@@ -973,7 +982,7 @@
           (t.visible = !0))
         : (t.position.set(a.pialPt[0], a.pialPt[1], a.pialPt[2]), (t.visible = e < 0.35));
     }
-    if (((U.visible = m.showBrain && m.showPeaks && Y.length > 0), ae && ae.visible && ae.userData?.inflPt && ae.parent === L)) {
+    if (((U.visible = m.showBrain && peaksOn() && Y.length > 0), ae && ae.visible && ae.userData?.inflPt && ae.parent === L)) {
       const t = ae.userData.pialPt,
         a = ae.userData.inflPt;
       ae.position.set(t[0] + (a[0] - t[0]) * e, t[1] + (a[1] - t[1]) * e, t[2] + (a[2] - t[2]) * e);
@@ -1068,7 +1077,7 @@
     const t = e("#dxhint"),
       a = window.BrainDither && window.BrainDither.boot;
     // unless someone already turned the brain or chose a map
-    met || t?.classList.remove("is-gone");
+    t?.classList.remove("is-gone");
     if (!a?.alive || !E || !$) return void e(".dx-dither")?.remove();
     // a saved view with the layers apart, the cortex inflated or the sensors on is not the shape that was turning: just dissolve
     if (m.split > 0 || m.morph > 0 || m.showEEG) return a.leave(null, 450);
@@ -1372,7 +1381,7 @@
       ce && (ce.visible = "glow" === m.elec || "beams" === m.elec),
       de && (de.visible = "beams" === m.elec),
       z && (z.visible = m.showTracts),
-      U && (U.visible = m.showBrain && m.showPeaks && Y.length > 0),
+      U && (U.visible = m.showBrain && peaksOn() && Y.length > 0),
       dt(!1));
   }
   function St(t, a) {
@@ -1393,6 +1402,7 @@
     (pe && pe.visible && ((pe.visible = !1), P && P.dirty()), e("#decview")?.classList.remove("is-pick"), St(null, null));
   }
   function Mt(t, a) {
+    const t0 = t;
     if (!P || !E || !T) return null;
     const n = e("#decview");
     if (!n) return null;
@@ -1410,6 +1420,18 @@
       if (e.length) {
         const t = T.intersectObjects(e, !1)[0];
         t && s.push({ kind: "peak", score: t.distance - 18, distance: t.distance, data: t.object.userData });
+        // Through a see-through brain every dot is visible, so a press near one means that dot, not the cortex in front of it
+        if ("glass" === m.style) {
+          const a = "touch" === (t0 || {}).pointerType ? 24 : 14;
+          let n = null,
+            l = a;
+          for (const r of e) {
+            const e = r.getWorldPosition(new THREE.Vector3()).project(E),
+              o = Math.hypot(i.left + ((e.x + 1) / 2) * i.width - t0.clientX, i.top + ((1 - e.y) / 2) * i.height - t0.clientY);
+            o < l && ((l = o), (n = r));
+          }
+          n && s.push({ kind: "peak", score: -1e6, distance: 0, data: n.userData });
+        }
       }
     }
     if (A && A.visible && ce && ue) {
@@ -1680,6 +1702,8 @@
     r &&
       ((Ne = r),
       (Be = "item"),
+      document.body.classList.add("dx-details"),
+      wt(),
       Et(),
       jt(),
       P && P.dirty(),
@@ -1766,12 +1790,12 @@
         : [],
       o =
         n.showPeaks && r.length
-          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>${e.binary ? "Clusters" : "Strongest points"}</h3><span class="decref-hint">Pick one to see what other studies found there</span></div>\n        <div class="decref-peaklist">${r
+          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>${e.binary ? "Clusters" : "Strongest points"}${gi("peak", "Peak")}</h3></div>\n        <div class="decref-peaklist">${r
               .map((t) => {
                 const i = e.binary ? `#${t.i + 1}` : t.s > 0 ? "+" : "−",
                   s = e.binary ? `${t.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(t.v)}${gt(e)}`;
                 return (
-                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="See the studies at MNI ${bt(t.xyz)}"><span class="pkdot${t.s < 0 ? " neg" : ""}"></span><span class="decref-reg">${t.label ? a(t.label) : "No label: white matter or cerebellum"}</span><span class="mono decref-val">${e.binary ? `${a(i)}, ` : ""}${a(s)}</span><span class="mono decref-xyz">${bt(t.xyz)}</span>` +
+                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="See the studies at MNI ${bt(t.xyz)}"><span class="pkdot${t.s < 0 ? " neg" : ""}"></span><span class="decref-reg">${a(peakName(e, t) || "No label: white matter or cerebellum")}</span><span class="mono decref-val">${e.binary ? `${a(i)}, ` : ""}${a(s)}</span><span class="mono decref-xyz">${bt(t.xyz)}</span>` +
                   "</button>"
                 );
               })
@@ -1779,7 +1803,7 @@
           : "",
       c =
         n.connected && n.connected.regions.length
-          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Cortex it connects</h3><span class="decref-hint">Desikan-Killiany regions, by share of pathway ends</span></div>\n        <div class="decref-chips">${n.connected.regions
+          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Cortex it connects${gi("coverage", "Region")}</h3><span class="decref-hint">Share of the lines that end there</span></div>\n        <div class="decref-chips">${n.connected.regions
               .slice(0, 10)
               .map(
                 (e) =>
@@ -1789,7 +1813,7 @@
                 "",
               )}${n.connected.subcorticalCount ? `<span class="dec-rchip static">Subcortical / deep <span class="mono">${Math.round(100 * n.connected.subcorticalShare)}%</span></span>` : ""}</div>\n      </div>`
           : "";
-    return `\n      <article class="decref-card${e.proprietary ? " prop" : ""}">\n        ${t ? `<p class="decref-lead">${a(t)}</p>` : ""}\n        <h2 class="decref-title">${n.kind ? "What this map shows" : a(e.title || e.label)}</h2>\n        <div class="decref-kick">\n          ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          ${e.group ? `<span>${a(e.group)}</span>` : ""}\n          ${n.kind ? "" : e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n          ${e.proprietary ? '<span class="decref-pill prop">Proprietary</span>' : ""}\n        </div>\n        ${n.kind && KIND[e.category] ? `<p class="decref-what">${KIND[e.category]}</p>` : ""}\n        <p class="decref-cite">${(function (
+    return `\n      <article class="decref-card${e.proprietary ? " prop" : ""}">\n        ${t ? `<p class="decref-lead">${a(t)}</p>` : ""}\n        <h2 class="decref-title">${a(e.title || e.label)}</h2>\n        <div class="decref-kick">\n          ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(catName(e.category))}${KIND_WORD[e.category] ? gi(KIND_WORD[e.category], e.category) : ""}</span>` : ""}\n          ${e.group && !n.kind ? `<span>${a(e.group)}</span>` : ""}\n          ${n.kind ? "" : e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n          ${e.proprietary ? '<span class="decref-pill prop">Proprietary</span>' : ""}\n        </div>\n        \n        <p class="decref-cite">${(function (
       e,
     ) {
       const t = AtlasLib.formatCitationParts(e),
@@ -1806,22 +1830,43 @@
       );
     })(
       e,
-    )}</p>\n        ${e.sign ? `<p class="decref-sign"><b>Sign and notes.</b> ${a(e.sign)}</p>` : ""}\n        ${o}\n        ${c}\n        ${i ? `<details class="decref-fold"><summary>Abstract</summary><div class="decref-abs">${i}</div></details>` : ""}\n        ${s || At(e) ? `<details class="decref-fold"${n.kind ? " open" : ""}><summary>Method and sources</summary>${At(e) ? `<p class="decref-stats">${a(At(e))}</p>` : ""}${s}${l ? `<p>${l}</p>` : ""}</details>` : ""}\n      </article>`;
+    )}</p>\n        \n        ${o}\n        ${c}\n        ${i ? `<details class="decref-fold"><summary>Abstract</summary><div class="decref-abs">${i}</div></details>` : ""}\n        ${s || e.sign || At(e) ? `<details class="decref-fold"><summary>Values, method and source files</summary>${e.sign ? `<p class="decref-sign"><b>What plus and minus mean.</b> ${a(e.sign)}</p>` : ""}${n.kind && e.group ? `<p class="decref-stats">From the group: ${a(e.group)}</p>` : ""}${At(e) ? `<p class="decref-stats">${a(At(e))}</p>` : ""}${s}${l ? `<p>${l}</p>` : ""}</details>` : ""}\n      </article>`;
   }
+  const mapName = (e) => (e.short || e.label || e.name || "").replace(/ \((cortex \+ subcortex|cortex|[A-Z][a-z]+ \d{4})\)$/, "");
+  // "Siddiqi et al., 2021"
+  const shortCite = (e) => {
+    const t = AtlasLib.formatCitationParts(e),
+      a = (t.who || "").split(",")[0].replace(/ [A-Z]{1,4}$/, "");
+    return a ? `${a}${/,| et al/.test(t.who) && !/ et al/.test(a) ? " et al." : ""}${t.year ? `, ${t.year}` : ""}` : t.year || "";
+  };
+  // What a value on this map stands for, in the map's own two words
+  const sideWord = (e, t) => {
+    const a = wordsFor(e);
+    return (a && (t < 0 ? a.cool : a.low && t > 0 ? "" : a.warm)) || "";
+  };
+  const pct = (e) => `${Math.min(100, Math.round(100 * Math.abs(e)))}%`;
+  const bar = (e, t = "") =>
+    `<span class="dec-bar${e < 0 ? " neg" : ""}" title="${pct(e)} of this map’s full color"><i style="width:${pct(e)}"></i><span class="vh">${pct(e)} of full color</span></span><span class="dec-num mono">${pct(e)}${t}</span>`;
+  // One map in a list. t is a share of its full color (drawn as a bar) or a plain word.
   function Bt(e, t, n = {}) {
-    const i = AtlasLib.formatCitationParts(e),
-      s = [
-        i.who ? `${a(i.who)}${i.year && !i.who.includes(i.year) ? ` (${a(i.year)})` : ""}` : i.year ? `(${a(i.year)})` : "",
-        i.journal ? `<i>${a(i.journal)}</i>` : "",
-        i.doi ? `<a href="${a(i.doiUrl)}" target="_blank" rel="noopener">doi:${a(i.doi)}</a>` : "",
-      ]
-        .filter(Boolean)
-        .join(" · "),
+    const s = a(shortCite(e)),
       l = e.id === m.map,
-      r = null != n.polarity ? n.polarity : 0,
-      o = r > 0 ? " pos" : r < 0 ? " neg" : "";
-    return `\n      <div class="dec-srow${e.proprietary ? " prop" : ""}">\n        <div class="dec-smain">\n          <div class="dec-stop">\n            <b class="dec-sname">${a(e.label || e.short || e.name)}</b>\n            ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n            ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          </div>\n          ${e.title && e.title !== e.short ? `<div class="dec-stitle">${a(e.title)}</div>` : ""}\n          ${s ? `<div class="dec-scite">${s}</div>` : ""}\n          ${e.sign ? `<div class="dec-ssign">${a(e.sign)}</div>` : ""}\n        </div>\n        <div class="dec-sact">\n          ${t ? `<div class="dec-smet mono${o}">${t}</div>` : ""}\n          <div class="seg">\n            ${e.id ? `<button type="button" data-load-map="${a(e.id)}"${l ? ' aria-pressed="true"' : ""}>${l ? "Showing" : "Open map"}</button>` : ""}\n            ${e.hasFibers && null != e.k ? `<button type="button" data-pick-bundle="${e.k}">About it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
+      r = "number" == typeof t,
+      o = r ? sideWord(e, t) : "",
+      c = a(mapName(e)),
+      p = `<span class="dec-sname">${c}</span>${r ? `<span class="dec-smet">${bar(t, n.after ? ` <span class="decref-muted">(${a(n.after)})</span>` : "")}</span>` : t ? `<span class="dec-smet">${t}</span>` : ""}<span class="dec-scite">${[o && `<b>${a(o)}</b>`, s, l && "showing now"].filter(Boolean).join(" · ")}</span>`;
+    return `<div class="dec-srow${e.proprietary ? " prop" : ""}">${e.id ? `<button type="button" class="dec-open" data-load-map="${a(e.id)}"${l ? ' aria-current="true"' : ""} title="Show this map">${p}</button>` : `<div class="dec-open">${p}</div>`}${e.hasFibers && null != e.k ? `<button type="button" class="dec-linkbtn" data-pick-bundle="${e.k}" aria-label="About ${c}">Details</button>` : ""}</div>`;
   }
+  // The first few, and the rest one press away
+  const few = (e, t, n) => {
+    const i = e.map(n);
+    return `<div class="dec-slist">${i.slice(0, t).join("")}</div>${i.length > t ? `<details class="decref-fold dec-rest"><summary>${i.length - t} more</summary><div class="dec-slist">${i.slice(t).join("")}</div></details>` : ""}`;
+  };
+  // A section whose heading becomes the thing to press
+  const folded = (e) =>
+    e
+      ? e.replace(/<h3>([^<]*)(<button.*?<\/button>)?<\/h3>/s, (e, t, a) => `${a ? `<p class="decref-muted dec-what">What is this?${a}</p>` : ""}<!--${t}-->`).replace(/^([\s\S]*?)<!--(.*?)-->([\s\S]*)$/, (e, t, a, n) => `<details class="decref-fold"><summary>${a}</summary>${t}${n}</details>`)
+      : "";
   function Nt(e, t) {
     if (e.voxelLoading)
       return '<div class="decref-sec"><h3>Maps with signal here</h3><p class="decref-muted">Checking every indexed map…</p></div>';
@@ -1856,18 +1901,16 @@
         })
         .filter((e) => i || !e.proprietary),
       l = [...(n.disorders || []), ...(n.behaviors || [])].filter((e) => e.studies_hit > 0).slice(0, 12);
-    return `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <h3>Maps with signal here</h3>\n          <span class="decref-hint">Average over 6 mm around ${bt(e.xyz)}, at least 25% of each map’s 99.5th percentile${s.length > 16 ? "; the strongest 16" : ""}</span>\n        </div>\n        ${l.length ? `<div class="decref-chips">${l.map((e) => `<span class="dec-rchip static">${a(e.label)} <span class="mono">${e.studies_hit} of ${e.studies}</span></span>`).join("")}</div><p class="decref-muted">Studies with signal here, out of those indexed for each condition.</p>` : ""}\n        ${
+    return `<div class="decref-sec">
+        <div class="decref-sechead"><h3>Maps with signal here</h3><span class="decref-hint">Within 6 mm, strongest first. Bars compare this spot with each map’s own strongest areas.</span></div>${
       s.length
-        ? `<div class="dec-slist">${s
-            .slice(0, 16)
-            .map((e) => Bt(e, `${yt(e.strength)} <span class="decref-muted">(${AtlasLib.fmt(e.value)})</span>`, { polarity: e.strength }))
-            .join("")}</div>`
-        : '<p class="decref-muted">No indexed map reaches 25% of its 99.5th percentile within 6 mm of here.</p>'
-    }\n      </div>`;
+        ? few(s.slice(0, 16), 5, (e) => Bt(e, e.strength, { after: AtlasLib.fmt(e.value) }))
+        : '<p class="decref-muted">No map in the atlas is strong here.</p>'
+    }${l.length ? `<details class="decref-fold"><summary>Count by condition</summary><div class="decref-chips">${l.map((e) => `<span class="dec-rchip static">${a(e.label)} <span class="mono">${e.studies_hit} of ${e.studies}</span></span>`).join("")}</div><p class="decref-muted">Studies with signal here, out of those in the atlas for each condition.</p></details>` : ""}</div>`;
   }
   function zt(e) {
     return e && e.length
-      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Clinical bundles nearby</h3><span class="decref-hint">Closest first</span></div>\n        <div class="dec-slist">${e
+      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Clinical bundles nearby${gi("tract", "a white matter tract")}</h3><span class="decref-hint">Closest first</span></div>\n        <div class="dec-slist">${e
           .slice(0, 8)
           .map((e) => Bt(e.map, `${e.distMM.toFixed(1)} mm`, { polarity: 1 }))
           .join("")}</div>\n      </div>`
@@ -1875,7 +1918,7 @@
   }
   function Ft(e) {
     return e && e.studies && e.studies.length
-      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <h3>rTMS trials aimed within 22 mm</h3>\n          <span class="decref-hint">Sham-controlled, from the European guidelines (Lefaucheur et al. <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">2014</a>, <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">2020</a>)</span>\n        </div>\n        <div class="decref-chips">${e.indications
+      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <h3>Magnetic stimulation trials near here${gi("tms", "TMS")}</h3>\n          <span class="decref-hint">Sham-controlled${gi("sham", "sham")} rTMS trials aimed within 22 mm, from the European guidelines (Lefaucheur et al. <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">2014</a>, <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">2020</a>)</span>\n        </div>\n        <div class="decref-chips">${e.indications
           .slice(0, 10)
           .map((e) => `<span class="dec-rchip static">${a(e.disease)} <span class="mono">${e.benefit} of ${e.total} showed benefit</span></span>`)
           .join(
@@ -1974,15 +2017,6 @@
       }),
       l && e(l, a)?.focus({ preventScroll: !0 }));
   }
-  const KIND = {
-    "Lesion network maps":
-      "Where the lesions, stimulation sites or atrophy linked to a condition connect, estimated with a normative connectome.",
-    "Sweet spots": "Where stimulation, or a focused lesion, went with a better or worse outcome. The signal sits deep in the brain.",
-    "Stimulation targets": "Published stimulation targets: where electrodes were placed, or a map for choosing the site.",
-    "Tracts / dysfunctomes": "White-matter pathways that stimulation targets, or that went with outcome when stimulated.",
-    "Meta-analyses": "Findings pooled across many studies or cohorts.",
-    "Brain signatures": "A whole-brain pattern whose weights predict a rating or state.",
-  };
   function jt() {
     if (!e("#decrefs") || !C) return;
     const o = P && P.maps ? P.maps() : [],
@@ -2047,7 +2081,7 @@
             if (!e)
               return `<div class="decref-empty">
                 <h2>Nothing selected yet</h2>
-                <p>Click anywhere on the brain, or pick one of the strongest points under This map. You’ll get:</p>
+                <p>Click anywhere on the brain, or pick one of the strongest points in About this map. You’ll see:</p>
                 <ul>
                   <li><b>On the cortex:</b> the region’s name and the maps strongest there.</li>
                   <li><b>On a dot:</b> a peak of this map, and every indexed map with signal within 6 mm.</li>
@@ -2060,60 +2094,50 @@
               s = "",
               l = "",
               r = "",
-              o = "";
+              o = "",
+              say = "";
             if ("peak" === e.kind) {
               const t = e.map,
                 c = e.peak,
-                d = t?.binary ? `Cluster #${e.index + 1}` : e.sign > 0 ? "Positive peak" : "Negative peak",
+                d = t?.binary ? `Cluster ${e.index + 1}` : "One of this map’s strongest points",
                 p = t?.binary ? `${c.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(c.v)}${gt(t)} in ${t?.short || "this map"}`;
               ((i = `<span class="decref-pill peak">${a(d)}</span>`),
-                (s = c.label || (e.region ? `${e.region.hemi} ${e.region.name}` : `Peak at MNI ${bt(e.xyz)}`)),
-                (l = `MNI (${bt(e.xyz)}) mm · ${p}${e.region ? ` · ${e.region.lobe} lobe` : ""}`),
+                (s = peakName(t, c) || (e.region ? `${e.region.hemi} ${e.region.name}` : `Peak at MNI ${bt(e.xyz)}`)),
+                (l = `${p} · MNI ${bt(e.xyz)}`),
+                t && !t.binary && sideWord(t, c.v) && (say = `${sideWord(t, c.v)}.`),
                 e.region && (r += `<button type="button" data-pick-region="${e.region.id}">See the whole region</button>`),
-                (o = Nt(e, n) + zt(e.bundles) + Ft(e.tms) + Lt(t, "The map this peak comes from", { showPeaks: !1 })));
+                (o = `${Nt(e, n)}<div class="dec-folds">${folded(zt(e.bundles))}${folded(Ft(e.tms))}</div>`));
             } else if ("region" === e.kind) {
               const t = e.region;
-              ((i = t
-                ? `<span class="decref-pill"><i class="cdot" style="--c:rgb(${t.color.join(",")})"></i>${a(t.lobe)} lobe</span>`
-                : '<span class="decref-pill">Cortical point</span>'),
-                (s = t ? `${"L" === t.hemi ? "Left" : "Right"} ${t.name}` : `Cortical point at MNI ${bt(e.xyz)}`));
-              const r =
-                e.activeMap && !e.activeMap.binary
-                  ? ` · ${e.activeMap.short}: ${AtlasLib.fmt(e.activeVal * (e.activeMap.scale || 1))}${gt(e.activeMap)} (${Math.round(100 * Math.abs(e.activeVal))}% of the color scale)`
-                  : "";
-              l = `MNI (${bt(e.xyz)}) mm${t ? ` · Desikan-Killiany (${t.vertices.toLocaleString()} surface points)` : ""}${r}`;
+              ((s = t ? `${"L" === t.hemi ? "Left" : "Right"} ${t.name[0].toLowerCase()}${t.name.slice(1)}` : `Cortical point at MNI ${bt(e.xyz)}`));
+              const r = e.activeMap && !e.activeMap.binary && !e.activeMap.hasFibers ? e.activeMap : null,
+                f = Math.abs(e.activeVal || 0);
+              l = `${t ? `${a(t.lobe)} lobe · ` : ""}${r && f >= 0.01 ? `${a(AtlasLib.fmt(e.activeVal * (r.scale || 1)))}${a(gt(r))}, ${pct(f)} of full color · ` : ""}MNI ${bt(e.xyz)}`;
+              if (r) {
+                const t = sideWord(r, e.activeVal);
+                say = f < Math.max(m.mthr, 0.05) ? "Weak or no result on this map." : `${t || (e.activeVal < 0 ? "Below 0" : "Above 0")}. ${f < 0.5 ? "Faint" : f < 0.85 ? "Medium strength" : "Among the strongest areas"} for this map.`;
+              }
               const c = t
-                  ? '<p class="decref-cite decref-atlasline"><b>Atlas reference:</b> Desikan et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2006.01.021</a></p>'
+                  ? '<details class="decref-fold"><summary>Where the region names come from</summary><p class="decref-cite decref-atlasline">Desikan et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2006.01.021</a></p></details>'
                   : "",
                 d = e.regionRank;
               o =
-                c +
                 (d
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead">\n            <h3>Maps strongest in this region</h3>\n            <span class="decref-hint">Average over its ${d.nVertices.toLocaleString()} surface points, as a share of each map’s color scale</span>\n          </div>\n          ${
-                      d.conditions.length
-                        ? `<div class="decref-chips">${d.conditions
-                            .slice(0, 12)
-                            .map(
-                              (e) => `<span class="dec-rchip static">${a(e.condition)} <span class="mono">${yt(e.best.mean)}</span></span>`,
-                            )
-                            .join("")}</div>`
-                        : ""
-                    }\n          ${
+                  ? `<div class="decref-sec">
+          <div class="decref-sechead"><h3>Maps that stand out here${gi("coverage", "Region")}</h3><span class="decref-hint">Bars compare this region with each map’s own strongest areas.</span></div>${
                       d.maps.length
-                        ? `<div class="dec-slist">${d.maps
-                            .slice(0, 14)
-                            .map((e) =>
-                              Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}, ${Math.round(100 * e.coverage)}% covered`, {
-                                polarity: e.mean || e.peak,
-                              }),
-                            )
-                            .join("")}</div>`
-                        : '<p class="decref-muted">No indexed map reaches 15% of its scale inside this region.</p>'
-                    }\n        </div>`
+                        ? few(d.maps.slice(0, 14), 5, (e) => Bt(e.map, e.mean))
+                        : '<p class="decref-muted">No map in the atlas is strong inside this region.</p>'
+                    }${
+                      d.conditions.length
+                        ? `<details class="decref-fold"><summary>Strongest map for each condition</summary><div class="decref-chips">${d.conditions
+                            .slice(0, 12)
+                            .map((e) => `<span class="dec-rchip static">${a(e.condition)}${e.best.map && sideWord(e.best.map, e.best.mean) ? `: ${a(sideWord(e.best.map, e.best.mean).replace(/^[A-Z](?=[a-z])/, (e) => e.toLowerCase()))}` : ""} <span class="mono dec-num">${pct(e.best.mean)}</span></span>`)
+                            .join("")}</div></details>`
+                        : ""
+                    }</div>`
                   : "") +
-                Nt(e, n) +
-                zt(e.bundles) +
-                Ft(e.tms);
+                `<div class="dec-folds">${folded(Nt(e, n)).replace("<summary>Maps with signal here", "<summary>Maps with signal at this exact point")}${folded(zt(e.bundles))}${folded(Ft(e.tms))}${c}</div>`;
             } else if ("bundle" === e.kind) {
               const t = e.map;
               ((i = '<span class="decref-pill bundle">White-matter bundle</span>'),
@@ -2126,7 +2150,7 @@
                 e.sameDisorder && e.sameDisorder.length
                   ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Other maps of ${a(t.disease)} (${e.sameDisorder.length})</h3></div>\n          <div class="dec-slist">${e.sameDisorder
                       .slice(0, 12)
-                      .map((e) => Bt(e, e.category || "", { polarity: 0 }))
+                      .map((e) => Bt(e, a(e.category || "")))
                       .join("")}</div>\n        </div>`
                   : "";
               o = Lt(t, "Where this bundle comes from", { showPeaks: !1, connected: e.connected }) + (e.xyz ? Nt(e, n) : "") + c;
@@ -2148,7 +2172,7 @@
                 e?.region && t?.maps?.length
                   ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Maps strongest where it ends: ${a(e.label)}</h3><button type="button" class="dec-linkbtn" data-pick-region="${e.region.id}">Whole region</button></div>\n          <div class="dec-slist">${t.maps
                       .slice(0, 6)
-                      .map((e) => Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
+                      .map((e) => Bt(e.map, e.mean))
                       .join("")}</div>\n        </div>`
                   : "";
               o =
@@ -2169,14 +2193,14 @@
                 (c && c.maps.length
                   ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Maps strongest in the cortex underneath: ${a(`${e.region.hemi} ${e.region.name}`)}</h3></div>\n          <div class="dec-slist">${c.maps
                       .slice(0, 10)
-                      .map((e) => Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
+                      .map((e) => Bt(e.map, e.mean))
                       .join("")}</div>\n        </div>`
                   : "") +
                 (e.cortexPt ? Nt({ ...e, xyz: e.cortexPt }, n) : "") +
                 zt(e.bundles) +
                 Ft(e.tms);
             }
-            return `\n      <div class="decref-itemwrap">\n        <div class="decref-itemhead">\n          <div class="decref-itemtitle">\n            <div class="decref-kick">${i}</div>\n            <h2>${a(s)}</h2>\n            <p class="decref-stats">${a(l)}</p>\n          </div>\n          <div class="seg decref-itemact">\n            ${r}\n            <button type="button" data-clearitem >Clear selection</button>\n          </div>\n        </div>\n        ${o}\n        <p class="decref-caveat">Overlap between studies is a description, not a significance test or a causal claim. Papers define + and − differently, so read each study’s sign note.</p>\n      </div>`;
+            return `\n      <div class="decref-itemwrap">\n        <div class="decref-itemhead">\n          <div class="decref-itemtitle">\n            ${i ? `<div class="decref-kick">${i}</div>` : ""}\n            <h2>${a(s)}</h2>\n            ${say ? `<p class="decref-say">${a(say)}</p>` : ""}\n            <p class="decref-stats">${l}${/MNI/.test(l) ? gi("mni", "MNI coordinates") : ""}</p>\n          </div>\n          <div class="seg decref-itemact">\n            ${r}\n          </div>\n        </div>\n        ${o}\n        <p class="decref-caveat">Overlap between studies is a description, not a significance test or a causal claim. Papers define + and − differently, so read each study’s sign note.</p>\n      </div>`;
           })(Ne, o))));
   }
   const ICONS = {
@@ -2221,9 +2245,24 @@
     );
   }
   function group(e, ...t) {
-    const n = document.createElement("section");
-    return ((n.className = "decsec"), (n.innerHTML = `<h2>${e}</h2>`), n.append(...t), n);
+    const n = document.createElement("details");
+    return ((n.className = "decsec decref-fold"), (n.innerHTML = `<summary>${e}</summary>`), n.append(...t), n);
   }
+  const layerBtn = (e, t, a, n = "") => `<button type="button" data-layer="${e}" aria-pressed="false" title="${n}"><i class="lay lay-${a}" aria-hidden="true"></i>${t}</button>`;
+  const PANEL_TOP = () => `
+            <section class="decsec decnow">
+            <h2>Show</h2>
+            <div class="seg" id="declayers">
+              ${layerBtn("showBrain", "Map", "map", "The chosen map on the cortex")}${layerBtn("showTracts", "White matter", "tract", "White-matter pathways")}${layerBtn("showEEG", "Sensors", "eeg", "Positions of 257 scalp EEG sensors. No recording is loaded.")}
+            </div>
+            <div class="seg"><button type="button" id="decsplitbtn" aria-pressed="false" title="Separate the layers so you can see each one">Pull apart</button></div>
+            </section>
+            <section class="decsec decnow">
+            <h2>Turn the brain</h2>
+            <div class="seg" id="decviewseg">
+              ${[...Object.keys(n).map((e) => [e, i[e]]), ["spin", "Spin"]].map(([e, t]) => `<button type="button" data-v="${e}" aria-pressed="false">${t}</button>`).join("")}
+            </div>
+            </section>`;
   function buildPanel() {
     const t = e("#decpanel"),
       n = document.createElement("div"),
@@ -2243,10 +2282,13 @@
       (u.className = "field frange"),
       (u.innerHTML = `<label class="flabel" for="decsplit">Distance</label><output id="decsplito" for="decsplit"></output><input id="decsplit" type="range" min="0" max="100" step="1" value="${Math.round(100 * m.split)}">`));
     const p = slider("Pathways drawn", "decconnn", [100, 1500, 50], (e) => Gt("connN", e));
+    const top = document.createElement("div");
+    ((top.className = "dectop"), (top.innerHTML = PANEL_TOP()));
     (p.classList.add("dechcp"),
       t.replaceChildren(
+        top,
         group(
-          "Map on the cortex",
+          "Colors and style",
           segmented("Style", "style", s, (e) => Gt("style", e)),
           segmented(
             "Color scale",
@@ -2267,9 +2309,9 @@
           slider("Map glow", "decglow", [0.2, 2.2, 0.05], (e) => Gt("glow", e)),
           toggle("Peak markers", "showPeaks"),
         ),
-        group("White matter", n, slider("Brightness", "dectalpha", [0.05, 1, 0.05], (e) => Gt("talpha", e)), p, i),
+        group("White matter settings", n, slider("Brightness", "dectalpha", [0.05, 1, 0.05], (e) => Gt("talpha", e)), p, i),
         group(
-          "Pull the layers apart",
+          "Pull apart settings",
           u,
           segmented(
             "Direction",
@@ -2286,7 +2328,7 @@
           toggle("Guide lines between layers", "guides"),
           toggle("Make the cortex solid when apart", "autoSolid"),
         ),
-        group("Scalp sensors", c),
+        group("About the sensors", c),
       ),
       (Le = ""),
       lt());
@@ -2335,6 +2377,76 @@
       window.scrollTo({ top: scrollY + s - (n ? 0 : 72), behavior: d ? "auto" : "smooth" }),
       t && headFocus());
   }
+  // The details stay out of the way until someone asks; whoever leaves them open finds them open next time.
+  const isDocked = () => document.body.classList.contains("dx-details");
+  // Peaks are marked once the details that explain them are open. On maps with little to see on the cortex they are the map, so they always show.
+  const peaksOn = () => m.showPeaks && (isDocked() || deepNow || sparseNow);
+  const keep = (e, t) => {
+    try {
+      t ? localStorage.setItem(e, "1") : localStorage.removeItem(e);
+    } catch (e) {}
+  };
+  function openDock(a, n = !0) {
+    a && (Be = a);
+    const i = !isDocked();
+    (document.body.classList.add("dx-details"), jt(), pill(!1), i && P && (wt(), P.dirty()));
+    if (!n) return;
+    keep("atlas.details", !0);
+    const s = e('.dx-tabs [aria-selected="true"]');
+    (s?.focus({ preventScroll: !0 }), toDock());
+  }
+  function shutDock() {
+    const a = "look" === Be ? "look" : "active";
+    (Ne && Ct(), (Be = "look" === Be ? "look" : "active"));
+    (document.body.classList.remove("dx-details"), keep("atlas.details", !1), P && (wt(), P.dirty()), scrollTo({ top: 0 }));
+    e(`.dx-open [data-open="${a}"]`)?.focus({ preventScroll: !0 });
+  }
+  function numbers(t) {
+    const a = e("#dxnumsbtn");
+    ((e("#dxnums").hidden = !t), a.setAttribute("aria-expanded", String(t)), (a.textContent = t ? "Hide numbers" : "Show numbers"), keep("atlas.numbers", t));
+    document.body.classList.toggle("dx-numbers", t);
+    P && (wt(), P.dirty());
+  }
+  // One plain sentence and two color words for each map
+  let plain = null;
+  fetch("data/plain.json")
+    .then((e) => (e.ok ? e.json() : Promise.reject(new Error("plain.json: HTTP " + e.status))))
+    .then((e) => ((plain = e.maps), C && _t()))
+    .catch((e) => console.warn(e));
+  const wordsFor = (e) => (plain && e && plain[String(e.id).split(":")[1]]) || null;
+  const gi = (e, t) => (window.Glossary ? window.Glossary.button(e, t) : "");
+  const UNIT_WORD = {
+    "t-statistic": "t",
+    "z-score": "z",
+    "ALE z-score": "ale",
+    "ALE statistic": "ale",
+    "Correlation with outcome, R": "r",
+    "Partial correlation, r": "r",
+    "Effect size, Cohen’s d": "d",
+    "Pattern weight": "weight",
+    Probability: "prob",
+    "Component score": "pc",
+    "Streamline density": "density",
+    "Map value": "value",
+    Bundles: "tract",
+    "Inside the mask": "mask",
+    "Streamline weight": "streamline",
+    "Streamline density rank": "density",
+  };
+  const KIND_WORD = {
+    "Lesion network maps": "lnm",
+    "Sweet spots": "sweetspot",
+    "Stimulation targets": "target",
+    "Tracts / dysfunctomes": "dysfunctome",
+    "Meta-analyses": "meta",
+    "Brain signatures": "signature",
+  };
+  const catName = (e) => ({ "Tracts / dysfunctomes": "White matter pathways", "Meta-analyses": "Combined studies" })[e] || e;
+  const KIND_NAME = { lnm: "Lesion network map", target: "Stimulation target", sweetspot: "Sweet spot", tract: "White matter pathway", dysfunctome: "White matter pathway", meta: "Combined studies", enigma: "Patients compared with others", signature: "Brain signature", neurosynth: "Neurosynth map" };
+  // The peak names come from an atlas that has no subthalamic nucleus, which is where these maps were made (DBS sweet spots and Parkinson's electrodes)
+  const STN_MAPS = /^map:(9000009|9000010|9000011|9000012|9000074)$/;
+  const peakName = (e, t) => (STN_MAPS.test(e?.id || "") && Math.hypot(Math.abs(t.xyz[0]) - 11.5, t.xyz[1] + 13.5, t.xyz[2] + 7.5) < 7 ? `${t.xyz[0] < 0 ? "Left" : "Right"}, near the subthalamic nucleus` : t.label);
+
   function headFocus() {
     const t = e(`#decref-${"item" === Be ? "item" : "active"} h2`);
     t && ((t.tabIndex = -1), t.focus({ preventScroll: !0 }));
@@ -2396,29 +2508,39 @@
       },
       p = (t, n, i, l = !0) => {
         ((e("#dxlgname").textContent = t),
+          (e("#dxlgi").innerHTML = UNIT_WORD[t] ? gi(UNIT_WORD[t], t) : ""),
           (e("#dxlgticks").innerHTML = n.map((e) => `<span>${a(e)}</span>`).join("")),
           s.setAttribute("aria-label", i),
-          (e("#dxcut").hidden = !l));
+          (e("#dxcut").hidden = !l),
+          e("#dxlegend").classList.toggle("no-nums", !l),
+          setHTML(e("#dxscalei"), l ? gi("scale", "Color scale") : gi(UNIT_WORD[t] || "scale", t)));
       };
     if (((n.hidden = !i || !m.showBrain), !i)) return;
+    const W = wordsFor(t),
+      ends = (t, n, i = "") => {
+        e("#dxlgwords").innerHTML = [t, i, n].map((e) => `<span>${a(e)}</span>`).join("");
+      };
     // one reconstruction uses the color for which bundle a streamline belongs to, not for a weight
     const parts = t.hasFibers && /Colors separate the parts/.test(t.sign) ? [...t.sign.matchAll(/(?:Parts: |; )([^:;(]+?)(?: \([^)]*\))?: \d+ streamlines/g)].map((e) => e[1]) : [];
     n.classList.toggle("is-parts", parts.length > 1);
     if (parts.length > 1) {
       const t = parts.map((e, t) => [e, rgb(mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], t / (parts.length - 1)))]);
       p("Bundles", [], `Colors separate the bundles: ${parts.join(", ")}`, !1);
-      e("#dxlgticks").innerHTML = t.map(([e, t]) => `<span><i class="cdot" style="--c:${t}"></i>${a(e)}</span>`).join("");
+      e("#dxlgwords").innerHTML = t.map(([e, t]) => `<span><i class="cdot" style="--c:${t}"></i>${a(e)}</span>`).join("");
       return;
     }
     if (t.hasFibers) {
       c((e) => mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], e));
       const e = /no weight per streamline/.test(t.sign) ? "density rank" : "weight";
+      ends(W?.low || "Weaker", W?.warm || "Stronger");
       return void p(`Streamline ${e}`, ["Lower", "Higher"], `Streamlines run from dark orange, lower ${e}, to pale gold, higher ${e}`, !1);
     }
     if (t.binary) {
       c(() => ramp3(RAMP[m.pal][0], 1));
+      ends(W?.warm || "Inside the marked area", "");
       return void p("Inside the mask", ["This map has no strength values"], "One color marks cortex inside the mask", !1);
     }
+    ends(t.range[0] < 0 ? W?.cool || "Below 0" : "Weak or no data", t.range[1] > 0 ? W?.warm || "Above 0" : "Weak or no data", t.range[0] < 0 && t.range[1] > 0 ? "Weak or no data" : "");
     const u = AtlasLib.fmt(t.scale).replace("+", ""),
       f = gt(t),
       v = t.range[0] < 0,
@@ -2439,7 +2561,7 @@
         t.unit ? t.unit[0] : "Map value",
         // values past the end of the scale keep its last color, so say so there
         v && h ? [`${lo}−${u}`, "0", `${hi}+${u}`] : v ? [`${lo}−${u}`, "0"] : ["0", `${hi}${u}`],
-        `Color scale from ${v ? `minus ${u}` : "0"} to ${h ? `plus ${u}` : "0"}${f}. Values weaker than ${Math.round(100 * m.mthr)} percent of that are not colored.`,
+        `${W ? `Cool colors: ${W.cool || "none"}. Warm colors: ${W.warm || "none"}. ` : ""}Color scale from ${v ? `minus ${u}` : "0"} to ${h ? `plus ${u}` : "0"}${f}. Values weaker than ${Math.round(100 * m.mthr)} percent of that are not colored.`,
       ),
       (e("#dxthro").textContent = m.mthr < 0.005 ? "nothing hidden" : `${v && h ? "±" : v ? "−" : ""}${AtlasLib.fmt(m.mthr * t.scale).replace("+", "")}`));
   }
@@ -2450,7 +2572,7 @@
     t(".dx-key").forEach((e) => {
       const t = m.tractSrc.startsWith("map:");
       ((e.hidden = !m.showTracts),
-        setHTML(e, t ? "White matter: one bundle, colored as on its own map" : `<b>White matter, by where it ends</b>${KEY}`),
+        setHTML(e, t ? "White matter: one bundle, colored as on its own map" : `<b>Lines are colored by where they end, not by what this map found</b>${KEY}`),
         e.classList.toggle("no-kb", "hcp842" === m.tractSrc));
     });
   }
@@ -2462,14 +2584,23 @@
     n && ((n.hidden = a < 0), (n.textContent = `${a + 1} of ${t.length}`));
   }
   // Deep maps leave the cortex blank; say so instead of showing an empty brain. The same box reports a map that did not download.
+  let glassFor = "";
+  let deepNow = !1,
+    sparseNow = !1;
+  const HINT = "Drag to turn. Tap a spot to see what was found there.";
   function notice(t) {
     const a = e("#dxnotice");
     if (!a) return;
     const n = e("p", a),
       i = e("#dxglass"),
+      hint = (t) => {
+        const a = e("#dxhint");
+        a.textContent !== t && (a.textContent = t);
+      },
       s = (e, t) => {
         (n.textContent !== e && (n.textContent = e), (i.hidden = !t), t && (i.textContent = t), (a.hidden = !1));
       };
+    deepNow = sparseNow = !1;
     if (failed) {
       const e = window.Atlas.curated?.()?.meta?.[+failed.split(":")[1]];
       return s(`${e?.short || "That map"} didn’t load. Check your connection.`, "Try again");
@@ -2477,12 +2608,22 @@
     if (!m.showBrain && !m.showTracts && !m.showEEG) return s("Every layer is off. Turn on Map, White matter or Sensors.", "");
     const l = t && !t.hasFibers && P && P.surfaceVals && P.surfaceVals(t.k),
       r = l ? l.reduce((e, a) => e + (Math.abs(a) >= (t.binary ? 0.5 : Math.max(m.mthr, 0.01))), 0) : 0;
-    if (!l || !m.showBrain || r >= 0.004 * l.length || !G) return void (a.hidden = !0);
-    if (!r && l.some((e) => Math.abs(e) > 0.05)) return s("Nothing on the cortex is stronger than the cutoff. Lower it to see fainter values.", "");
-    s(
-      `This map’s signal is ${r ? "almost all " : ""}deep in the brain, so ${r ? "little" : "nothing"} shows on the cortex.${Y.length ? ` The ${solidStyle || "glass" === m.style || m.showTracts ? "dots" : "rings"} mark its peaks.` : ""}`,
-      solidStyle ? "Back to solid cortex" : "glass" === m.style ? "" : "See through the cortex",
-    );
+    if (!l || !m.showBrain || r >= 0.004 * l.length || !G) {
+      const e = l && m.showBrain && !t.binary && Y.length > 0 && l.reduce((e, t) => e + (Math.abs(t) >= u.mthr), 0) < 0.03 * l.length;
+      return ((sparseNow = !!e), hint(e ? "Only a few small areas stand out. Rings mark the strongest points." : HINT), void (a.hidden = !0));
+    }
+    if (!r && m.mthr > u.mthr + 0.005 && l.some((e) => Math.abs(e) > 0.05)) return s("Nothing on the cortex is stronger than the cutoff. Lower it to see fainter values.", "");
+    deepNow = !0;
+    const o = "glass" === m.style || m.showTracts;
+    // Open the cortex up at once. Whoever closes it again is left alone until the next map.
+    if (!o && glassFor !== m.map) {
+      glassFor = m.map;
+      return void setTimeout(() => m.map === glassFor && !solidStyle && "glass" !== m.style && ((solidStyle = m.style), Gt("style", "glass", !0)));
+    }
+    glassFor = m.map;
+    if (!o) return s(`This signal sits deep, under the cortex.${Y.length ? " The rings mark its strongest points." : ""}`, "See through");
+    a.hidden = !0;
+    hint(`These spots lie deep, so the surface is see-through.${Y.length ? " Dots mark the strongest ones." : ""}`);
   }
 
   // The sensor cap is wider than the brain, so the camera stands closer when the cap is hidden.
@@ -2596,14 +2737,15 @@
   }
   function Ot() {
     C = !0;
-    const o = (e, t, a, n = "") => `<button type="button" data-layer="${e}" aria-pressed="true" title="${n}"><i class="lay lay-${a}" aria-hidden="true"></i>${t}</button>`;
     const n0 = e(".dx-dither"); // the brain that turns while the maps load moves over with its picture intact
     ((e("#decimate").innerHTML = `
       <div class="dx-main">
         <header class="dx-head" id="dxhead">
           <h1 id="dxtitle">Loading the map…</h1>
           <p class="dx-sub" id="dxsub"></p>
+          <p class="dx-who" id="dxwho"></p>
           <div class="dx-pickrow">
+            <button type="button" class="iconbtn" id="dxprev" aria-label="Previous map" title="Previous map">${ico("prev")}</button>
             <details class="dropdown mappick dx-pick" id="dxpick"><summary>Change map</summary>
               <div class="menu pickmenu">
                 <div class="pickbar">
@@ -2613,56 +2755,52 @@
                 <div class="picklist"></div>
               </div>
             </details>
-            <button type="button" class="iconbtn" id="dxprev" aria-label="Previous map" title="Previous map">${ico("prev")}</button>
-            <span class="dx-place" id="dxplace" hidden></span>
             <button type="button" class="iconbtn" id="dxnext" aria-label="Next map" title="Next map">${ico("next")}</button>
           </div>
         </header>
         <div class="dx-over" id="dxover">
           <div class="dx-legend">
           <div id="dxlegend" hidden>
-            <div class="dx-lghead" id="dxlgname"></div>
             <canvas id="dxlg" width="520" height="14" role="img"></canvas>
-            <div class="dx-lgticks" id="dxlgticks"></div>
-            <div class="dx-cut" id="dxcut">
-              <label for="dxthr">Hide weaker than</label>
-              <output id="dxthro" for="dxthr"></output>
-              <input id="dxthr" type="range" min="0" max="0.95" step="0.01">
+            <span id="dxscalei">${gi("scale", "Color scale")}</span>
+            <div class="dx-lgwords" id="dxlgwords"></div>
+            <div class="dx-lgmore"><button type="button" id="dxnumsbtn" aria-expanded="false" aria-controls="dxnums">Show numbers</button></div>
+            <div class="dx-nums" id="dxnums" hidden>
+              <div class="dx-lghead"><span id="dxlgname"></span><span id="dxlgi"></span></div>
+              <div class="dx-lgticks" id="dxlgticks"></div>
+              <div class="dx-cut" id="dxcut">
+                <span><label for="dxthr">Hide weaker than</label>${gi("cutoff", "Cutoff")}</span>
+                <output id="dxthro" for="dxthr"></output>
+                <input id="dxthr" type="range" min="0" max="0.95" step="0.01">
+              </div>
             </div>
           </div>
           </div>
           <p class="dx-key" hidden></p>
           <div class="dx-notice" id="dxnotice" role="status" hidden><p></p><button type="button" id="dxglass">See through the cortex</button></div>
-          <p class="dx-hint is-gone" id="dxhint">Drag to turn. Click any spot to see which studies found something there.</p>
+          <p class="dx-hint is-gone" id="dxhint">${HINT}</p>
         </div>
         <div class="dx-stage">
-          <div class="decview" id="decview" tabindex="0" role="application" aria-label="3D brain. Arrow keys turn it, plus and minus zoom. The same findings are listed under This map.">
+          <div class="decview" id="decview" tabindex="0" role="application" aria-label="3D brain. Arrow keys turn it, plus and minus zoom. The same findings are listed in About this map.">
             
           </div>
         </div>
-        <div class="dx-bar" role="toolbar" aria-label="Brain view">
-          <div class="tgroup">
-            <span class="tlabel">Show</span>
-            <div class="seg" id="declayers">
-              ${o("showBrain", "Map", "map", "The chosen map on the cortex")}${o("showTracts", "White matter", "tract", "White-matter pathways")}${o("showEEG", "Sensors", "eeg", "Positions of 257 scalp EEG sensors. No recording is loaded.")}
-            </div>
-            <div class="seg"><button type="button" id="decsplitbtn" aria-pressed="false" title="Separate the layers so you can see each one">Pull apart</button></div>
-          </div>
-          <div class="tgroup dx-views">
-            <span class="tlabel">View from</span>
-            <div class="seg" id="decviewseg">
-              ${[...Object.keys(n).map((e) => [e, i[e]]), ["spin", "Spin"]].map(([e, t]) => `<button type="button" data-v="${e}" aria-pressed="false">${t}</button>`).join("")}
-            </div>
-          </div>
+        <div class="dx-bar">
           <p class="dx-key" hidden></p>
+          <div class="dx-open">
+            <button type="button" data-open="active" aria-controls="decrefs">About this map</button>
+            <button type="button" data-open="look" aria-controls="decrefs">View options</button>
+          </div>
         </div>
       </div>
-      <section class="dx-dock" id="decrefs" aria-label="Evidence and display options">
-        <div class="t-tabs dx-tabs" role="tablist" aria-label="Evidence and display options">
+      <section class="dx-dock" id="decrefs" aria-label="Details">
+        <div class="dx-dockhead"><div class="t-tabs dx-tabs" role="tablist" aria-label="About this map, the selected spot and view options">
           <span class="t-tabs-pill" aria-hidden="true"></span>
-          <button type="button" class="t-tab" role="tab" id="decref-tab-active" data-reftab="active" aria-controls="decref-active" aria-selected="true">This map</button>
+          <button type="button" class="t-tab" role="tab" id="decref-tab-active" data-reftab="active" aria-controls="decref-active" aria-selected="true">About this map</button>
           <button type="button" class="t-tab" role="tab" id="decref-tab-item" data-reftab="item" aria-controls="decref-item" aria-selected="false">Selected spot</button>
-          <button type="button" class="t-tab" role="tab" id="decref-tab-look" data-reftab="look" aria-controls="decpanel" aria-selected="false">Display</button>
+          <button type="button" class="t-tab" role="tab" id="decref-tab-look" data-reftab="look" aria-controls="decpanel" aria-selected="false">View options</button>
+        </div>
+          <button type="button" class="iconbtn dx-shut" id="dxshut" aria-label="Close this panel" title="Close this panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
         </div>
         <p class="dx-loading" id="dxloading" hidden><span></span><progress max="1" value="0"></progress></p>
         <div id="decref-active" role="tabpanel" aria-labelledby="decref-tab-active" tabindex="0"></div>
@@ -2691,7 +2829,16 @@
         ((Be = s.dataset.reftab), jt(), s.focus());
       }),
       new ResizeObserver(() => pill(!1)).observe(e(".dx-tabs")),
-      e(".dx-bar").addEventListener("click", touched),
+      (() => {
+        try {
+          localStorage.getItem("atlas.numbers") && numbers(!0);
+        } catch (e) {}
+      })(),
+      e(".dx-open").addEventListener("click", (e) => e.target.closest("[data-open]") && openDock(e.target.closest("[data-open]").dataset.open)),
+      e("#dxwho").addEventListener("click", (e) => e.target.closest("[data-open]") && openDock("active")),
+      e("#decrefs").addEventListener("keydown", (e) => "Escape" === e.key && !e.defaultPrevented && matchMedia("(min-width: 1000px)").matches && shutDock()),
+      e("#dxshut").addEventListener("click", () => shutDock()),
+      e("#dxnumsbtn").addEventListener("click", () => numbers(e("#dxnums").hidden)),
       e("#decsplitbtn").addEventListener("click", () => {
         (($e = !1),
           ke > 0.5 ? unpeel() : peel(),
@@ -2730,7 +2877,6 @@
         // everything below was pressed in a list: keep the list's own scroll position honest and bring the answer to the top
         const c = e.target.closest("[data-pick-peak], [data-pick-bundle], [data-pick-region], [data-load-map]");
         c && setTimeout(() => toDock(!0));
-        if (e.target.closest("[data-clearitem]")) return void Ct(!0);
         const a = e.target.closest("[data-pick-peak]");
         if (a) {
           const [e, t] = a.dataset.pickPeak.split(":").map(Number);
@@ -2847,24 +2993,31 @@
       i = window.Atlas && window.Atlas.curated ? window.Atlas.curated() : null,
       s = v ? i?.meta?.[+v.split(":")[1]] : null,
       l = e("#dxtitle"),
-      r = e("#dxsub");
+      r = e("#dxsub"),
+      e0 = e("#dxwho");
     if (!l) return;
     const o = (e, t) => (e && "Unlabeled" !== e ? e : t || "Untitled map");
-    if (s) ((l.textContent = o(s.disorder || s.dimension, s.short)), (r.textContent = "Loading this map…"));
+    if (s) ((l.textContent = o(s.disorder || s.dimension, s.short)), setHTML(r, "Loading this map…"), setHTML(e0, ""));
     else if (n) {
-      const e = /^\d+$/.test(String(n.year || "")) && !n.cite.includes(n.year) ? ` ${n.year}` : "";
-      ((l.textContent = o(n.disease, n.short)), (r.innerHTML = `${a(n.title || n.label)}<br><span>${a(n.cite)}${e}${n.journal ? ` · <i>${a(n.journal)}</i>` : ""}</span>`));
+      const e = wordsFor(n),
+        t = e?.terms[0];
+      l.textContent = o(n.disease, n.short);
+      setHTML(r, a(e ? e.says : n.title || n.label));
+      const c = shortCite(n);
+      // the name it has in the map list, or what kind of map it is; then whose it is
+      setHTML(e0, `<span>${a(mapName(n) !== l.textContent ? mapName(n) : KIND_NAME[t] || n.category || "")}${t ? gi(t, KIND_NAME[t] || t) : ""}</span>${c ? `<button type="button" data-open="active">${a(c)}</button>` : ""}`);
     }
     const c = window.Atlas && window.Atlas.browseOrder ? window.Atlas.browseOrder().length : 0,
       d = e("#dxloading"),
       p = c > 0 && t.length < c && !(window.Atlas.mapsDone && window.Atlas.mapsDone());
     (d &&
-      ((d.hidden = !p),
+      ((d.hidden = !p || "item" !== Be),
       p && ((e("span", d).textContent = `Loading the other maps: ${t.length} of ${c}`), (e("progress", d).value = t.length / c))),
       place(),
       legend(n),
       key(),
       notice(n),
+      U && (U.visible = m.showBrain && peaksOn() && Y.length > 0),
       pt());
   }
   function Wt() {
