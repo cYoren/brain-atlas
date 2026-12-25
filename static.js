@@ -217,7 +217,11 @@
             const t = new Map(),
               n = new Map(),
               r = (e, t, n) => (e.get(t) || e.set(t, new Set()).get(t)).add(n);
-            for (const o of f) for (const a of Object.keys(o[e] || {})) (r(t, a, o.collection_id), p(o) && r(n, a, o.collection_id));
+            for (const o of f) for (const a of Object.keys(o[e] || {})) {
+                // one paper is one study, even where several papers share a collection
+                const e = String(o.doi || o.collection_id).toLowerCase();
+                (r(t, a, e), p(o) && r(n, a, e));
+              }
             l[e] = [...t]
               .map(([e, t]) => ({ label: e, studies_hit: n.get(e)?.size || 0, studies: t.size, fraction: (n.get(e)?.size || 0) / t.size }))
               .sort((e, t) => t.fraction - e.fraction || t.studies - e.studies);
