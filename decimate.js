@@ -2376,6 +2376,15 @@
           (e("#dxcut").hidden = !l));
       };
     if (((n.hidden = !i || !m.showBrain), !i)) return;
+    // one reconstruction uses the color for which bundle a streamline belongs to, not for a weight
+    const parts = t.hasFibers && /Colors separate the parts/.test(t.sign) ? [...t.sign.matchAll(/(?:Parts: |; )([^:;(]+?)(?: \([^)]*\))?: \d+ streamlines/g)].map((e) => e[1]) : [];
+    n.classList.toggle("is-parts", parts.length > 1);
+    if (parts.length > 1) {
+      const t = parts.map((e, t) => [e, rgb(mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], t / (parts.length - 1)))]);
+      p("Bundles", [], `Colors separate the bundles: ${parts.join(", ")}`, !1);
+      e("#dxlgticks").innerHTML = t.map(([e, t]) => `<span><i class="cdot" style="--c:${t}"></i>${a(e)}</span>`).join("");
+      return;
+    }
     if (t.hasFibers) {
       c((e) => mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], e));
       const e = /no weight per streamline/.test(t.sign) ? "density rank" : "weight";
@@ -2416,7 +2425,7 @@
     t(".dx-key").forEach((e) => {
       const t = m.tractSrc.startsWith("map:");
       ((e.hidden = !m.showTracts),
-        setHTML(e, t ? "White matter: one bundle, brighter where its weight is higher" : `<b>White matter, by where it ends</b>${KEY}`),
+        setHTML(e, t ? "White matter: one bundle, colored as on its own map" : `<b>White matter, by where it ends</b>${KEY}`),
         e.classList.toggle("no-kb", "hcp842" === m.tractSrc));
     });
   }
