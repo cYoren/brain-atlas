@@ -19,6 +19,9 @@ Open it at **[cyoren.github.io/brain-atlas](https://cyoren.github.io/brain-atlas
 - **Check the evidence**: Metascience shows how much published maps agree, competing maps for the same disorder, and group against group.
 - **See TMS targets**: where sham-controlled rTMS trials aimed and what each spot reaches across every map.
 - **Study the brain**: a guided tour of the brain's parts step by step, with a quiz and a source for every fact.
+- **Export for papers and videos**: download the current 3D view as a high-resolution PNG (dark or transparent background), record a short WebM clip while the brain turns, or download the cortex as a GLB 3D model with the map baked into vertex colours for Blender and video work.
+- **Share and embed**: every map has a link (`?map=<id>`), a copy-ready citation (Brain Atlas plus the map's paper), and an iframe embed (`?embed=1&map=<id>`).
+- **Render your own map**: drop in a NIfTI file (`.nii` or `.nii.gz`) or search NeuroVault, and view it on the same 3D cortex with a threshold slider. Your files stay in your browser.
 
 ![Brain Atlas Study mode showing the hippocampus on a 3D brain with sourced facts](docs/screenshots/study-desktop.jpg)
 
@@ -52,6 +55,9 @@ Open http://localhost:8000.
 - `app.js`: main app (Grid, Map detail, Compare two, Favorites, Search, Metascience) and the map picker
 - `decimate.js`: Explore, the 3D view visitors open on
 - `tms.js`: the TMS targets view
+- `share.js`: URL state for `?map=`, the Share dialog (link, embed code, citation) and `?embed=1` mode
+- `studio.js`: the Export panel: PNG at 1x to 4x, WebM recording, and a GLB writer for the pial mesh with vertex colours
+- `ownmap.js`: the Your map panel: NIfTI reader and sampler for local files and NeuroVault, with `?nv=<imageId>` links
 - `study.js`, `data/regions.json`: the Study view, step by step through the parts of the brain, and the quiz; every fact lists its sources
 - `data/deep.json`: surfaces of the deep parts, made from the Harvard-Oxford atlas by `scripts/deep_structures.py`
 - `glossary.js`, `data/glossary.json`: the (i) buttons and the words they explain, each with its source
@@ -69,6 +75,8 @@ Open http://localhost:8000.
 Brain Atlas is a research tool and a renderer of published brain maps. Use it to find and show where a paper's map falls on the cortex, to compare maps across studies, or to check which studies found something at a point.
 
 If Brain Atlas or a map rendered in it helps your paper, poster or teaching, cite Brain Atlas with the metadata in [`CITATION.cff`](CITATION.cff), and cite the original paper of every map you use. Each map's paper, authors and licence are under **About this map** in the app.
+
+Use **Export** in Explore to download a PNG figure, a WebM clip or a GLB model, and **Share** to copy the map link, an embed snippet or a citation that already includes the map's paper. To share a NeuroVault map, add `?nv=<imageId>` to the site address.
 
 Apache License 2.0 with a [`NOTICE`](NOTICE) file: use, modify and redistribute it, including commercially, as long as you keep the copyright and NOTICE attribution and state what changed.
 
