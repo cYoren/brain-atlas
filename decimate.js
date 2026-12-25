@@ -2529,7 +2529,7 @@
         const n = { ArrowRight: 1, ArrowLeft: -1 }[a.key];
         if (!n) return;
         a.preventDefault();
-        const i = t(".dx-tabs [role=tab]"),
+        const i = [...e(".dx-tabs").querySelectorAll("[role=tab]")],
           s = i[(i.findIndex((e) => e.dataset.reftab === Be) + n + i.length) % i.length];
         ((Be = s.dataset.reftab), jt(), s.focus());
       }),
