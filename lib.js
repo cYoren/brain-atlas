@@ -341,9 +341,15 @@
     },
     fmt: function (t) {
       if (null == t || !isFinite(t)) return "—";
-      const e = Math.abs(t);
-      if (e < 5e-4) return 0 === t || e < 1e-9 ? "0" : `${t < 0 ? "−" : "+"}${e.toExponential(1).replace("e-", "e−")}`;
-      return (t < 0 ? "−" : t > 0 ? "+" : "") + (e >= 10 ? e.toFixed(1) : e >= 1 ? e.toFixed(2) : e.toFixed(3));
+      const e = Math.abs(t),
+        n = t < 0 ? "−" : t > 0 ? "+" : "";
+      if (e < 1e-9) return "0";
+      // three figures, so the peaks of maps with very small values still rank
+      if (e < 0.01) {
+        const [t, o] = e.toExponential(2).split("e-");
+        return `${n}${t}×10⁻${[...o].map((t) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[t]).join("")}`;
+      }
+      return n + (e >= 10 ? e.toFixed(1) : e >= 1 ? e.toFixed(2) : e.toFixed(3));
     },
     signed: function (t) {
       return t < 0 ? `−${Math.abs(t)}` : `${t}`;
@@ -539,7 +545,7 @@
         r = Math.max(0, +e || 0) * o,
         a = r / 195;
       return "vertical" === n
-        ? { e: o, eeg: [0, 0, 0.82 * r], brain: [0, 0, 0], tracts: [0, 0, 0.82 * -r], camScale: 1 + 1.38 * a }
+        ? { e: o, eeg: [0, 0, 1.05 * r], brain: [0, 0, 0], tracts: [0, 0, 0.82 * -r], camScale: 1 + 1.55 * a }
         : "triad" === n
           ? { e: o, eeg: [0.72 * -r, 0, 0.56 * r], brain: [0, 0, 0], tracts: [0.72 * r, 0, 0.44 * -r], camScale: 1 + 1.1 * a }
           : { e: o, eeg: [-r, 0, 0], brain: [0, 0, 0], tracts: [r, 0, 0], camScale: 1 + 1.42 * a };
@@ -634,7 +640,7 @@
           m = i / f,
           b = d / f;
         if (h < s && 0 === d) continue;
-        const M = Math.max(Math.abs(g), 0.65 * h);
+        const M = Math.abs(g);
         c.push({ map: t, mean: g, absMean: m, peak: u, absPeak: h, peakVertex: p, coverage: b, score: M });
       }
       c.sort((t, e) => e.score - t.score || e.absPeak - t.absPeak || e.coverage - t.coverage);
