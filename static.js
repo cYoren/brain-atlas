@@ -176,7 +176,7 @@
       if ("/api/card" === c) {
         if ("map" !== n.get("kind")) throw new Error("This static site has single-map cards only");
         const e = await r(`card/${+n.get("key")}.json`);
-        return (e.vol_file && ((e.vol = new Int8Array(await s(await r(e.vol_file, "bytes")))), delete e.vol_file), e);
+        return (e.vol_file && "0" !== n.get("slices") && (e.vol = new Int8Array(await s(await r(e.vol_file, "bytes")))), delete e.vol_file, e);
       }
       if ("/api/correlation" === c)
         return (async function (e) {

@@ -341,8 +341,8 @@
     },
     fmt: function (t) {
       if (null == t || !isFinite(t)) return "—";
-      if (0 === t) return "0";
       const e = Math.abs(t);
+      if (e < 5e-4) return 0 === t || e < 1e-9 ? "0" : `${t < 0 ? "−" : "+"}${e.toExponential(1).replace("e-", "e−")}`;
       return (t < 0 ? "−" : t > 0 ? "+" : "") + (e >= 10 ? e.toFixed(1) : e >= 1 ? e.toFixed(2) : e.toFixed(3));
     },
     signed: function (t) {
@@ -546,7 +546,7 @@
     },
     decimateLayerLabels: function (t) {
       const e = String((t && (t.disease || t.label)) || "").trim();
-      return { eeg: "oscillatory state · TBD", brain: e ? `${e} map` : "disease map", tracts: "skeletal anchor" };
+      return { eeg: "Scalp sensors", brain: e ? `${e} map` : "Map", tracts: "White matter" };
     },
     decimateMapSections: function (t) {
       const e = [],

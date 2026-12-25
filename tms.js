@@ -17,9 +17,9 @@
     l = { left: [-1, 0, 0], right: [1, 0, 0], lmed: [1, 0, 0], rmed: [-1, 0, 0], top: [0, -0.02, 1], front: [0, 1, 0] },
     d = { spin: "Spin", left: "Left", right: "Right", lmed: "L medial", rmed: "R medial", top: "Top", front: "Front" },
     c =
-      '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#0a0d11" stroke-width="4"/><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+      '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#111015" stroke-width="4"/><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     p =
-      '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor" stroke="#0a0d11" stroke-width="1.6"/></svg>',
+      '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor" stroke="#111015" stroke-width="1.6"/></svg>',
     f = !(!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches),
     u = "atlas.tms",
     h = {
@@ -105,7 +105,7 @@
     nt = "";
   const at = new Map(),
     st = () => (L && L.vol) || (window.Atlas && window.Atlas.vol) || (window.AtlasGL && window.AtlasGL.vol) || null,
-    it = (t) => (window.Atlas && window.Atlas.catColor ? window.Atlas.catColor(t) : "#9a948a"),
+    it = (t) => (window.Atlas && window.Atlas.catColor ? window.Atlas.catColor(t) : "#9a92ae"),
     ot = (t, e) => {
       window.Atlas && window.Atlas.openAt && window.Atlas.openAt(t, e).catch(() => {});
     },
@@ -549,7 +549,7 @@
   function At(e) {
     const n = t("#tview");
     if (!e || !e.explorerBrain || !e.vol)
-      return void (n.innerHTML = '<div class="load">WebGL is off in this browser. Slices and Linear pushforward still work.</div>');
+      return void (n.innerHTML = '<div class="load">The 3D brain needs WebGL, which is off in this browser. The slices and the pushforward still work.</div>');
     ((L = e),
       (b = new THREE.Scene()),
       (N = L.explorerBrain()),
@@ -909,7 +909,7 @@
               y1: n,
               x2: a,
               y2: s,
-              stroke: "#ece6da",
+              stroke: "#f3f0fa",
               "stroke-opacity": 0.55,
               "stroke-width": 1,
               "vector-effect": "non-scaling-stroke",
@@ -968,12 +968,12 @@
           d = (r[l] - G[l]) * Math.abs(s[l][l]),
           c = ("sa" === t ? r[1] : r[0]) + 0.5,
           f = e.h - 1 - ("ax" === t ? r[1] : r[2]) + 0.5,
-          u = n === m.site || n === O ? "#73d9ff" : a.counted ? "#f2ede0" : "#94999e",
+          u = n === m.site || n === O ? "#73d9ff" : a.counted ? "#f3f0fa" : "#94999e",
           h = Bt("g", { opacity: a.counted || n === m.site ? 1 : 0.75 });
         if ("image" === o.method) {
           if (Math.abs(d) > 3) continue;
           h.append(
-            Bt("circle", { cx: c, cy: f, r: 1.3, fill: u, stroke: "#0a0d11", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }),
+            Bt("circle", { cx: c, cy: f, r: 1.3, fill: u, stroke: "#111015", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }),
           );
         } else {
           if (Math.abs(d) >= i) continue;
@@ -984,7 +984,7 @@
               cy: f,
               r: t,
               fill: "none",
-              stroke: "#0a0d11",
+              stroke: "#111015",
               "stroke-width": 3.5,
               "vector-effect": "non-scaling-stroke",
             }),
@@ -1189,7 +1189,7 @@
               .attr("x2", (t) => v(t))
               .attr("y1", d - 2)
               .attr("y2", d + o.length * l)
-              .attr("stroke", "#232c37")
+              .attr("stroke", "#2e2a3a")
               .attr("stroke-dasharray", "2 3"),
               g
                 .append("line")
@@ -1197,7 +1197,7 @@
                 .attr("x2", v(0))
                 .attr("y1", d - 2)
                 .attr("y2", d + o.length * l)
-                .attr("stroke", "#7f7a70"));
+                .attr("stroke", "#9a92ae"));
             const y = g
               .selectAll("g.pfrow")
               .data(o, (t) => t.condition)
@@ -1220,7 +1220,7 @@
                 .attr("dy", "0.35em")
                 .attr("text-anchor", "end")
                 .style("font", "13.5px var(--sans)")
-                .attr("fill", (t) => (t.condition === et ? "#73d9ff" : t.nReached ? "#ece6da" : "#7f7a70"))
+                .attr("fill", (t) => (t.condition === et ? "#73d9ff" : t.nReached ? "#f3f0fa" : "#9a92ae"))
                 .text((t) => {
                   const e = "behavior" === t.kind ? " ·B" : "",
                     n = t.signDisagree ? " ±" : "";
@@ -1246,14 +1246,14 @@
                 .attr("dy", "0.35em")
                 .attr("text-anchor", (t) => (s(t) > 0 ? "start" : "end"))
                 .style("font", "10px var(--mono)")
-                .attr("fill", "#ece6da")
+                .attr("fill", "#f3f0fa")
                 .text((t) => (s(t) > 0 ? "▸" : "◂")),
               y
                 .filter((t) => null != i(t))
                 .append("path")
                 .attr("d", "M0,-5 L4.5,0 L0,5 L-4.5,0 Z")
                 .attr("transform", (t) => `translate(${v(i(t))},${l / 2})`)
-                .attr("fill", "#0a0d11")
+                .attr("fill", "#111015")
                 .attr("stroke", "#73d9ff")
                 .attr("stroke-width", 1.4),
               y.each(function (t) {
@@ -1268,7 +1268,7 @@
                       .attr("cy", l / 2 + o)
                       .attr("r", 3.4)
                       .attr("fill", it(t.category))
-                      .attr("stroke", "#0a0d11")
+                      .attr("stroke", "#111015")
                       .attr("stroke-width", 1)
                       .style("cursor", "pointer")
                       .on("mousemove", (e) => {
@@ -1286,7 +1286,7 @@
                 .attr("y", l / 2)
                 .attr("dy", "0.35em")
                 .style("font", "12px var(--mono)")
-                .attr("fill", (t) => (t.nReached || n ? "#ece6da" : "#7f7a70"))
+                .attr("fill", (t) => (t.nReached || n ? "#f3f0fa" : "#9a92ae"))
                 .text((t) => (t.nReached || n ? AtlasLib.fmt(s(t)) : "—")),
               y
                 .append("text")
@@ -1295,7 +1295,7 @@
                 .attr("dy", "0.35em")
                 .attr("text-anchor", "end")
                 .style("font", "11px var(--mono)")
-                .attr("fill", "#7f7a70")
+                .attr("fill", "#9a92ae")
                 .text((t) => `${t.nReached}/${t.nTotal}`),
               y
                 .on("mousemove", (t, e) => rt(_t(e, s, n), t))
@@ -1313,7 +1313,7 @@
               .attr("y", 10)
               .attr("text-anchor", "middle")
               .style("font", "10.5px var(--mono)")
-              .attr("fill", "#7f7a70")
+              .attr("fill", "#9a92ae")
               .text((t) => (0 === t ? "0" : (t > 0 ? "+" : "−") + Math.abs(t))),
               w
                 .append("text")
@@ -1321,7 +1321,7 @@
                 .attr("y", 26)
                 .attr("text-anchor", "middle")
                 .style("font", "11px var(--sans)")
-                .attr("fill", "#7f7a70")
+                .attr("fill", "#9a92ae")
                 .text(
                   n
                     ? "Δ pushforward vs. pinned spot A (dots = individual maps; ± = sign disagreement)"
@@ -1361,7 +1361,7 @@
                 .attr("x2", (t) => v(t))
                 .attr("y1", d - 2)
                 .attr("y2", d + o.length * l)
-                .attr("stroke", "#232c37")
+                .attr("stroke", "#2e2a3a")
                 .attr("stroke-dasharray", "2 3"),
                 g
                   .append("line")
@@ -1369,7 +1369,7 @@
                   .attr("x2", v(0))
                   .attr("y1", d - 2)
                   .attr("y2", d + o.length * l)
-                  .attr("stroke", "#7f7a70"));
+                  .attr("stroke", "#9a92ae"));
               const y = g
                 .selectAll("g.pfrow")
                 .data(o, (t) => t.id)
@@ -1397,7 +1397,7 @@
                   .attr("y", l / 2)
                   .attr("dy", "0.35em")
                   .style("font", "12.5px var(--sans)")
-                  .attr("fill", (t) => (t.reached ? "#ece6da" : "#7f7a70"))
+                  .attr("fill", (t) => (t.reached ? "#f3f0fa" : "#9a92ae"))
                   .text((t) => {
                     const e = t.short.toLowerCase(),
                       n = t.condition.toLowerCase(),
@@ -1423,7 +1423,7 @@
                     .append("path")
                     .attr("d", "M0,-4 L3.5,0 L0,4 L-3.5,0 Z")
                     .attr("transform", (t) => `translate(${v(t.refEff)},${l / 2})`)
-                    .attr("fill", "#0a0d11")
+                    .attr("fill", "#111015")
                     .attr("stroke", "#73d9ff")
                     .attr("stroke-width", 1.2));
               (y
@@ -1432,7 +1432,7 @@
                 .attr("y", l / 2)
                 .attr("dy", "0.35em")
                 .style("font", "11.5px var(--mono)")
-                .attr("fill", (t) => (t.reached || n ? "#ece6da" : "#7f7a70"))
+                .attr("fill", (t) => (t.reached || n ? "#f3f0fa" : "#9a92ae"))
                 .text((t) => (t.reached || n ? AtlasLib.fmt(i(t)) : "—")),
                 y
                   .append("text")
@@ -1441,7 +1441,7 @@
                   .attr("dy", "0.35em")
                   .attr("text-anchor", "end")
                   .style("font", "10.5px var(--mono)")
-                  .attr("fill", "#7f7a70")
+                  .attr("fill", "#9a92ae")
                   .text((t) => `${Math.round(100 * t.coverage)}%`),
                 y
                   .on("mousemove", (t, e) => rt(Ft(e, n), t))
@@ -1457,7 +1457,7 @@
                 .attr("y", 10)
                 .attr("text-anchor", "middle")
                 .style("font", "10.5px var(--mono)")
-                .attr("fill", "#7f7a70")
+                .attr("fill", "#9a92ae")
                 .text((t) => (0 === t ? "0" : (t > 0 ? "+" : "−") + Math.abs(t))),
                 w
                   .append("text")
@@ -1465,7 +1465,7 @@
                   .attr("y", 24)
                   .attr("text-anchor", "middle")
                   .style("font", "11px var(--sans)")
-                  .attr("fill", "#7f7a70")
+                  .attr("fill", "#9a92ae")
                   .text(`${o.length} maps · right column = kernel coverage % · click any map to open in Explorer at this spot`));
             })(e, r, d)
           : (function (t, e, n) {
@@ -1500,7 +1500,7 @@
                   .attr("cy", c)
                   .attr("r", g(t))
                   .attr("fill", "none")
-                  .attr("stroke", 0 === t ? "#7f7a70" : "#2c3744")
+                  .attr("stroke", 0 === t ? "#9a92ae" : "#2c3744")
                   .attr("stroke-dasharray", e);
               (o.forEach((t, e) => {
                 const n = h(e),
@@ -1509,7 +1509,7 @@
                   [o, p] = v(e, l),
                   f = Math.abs(s) < 0.25 && Math.abs(i) > 0.9 ? 14 : 10,
                   [m, g] = v(e, l + f);
-                (u.append("line").attr("x1", d).attr("y1", c).attr("x2", o).attr("y2", p).attr("stroke", "#1d252f"),
+                (u.append("line").attr("x1", d).attr("y1", c).attr("x2", o).attr("y2", p).attr("stroke", "#221f2b"),
                   u
                     .append("text")
                     .attr("x", m)
@@ -1517,7 +1517,7 @@
                     .attr("dy", "0.35em")
                     .attr("text-anchor", Math.abs(s) < 0.05 ? "middle" : s > 0 ? "start" : "end")
                     .style("font", "11px var(--sans)")
-                    .attr("fill", t.nReached ? "#b4aea2" : "#59616b")
+                    .attr("fill", t.nReached ? "#c0b9d0" : "#59616b")
                     .text(a(t.condition, Math.max(9, Math.floor((r / 2 - l - 18) / 5.8)))));
               }),
                 !n &&
@@ -1532,9 +1532,9 @@
               (u
                 .append("polygon")
                 .attr("points", o.map((t, e) => v(e, g(s(t))).join(",")).join(" "))
-                .attr("fill", "#ece6da")
+                .attr("fill", "#f3f0fa")
                 .attr("fill-opacity", 0.14)
-                .attr("stroke", "#ece6da")
+                .attr("stroke", "#f3f0fa")
                 .attr("stroke-width", 1.5),
                 u
                   .selectAll("circle.v")
@@ -1557,7 +1557,7 @@
                   .attr("y", 2 * l + 114)
                   .attr("text-anchor", "middle")
                   .style("font", "11px var(--sans)")
-                  .attr("fill", "#7f7a70")
+                  .attr("fill", "#9a92ae")
                   .text(
                     n
                       ? "inner −1.5 · middle ring 0 · outer +1.5 (Δ vs. pinned A)"
@@ -1570,7 +1570,7 @@
     } else Kt(null);
   }
   const Vt = (t, e = 1) => {
-      if (Math.abs(t) < 1e-4) return "#384656";
+      if (Math.abs(t) < 1e-4) return "#4b4560";
       const n = AtlasLib.mapColor(t / e, 0.12);
       return n ? AtlasLib.css(n) : "#596676";
     },

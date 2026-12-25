@@ -15,6 +15,13 @@
       o = String(e || "").match(/^(.*?)\s*\(([^)]*)\)$/);
     return a && e !== a ? (o ? [o[1], `(${a}; ${o[2]})`] : [e, `(${a})`]) : [e, ""];
   }
+  // Dark or light text, whichever reads better on a data-coloured cell.
+  const inkOn = (bg) => {
+    const m = (bg.match(/^#/) ? bg.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16)) : bg.match(/[\d.]+/g).map(Number)).map((c) =>
+      (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2] > 0.18 ? "#08070b" : "#ffffff";
+  };
   const r = (e, t) => o(e, t).filter(Boolean).join(" "),
     s = (e, t) => {
       const [n, r] = o(e, t);
@@ -253,7 +260,7 @@
     const t = _(e);
     if (R.has(t)) return Promise.resolve(R.get(t));
     if (!P.has(t)) {
-      const a = Q("/api/card?" + new URLSearchParams({ kind: "map", key: j(e) })).then((a) => {
+      const a = Q("/api/card?" + new URLSearchParams({ kind: "map", key: j(e), ...(c ? {} : { slices: 0 }) })).then((a) => {
         const n = x.maps.length,
           o = {
             ...ie(e, a),
@@ -268,7 +275,7 @@
             nvox: a.nvox,
             peaks: a.peaks,
           };
-        L[n] = a.vol instanceof Int8Array ? a.vol : te(a.vol);
+        a.vol && (L[n] = a.vol instanceof Int8Array ? a.vol : te(a.vol));
         const r = a.qscale / a.scale / 127;
         return (
           M && (M.vals[n] = Float32Array.from(te(a.surf), (e) => e * r)),
@@ -314,7 +321,8 @@
       e(".load", t)?.remove(),
       t.classList.toggle("is-focus", a.k === u.focus));
   }
-  let ue = 0;
+  let ue = 0,
+    allIn = !1;
   async function pe() {
     const a = ++ue;
     if (!c) {
@@ -327,10 +335,13 @@
             : 2;
         },
         t = H.slice().sort((t, a) => e(t) - e(a));
+      // whatever Explore asked for goes alone, so the first brain is up before the other maps start downloading
+      await Promise.allSettled([...P.values()]);
       for (let e = 0; e < t.length; e += 6) {
         if (a !== ue) return;
         await Promise.allSettled(t.slice(e, e + 6).map(le));
       }
+      ((allIn = !0), document.dispatchEvent(new CustomEvent("atlas:map")));
       return;
     }
     const n = e("#grid");
@@ -1509,7 +1520,7 @@
         p = s - c.bottom;
       (n.setViewport(u, p, c.width, c.height),
         n.setScissor(u, p, c.width, c.height),
-        n.setClearColor(1053979, 1),
+        n.setClearColor(0x111015, 1),
         n.clear(!0, !0, !1),
         (a.aspect = c.width / c.height),
         a.updateProjectionMatrix(),
@@ -1933,6 +1944,46 @@
       ut
     );
   }
+  const mapList = () =>
+    x.maps
+              .filter((e) => F(e.key))
+              .map((e) => ({
+                k: e.k,
+                id: e.id,
+                key: e.key,
+                nv_image: e.nv_image,
+                label: e.listed ? r(e.short, e.group) : e.short,
+                short: e.short,
+                title: e.title,
+                group: e.group,
+                disease: e.disease,
+                category: e.category || "",
+                method: e.method || "",
+                cite: e.cite || "",
+                authors: e.authors || "",
+                year: e.year || null,
+                journal: e.journal || "",
+                paper_title: e.paper_title || "",
+                doi: e.doi || "",
+                abstract: e.abstract || "",
+                sign: e.sign || "",
+                description: e.description || "",
+                sources: e.sources || [],
+                nv_url: e.nv_url || "",
+                collection_url: e.collection_url || "",
+                nv_collection: e.nv_collection || null,
+                listed: !!e.listed,
+                binary: !!e.binary,
+                map_type: e.map_type || "",
+                scale: e.scale,
+                qscale: e.qscale,
+                range: e.range,
+                nvox: e.nvox,
+                peaks: e.peaks,
+                proprietary: !!e.proprietary,
+                hasFibers: !!A[e.k],
+                isDeep: !!C[e.k],
+              }));
   let Ft = !0;
   function Nt() {
     Ft = !0;
@@ -2214,7 +2265,7 @@
               .attr("x2", (e) => p(e))
               .attr("y1", 4)
               .attr("y2", 6 + c * n)
-              .attr("stroke", "#384656")
+              .attr("stroke", "#4b4560")
               .attr("stroke-dasharray", "2 3"),
               m
                 .selectAll("line.zero")
@@ -2225,7 +2276,7 @@
                 .attr("x2", p(0))
                 .attr("y1", 4)
                 .attr("y2", 6 + c * n)
-                .attr("stroke", "#7f7a70"));
+                .attr("stroke", "#9a92ae"));
             const h = m
               .selectAll("g.row")
               .data(i, (e) => e.name)
@@ -2235,8 +2286,8 @@
                   t.append("rect").attr("class", "hit").attr("fill", "transparent"),
                   t.append("text").attr("class", "name").attr("dy", "0.35em").attr("text-anchor", "end").style("font", "14px var(--sans)"),
                   t.append("rect").attr("class", "bar").attr("rx", 2),
-                  t.append("text").attr("class", "val").attr("dy", "0.35em").style("font", "12px var(--mono)").attr("fill", "#ece6da"),
-                  t.append("text").attr("class", "src").attr("dy", "0.35em").style("font", "12px var(--sans)").attr("fill", "#7f7a70"),
+                  t.append("text").attr("class", "val").attr("dy", "0.35em").style("font", "12px var(--mono)").attr("fill", "#f3f0fa"),
+                  t.append("text").attr("class", "src").attr("dy", "0.35em").style("font", "12px var(--sans)").attr("fill", "#9a92ae"),
                   t
                 );
               });
@@ -2247,7 +2298,7 @@
               .select("text.name")
               .attr("x", o - 10)
               .attr("y", 12.5)
-              .attr("fill", (e) => (v(e) ? "#ece6da" : "#b4aea2"))
+              .attr("fill", (e) => (v(e) ? "#f3f0fa" : "#c0b9d0"))
               .style("font-weight", (e) => (v(e) ? 600 : 400))
               .text((e) => ia(e.name, Math.floor((o - 14) / 7))),
               h
@@ -2257,7 +2308,7 @@
                 .attr("y", 5)
                 .attr("height", 15)
                 .attr("fill", (e) => {
-                  if (null == e.d || 0 === e.d) return "#384656";
+                  if (null == e.d || 0 === e.d) return "#4b4560";
                   const t = AtlasLib.mapColor(e.d, f);
                   return t ? AtlasLib.css(t) : "#4a5563";
                 }),
@@ -2293,7 +2344,7 @@
               .attr("y", 10)
               .attr("text-anchor", "middle")
               .style("font", "11px var(--mono)")
-              .attr("fill", "#7f7a70")
+              .attr("fill", "#9a92ae")
               .text((e) =>
                 0 === e ? "0" : 1 === Math.abs(e) ? (e < 0 ? "−1" : "+1") : (e < 0 ? "−" : "+") + Math.round(100 * Math.abs(e)) + "%",
               ),
@@ -2306,7 +2357,7 @@
                 .attr("y", 24)
                 .attr("text-anchor", "middle")
                 .style("font", "11px var(--sans)")
-                .attr("fill", "#7f7a70")
+                .attr("fill", "#9a92ae")
                 .text("share of the map's 99.5th-percentile |value| (bars clip at ±1)"),
               g
                 .selectAll("text.left")
@@ -2316,7 +2367,7 @@
                 .attr("x", 0)
                 .attr("y", 40)
                 .style("font", "11px var(--sans)")
-                .attr("fill", "#7f7a70")
+                .attr("fill", "#9a92ae")
                 .text(l.length ? ia(`Not in a row: ${l.join(", ")}`, Math.floor(a / 5.6)) : ""));
           })()
         : "radar" === u.plot
@@ -2356,13 +2407,13 @@
                   .attr("cy", i)
                   .attr("r", u(e))
                   .attr("fill", "none")
-                  .attr("stroke", 0 === e ? "#7f7a70" : "#384656")
+                  .attr("stroke", 0 === e ? "#9a92ae" : "#4b4560")
                   .attr("stroke-dasharray", t);
               (n.forEach((e, t) => {
                 const [a, n] = d(t, r),
                   [u, p] = d(t, r + 10),
                   m = Math.cos(c(t));
-                (l.append("line").attr("x1", s).attr("y1", i).attr("x2", a).attr("y2", n).attr("stroke", "#232c37"),
+                (l.append("line").attr("x1", s).attr("y1", i).attr("x2", a).attr("y2", n).attr("stroke", "#2e2a3a"),
                   l
                     .append("text")
                     .attr("x", u)
@@ -2370,15 +2421,15 @@
                     .attr("dy", "0.35em")
                     .attr("text-anchor", Math.abs(m) < 0.2 ? "middle" : m > 0 ? "start" : "end")
                     .style("font", "12px var(--sans)")
-                    .attr("fill", "#b4aea2")
+                    .attr("fill", "#c0b9d0")
                     .text(ia(e.label, Math.max(10, Math.floor((o / 2 - r - 14) / 6)))));
               }),
                 l
                   .append("polygon")
                   .attr("points", n.map((e, t) => d(t, u(e.d)).join(",")).join(" "))
-                  .attr("fill", "#ece6da")
+                  .attr("fill", "#f3f0fa")
                   .attr("fill-opacity", 0.12)
-                  .attr("stroke", "#ece6da")
+                  .attr("stroke", "#f3f0fa")
                   .attr("stroke-width", 1.5),
                 la(
                   l
@@ -2441,7 +2492,7 @@
                   .attr("x2", c - 8)
                   .attr("y1", m(e))
                   .attr("y2", m(e))
-                  .attr("stroke", 0 === e ? "#7f7a70" : "#384656")
+                  .attr("stroke", 0 === e ? "#9a92ae" : "#4b4560")
                   .attr("stroke-dasharray", 0 === e ? null : "2 3"),
                   f
                     .append("text")
@@ -2450,12 +2501,12 @@
                     .attr("dy", "0.35em")
                     .attr("text-anchor", "end")
                     .style("font", "11px var(--mono)")
-                    .attr("fill", "#7f7a70")
+                    .attr("fill", "#9a92ae")
                     .text(`${Math.round(100 * e)}%`));
               (f
                 .append("path")
                 .attr("fill", "none")
-                .attr("stroke", "#ece6da")
+                .attr("stroke", "#f3f0fa")
                 .attr("stroke-width", 1.5)
                 .attr(
                   "d",
@@ -2493,7 +2544,7 @@
                   .attr("class", "l")
                   .attr("transform", (e, t) => `translate(${p(t)},${d + 4}) rotate(55)`)
                   .style("font", "12px var(--sans)")
-                  .attr("fill", "#b4aea2")
+                  .attr("fill", "#c0b9d0")
                   .text((e) => ia(e.label + ("category" === u.order ? ` · ${e.note}` : ""), 34)));
             })());
   }
@@ -2504,7 +2555,7 @@
       }),
     ra = (e) => {
       const t = AtlasLib.mapColor(e, u.thr);
-      return t ? AtlasLib.css(t) : "#7f7a70";
+      return t ? AtlasLib.css(t) : "#9a92ae";
     },
     sa = (e) => Math.max(-1, Math.min(1, e)),
     ia = (e, t) => (e.length > t ? e.slice(0, t - 1) + "…" : e),
@@ -2552,8 +2603,8 @@
           )
           .join("")));
   }
-  const ha = ["#e07a5f", "#e9c46a", "#8ab17d", "#6fa8dc", "#b392d9", "#d98cb3"],
-    va = (e) => (ze ? ha[Ee("cats").indexOf(e)] : null) || "#9a948a";
+  const ha = ["#ff7d92", "#5fd394", "#ff9a63", "#6fb0ff", "#b79dff", "#e28bff"],
+    va = (e) => (ze ? ha[Ee("cats").indexOf(e)] : null) || "#9a92ae";
   function ga(o, r, i) {
     if (((o.hidden = !ze), !ze)) return;
     const l = e(".pickq", o),
@@ -2589,7 +2640,7 @@
           },
           l = (e, t) => {
             const a = o.filter((e) => xe(e) === t);
-            return a.length ? `<div class="picksec">${e}</div><div class="pickcols">${a.map(i).join("")}</div>` : "";
+            return a.length ? `<h3 class="picksec">${e}</h3><div class="pickcols">${a.map(i).join("")}</div>` : "";
           };
         return {
           cats: r,
@@ -2677,9 +2728,9 @@
       (e(".ycite", l).innerHTML = r
         ? `${a(r.cite)}${r.journal ? ` · ${a(r.journal)}` : ""}` +
           (r.doi ? ` · <a href="${se(a(r.doi))}" target="_blank" rel="noopener">Paper</a>` : "") +
-          ` · <a href="#" data-explore="${n}">Open in Explorer</a>`
+          ` · <a href="#" data-explore="${n}">Open in Map detail</a>`
         : ""),
-      (c.textContent = T ? "Loading map…" : "WebGL is off in this browser."),
+      (c.textContent = T ? "Loading map…" : "The 3D brain needs WebGL, which is off in this browser."),
       (c.hidden = !(!r || !T)));
   }
   function xa(t, a) {
@@ -2729,15 +2780,17 @@
     e.innerHTML = "";
     const l = t.length;
     if (!l) return;
-    const c = 250,
-      d = 170,
+    // room for the row and column names; a phone gets short ones, so the matrix itself keeps most of the width
+    const small = e.clientWidth < 620,
+      c = small ? 104 : 250,
+      d = small ? 84 : 170,
       u = Math.max(240, e.clientWidth - c - 16),
-      p = Math.min(u, Math.max(240, 0.8 * innerHeight - d), 30 * l),
+      p = Math.min(u, Math.max(240, 0.8 * innerHeight - d, 10.5 * l), 30 * l),
       m = p / l,
       f = d3
         .scaleLinear()
         .domain([0, n / 2, n])
-        .range(["#262d36", "#8a3b2a", "#ffd27a"])
+        .range(["#2b2736", "#8a3b2a", "#ffd27a"])
         .clamp(!0),
       h = d3
         .select(e)
@@ -2755,7 +2808,7 @@
           .attr("y", a)
           .attr("width", n)
           .attr("height", o);
-    (y("c", c, d, p, p), y("r", 0, d, c, p), y("t", 246, 0, p + 20, d));
+    (y("c", c, d, p, p), y("r", 0, d, c, p), y("t", c - 4, 0, p + 20, d));
     const b = h.append("g").attr("clip-path", `url(#${v}c)`).append("g"),
       w = [];
     for (let e = 0; e < l; e++) for (let t = 0; t < l; t++) w.push({ i: e, k: t, v: a[e][t] });
@@ -2769,7 +2822,7 @@
       .attr("height", 0.9)
       .attr("rx", 0.12)
       .attr("fill", (e) => (null == e.v ? "none" : f(e.v)))
-      .attr("stroke", (e) => (null == e.v ? "#232c37" : "none"))
+      .attr("stroke", (e) => (null == e.v ? "#2e2a3a" : "none"))
       .attr("vector-effect", "non-scaling-stroke");
     const x = b.append("g").style("display", "none");
     if (
@@ -2782,7 +2835,7 @@
         .attr("dy", "0.35em")
         .attr("text-anchor", "middle")
         .style("font", "0.3px var(--mono)")
-        .attr("fill", (e) => (e.v > 0.6 * n ? "#10151b" : "#d8d2c6"))
+        .attr("fill", (e) => inkOn(f(e.v)))
         .text((e) => e.v.toFixed(2).replace(/^0/, "")),
       i)
     )
@@ -2794,7 +2847,7 @@
             .attr("x2", l)
             .attr("y1", e)
             .attr("y2", e)
-            .attr("stroke", "#ece6da")
+            .attr("stroke", "#f3f0fa")
             .attr("stroke-width", 1.2)
             .attr("vector-effect", "non-scaling-stroke"),
           b
@@ -2803,7 +2856,7 @@
             .attr("y2", l)
             .attr("x1", e)
             .attr("x2", e)
-            .attr("stroke", "#ece6da")
+            .attr("stroke", "#f3f0fa")
             .attr("stroke-width", 1.2)
             .attr("vector-effect", "non-scaling-stroke"));
     const E = b
@@ -2812,7 +2865,7 @@
         .attr("width", l)
         .attr("height", 1)
         .attr("fill", "none")
-        .attr("stroke", "#ece6da")
+        .attr("stroke", "#f3f0fa")
         .attr("vector-effect", "non-scaling-stroke")
         .style("display", "none"),
       k = b
@@ -2821,7 +2874,7 @@
         .attr("width", 1)
         .attr("height", l)
         .attr("fill", "none")
-        .attr("stroke", "#ece6da")
+        .attr("stroke", "#f3f0fa")
         .attr("vector-effect", "non-scaling-stroke")
         .style("display", "none"),
       M = h
@@ -2831,10 +2884,10 @@
         .data(t)
         .join("text")
         .attr("class", "hlabel")
-        .attr("x", 242)
+        .attr("x", c - 8)
         .attr("dy", "0.35em")
         .attr("text-anchor", "end")
-        .text((e) => ia(e, 38)),
+        .text((e) => ia(e, small ? 15 : 38)),
       $ = h
         .append("g")
         .attr("clip-path", `url(#${v}t)`)
@@ -2842,7 +2895,7 @@
         .data(t)
         .join("text")
         .attr("class", "hlabel")
-        .text((e) => ia(e, 32));
+        .text((e) => ia(e, small ? 13 : 32));
     (s &&
       (M.style("cursor", "pointer").on("click", (e, a) => s(t.indexOf(a))),
       $.style("cursor", "pointer").on("click", (e, a) => s(t.indexOf(a)))),
@@ -2858,13 +2911,13 @@
           M.attr("y", (a, n) => d + e.y + (n + 0.5) * t)
             .style("display", t >= 8 ? null : "none")
             .style("font-size", a),
-          $.attr("transform", (a, n) => `translate(${c + e.x + (n + 0.5) * t},162) rotate(-50)`)
+          $.attr("transform", (a, n) => `translate(${c + e.x + (n + 0.5) * t},${d - 8}) rotate(-50)`)
             .style("display", t >= 8 ? null : "none")
             .style("font-size", a));
       },
       A = h
         .append("g")
-        .attr("transform", "translate(250,170)")
+        .attr("transform", `translate(${c},${d})`)
         .append("rect")
         .attr("width", p)
         .attr("height", p)
@@ -2918,7 +2971,7 @@
         .attr("x", c)
         .attr("y", d + p + 20)
         .style("font", "11px var(--mono)")
-        .attr("fill", "#7f7a70")
+        .attr("fill", "#9a92ae")
         .text(
           `|r|: dark 0 → bright ≥ ${n.toFixed(2)} · empty = no pairs · scroll to zoom, drag to pan, double-click to reset${r ? ", click a cell" : ""}`,
         ));
@@ -3046,7 +3099,7 @@
     const k = d3
         .scaleLinear()
         .domain([0, f / 2, f])
-        .range(["#262d36", "#8a3b2a", "#ffd27a"])
+        .range(["#2b2736", "#8a3b2a", "#ffd27a"])
         .clamp(!0),
       M = new Map();
     o.forEach((e, t) => {
@@ -3075,7 +3128,7 @@
                 c +=
                   null == r
                     ? `<span class="${o} na" data-i="${e}" data-k="${t}">n/a</span>`
-                    : `<button type="button" class="${o} cell" data-i="${e}" data-k="${t}" style="background:${k(Math.abs(r))};color:${Math.abs(r) > 0.6 * f ? "#10151b" : "#d8d2c6"}">${((e) => (null == e ? "" : (e > 0 ? "+" : e < 0 ? "−" : "") + Math.abs(e).toFixed(2).replace(/^0/, "")))(r)}</button>`;
+                    : `<button type="button" class="${o} cell" data-i="${e}" data-k="${t}" style="background:${k(Math.abs(r))};color:${inkOn(k(Math.abs(r)))}">${((e) => (null == e ? "" : (e > 0 ? "+" : e < 0 ? "−" : "") + Math.abs(e).toFixed(2).replace(/^0/, "")))(r)}</button>`;
               }));
           }),
           c + "</div></div></div>"
@@ -3141,7 +3194,14 @@
       (u.tab = a),
       c && !Oa && d.set("tab", a),
       Ue(),
-      t('#tabs [role="tab"]').forEach((e) => e.setAttribute("aria-selected", String(e.dataset.tab === a))),
+      t('#tabs [role="tab"]').forEach((e) => {
+        const t = e.dataset.tab === a;
+        (e.setAttribute("aria-selected", String(t)), (e.tabIndex = t ? 0 : -1), t && c && e.scrollIntoView({ block: "nearest", inline: "center" }));
+      }),
+      (document.body.dataset.tab = a),
+      e(".brand .name").setAttribute("role", "decimate" === a ? "presentation" : "heading"),
+      e(".brand .name").setAttribute("aria-level", "1"),
+      (e("#toolsbtn").hidden = "metascience" === a || "index" === a || "ephys" === a || "decimate" === a),
       ["maps", "explorer", "yoked", "index", "metascience", "tms", "decimate", "ephys"].forEach((t) => {
         e("#tab-" + t).hidden = t !== Pa(a);
       }),
@@ -3187,7 +3247,7 @@
     ((e('#tabs [data-tab="ephys"]').hidden = !1), Oa && ja("ephys"));
   }),
     (async function () {
-      X("Loading brain data…");
+      c && X("Loading brain data…");
       try {
         const [t, n, o, r, s] = await Promise.all(
           ["/api/viewer", "/api/stats", "/api/disorders", "/api/behaviors", "/api/featured"].map(Q),
@@ -3228,8 +3288,14 @@
         } else
           e("#stats").innerHTML =
             `<b>${n.maps_indexed.toLocaleString()}</b> maps · <b>${n.collections_indexed}</b> studies · built ${a(n.built)} · fsaverage5 surface · MNI152 2 mm`;
-      } catch (e) {
-        return void X("Could not load brain data: " + e.message);
+      } catch (err) {
+        return void (X("The brain data didn’t load. Check your connection and try again."),
+          e("#status").classList.add("is-error"),
+          e("#status").append(Object.assign(document.createElement("button"), { type: "button", textContent: "Reload", onclick: () => location.reload() })),
+          document.body.classList.add("no-data"),
+          e(".brand .name").setAttribute("role", "heading"),
+          e(".brand .name").setAttribute("aria-level", "1"),
+          console.error(err));
       }
       (X(""),
         c &&
@@ -3254,7 +3320,7 @@
                 s = ["h", "v"].map(() =>
                   o
                     .append("line")
-                    .attr("stroke", "#ece6da")
+                    .attr("stroke", "#f3f0fa")
                     .attr("stroke-opacity", 0.75)
                     .attr("stroke-width", 1)
                     .attr("vector-effect", "non-scaling-stroke")
@@ -3297,9 +3363,23 @@
             }
           })()),
         (T = Dt()),
-        T || X("WebGL is off in this browser."),
+        T || (c && X("The 3D brains need WebGL, which is turned off or not supported in this browser. Search, slices and tables still work.")),
         (window.Atlas = {
           staging: c,
+          mapPicker: ga,
+          loadMap: (e) => le({ kind: "map", key: e }),
+          mapsDone: () => allIn,
+          browseOrder: () => (ze ? Ee("dis").flatMap((e) => ze.map_order.filter((t) => be(t) === e).sort((e, t) => Ee("cats").indexOf(ye(e)) - Ee("cats").indexOf(ye(t)) || we(e) - we(t))) : []),
+          dataOnly: {
+            maps: mapList,
+            fibersOf: (e) => A[e] || null,
+            surfaceVals: (e) => (null != e && M.vals[e]) || null,
+            surfaceMeta: () => ({ n: M.n, pial: M.pial, infl: M.infl, faces: M.faces, sulc: M.sulc }),
+            loadParcellation: Ye,
+            parcellation: () => f,
+            loadConnectome: it,
+            dirty: () => {},
+          },
           getJSON: Q,
           metaHref: Z,
           openAt: Fe,
@@ -3337,46 +3417,7 @@
           setMode: Ge,
           getMode: () => u.mode,
           getFWHM: () => u.fwhm,
-          maps: () =>
-            x.maps
-              .filter((e) => F(e.key))
-              .map((e) => ({
-                k: e.k,
-                id: e.id,
-                key: e.key,
-                nv_image: e.nv_image,
-                label: e.listed ? r(e.short, e.group) : e.short,
-                short: e.short,
-                title: e.title,
-                group: e.group,
-                disease: e.disease,
-                category: e.category || "",
-                method: e.method || "",
-                cite: e.cite || "",
-                authors: e.authors || "",
-                year: e.year || null,
-                journal: e.journal || "",
-                paper_title: e.paper_title || "",
-                doi: e.doi || "",
-                abstract: e.abstract || "",
-                sign: e.sign || "",
-                description: e.description || "",
-                sources: e.sources || [],
-                nv_url: e.nv_url || "",
-                collection_url: e.collection_url || "",
-                nv_collection: e.nv_collection || null,
-                listed: !!e.listed,
-                binary: !!e.binary,
-                map_type: e.map_type || "",
-                scale: e.scale,
-                qscale: e.qscale,
-                range: e.range,
-                nvox: e.nvox,
-                peaks: e.peaks,
-                proprietary: !!e.proprietary,
-                hasFibers: !!A[e.k],
-                isDeep: !!C[e.k],
-              })),
+          maps: mapList,
           frame: T.frame,
           U: T.U,
           dirty: Nt,
@@ -3389,16 +3430,32 @@
         (t !== n && ((n = t), na()), Nt());
       }).observe(e(".fright")),
         new ResizeObserver(() => Nt()).observe(e("#grid")),
+        e("#tabs").addEventListener("keydown", (a) => {
+          const n = { ArrowRight: 1, ArrowLeft: -1 }[a.key],
+            o = t('#tabs [role="tab"]:not([hidden])');
+          if (!n || !c) return;
+          a.preventDefault();
+          const r = o[(o.indexOf(document.activeElement) + n + o.length) % o.length];
+          (r.focus(), ja(r.dataset.tab));
+        }),
+        e("#toolsbtn").addEventListener("click", () => {
+          const t = e(".hud").classList.toggle("tools-open");
+          e("#toolsbtn").setAttribute("aria-expanded", String(t));
+        }),
         e("#tabs").addEventListener("click", (e) => {
           const t = e.target.closest('[role="tab"]');
           t && ja(t.dataset.tab);
         }));
       const o = e("#info"),
         s = e("#infobtn"),
-        i = (e) => {
-          ((o.hidden = !e), s.setAttribute("aria-expanded", String(e)), (s.textContent = e ? "Info ▴" : "Info ▾"));
+        i = (t) => {
+          if (o.hidden === !t) return;
+          ((o.hidden = !t), s.setAttribute("aria-expanded", String(t)), t ? e("#infoclose").focus() : o.contains(document.activeElement) && s.focus());
         };
-      (s.addEventListener("click", (e) => {
+      (e("#infoclose").addEventListener("click", () => {
+        (i(!1), s.focus());
+      }),
+        s.addEventListener("click", (e) => {
         (e.stopPropagation(), i(o.hidden));
       }),
         document.addEventListener("click", (e) => {
