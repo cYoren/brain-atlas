@@ -1,4 +1,4 @@
-/*! Brain Atlas. MIT licence: see LICENSE. */
+/*! Brain Atlas. Apache-2.0 licence: see LICENSE and NOTICE. */
 (() => {
   "use strict";
   const e = (e, t = document) => t.querySelector(e),
@@ -3193,6 +3193,7 @@ restyle(m.style, m.morph),
   }
   ((window.AtlasDecimate = {
     study,
+    currentMap: () => m.map,
     openMap: (e) => pickMap(+e),
     show: function () {
       (C || Ot(), P || void 0 === window.AtlasGL || Xe(window.AtlasGL), Wt());
