@@ -1,0 +1,36 @@
+key	label	method	x	y	z	from	note
+dlpfc5L	Left DLPFC, 5-cm rule	scalp	-41.0	16.0	54.0	Fox et al. 2012 (doi:10.1016/j.biopsych.2012.04.028), Table 1: mean of the published 5-cm sites (Herwig 2001; Herbsman 2009)	Also where the guideline does not state how the left DLPFC was found (the 5-cm rule was the standard method), and for 6-cm and H1-coil placements
+dlpfc5R	Right DLPFC, 5-cm rule	scalp	41.0	16.0	54.0	The left 5-cm site, mirrored	Also where the guideline does not state how the right DLPFC was found
+f3L	Left DLPFC, F3	scalp	-37.0	26.0	49.0	Fox et al. 2012 (doi:10.1016/j.biopsych.2012.04.028), Table 1: the EEG (F3) site of Herwig 2003	
+f4R	Right DLPFC, F4	scalp	37.0	26.0	49.0	The F3 site, mirrored	
+bafL	Left DLPFC, MRI-navigated BA9/46	image	-46.0	45.0	38.0	Fox et al. 2012 (doi:10.1016/j.biopsych.2012.04.028), Table 1: the TMS target of Fitzgerald 2009 (BA9/46 junction)	Also navigated left DLPFC targets the guideline gives no coordinate for
+bafR	Right DLPFC, MRI-navigated BA9/46	image	46.0	45.0	38.0	The left BA9/46 target, mirrored	
+dlpfcImgL	Left DLPFC, PET- or fMRI-guided	image	-46.0	45.0	38.0	Drawn at the BA9/46 navigated target	Approximate: the target differs from patient to patient
+dlpfcImgR	Right DLPFC, fMRI-guided	image	46.0	45.0	38.0	Drawn at the right BA9/46 navigated target	Approximate: the target differs from patient to patient
+m1hL	Left hand M1 (motor hotspot), at C3	scalp	-65.4	-11.6	64.4	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C3, over the hand area	Where the side follows the patient (contralateral to pain or to the lesion), the study is drawn on both sides
+m1hR	Right hand M1 (motor hotspot), at C4	scalp	67.1	-10.9	63.6	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C4, over the hand area	Where the side follows the patient (contralateral to pain or to the lesion), the study is drawn on both sides
+m1hNavL	Left M1, navigated motor mapping	image	-65.4	-11.6	64.4	Drawn at C3	Approximate: the target differs from patient to patient; drawn on both sides
+m1hNavR	Right M1, navigated motor mapping	image	67.1	-10.9	63.6	Drawn at C4	Approximate: the target differs from patient to patient; drawn on both sides
+m1legL	Left leg M1, at C1	scalp	-36.2	-10.0	89.8	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C1, beside the vertex over the leg area	Drawn on both sides where the side follows the patient or both legs were targeted
+m1legR	Right leg M1, at C2	scalp	37.7	-9.6	88.4	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C2, beside the vertex over the leg area	Drawn on both sides where the side follows the patient or both legs were targeted
+m1faceL	Left swallowing/tongue M1, at C5	scalp	-80.3	-13.8	29.2	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C5, over the lower (face) part of M1	Approximate: the guideline gives no position; drawn on both sides (ipsilesional)
+m1faceR	Right swallowing/tongue M1, at C6	scalp	83.5	-12.8	29.2	FieldTrip standard_1005.elc (10-5 positions on the MNI head): C6, over the lower (face) part of M1	Approximate: the guideline gives no position; drawn on both sides (ipsilesional)
+sma	SMA, at FCz	scalp	0.4	27.4	88.7	FieldTrip standard_1005.elc (10-5 positions on the MNI head): FCz	
+presma	Pre-SMA, 15% of nasion-inion in front of Cz	scalp	0.4	44.1	79.1	FieldTrip standard_1005.elc (10-5 positions on the MNI head): FFCz (15% of nasion-inion in front of Cz)	
+presmaImg	Pre-SMA, image-guided	image	0.4	44.1	79.1	Drawn at FFCz	Approximate: the target differs from patient to patient
+vertex	Vertex, Cz	scalp	0.4	-9.2	100.2	FieldTrip standard_1005.elc (10-5 positions on the MNI head): Cz	
+tpcL	Left TPC, halfway between T3 and P3	scalp	-68.6	-47.4	23.3	FieldTrip standard_1005.elc (10-5 positions on the MNI head): midpoint of T7 (T3) and P3	
+tpcR	Right TPC, halfway between T4 and P4	scalp	70.4	-46.8	23.5	FieldTrip standard_1005.elc (10-5 positions on the MNI head): midpoint of T8 (T4) and P4	
+tpcImgL	Left temporoparietal target, MRI-, fMRI- or PET-guided	image	-68.6	-47.4	23.3	Drawn at the T3-P3 midpoint	Approximate: the target differs from patient to patient
+t3L	Left temporal cortex, T3	scalp	-84.2	-16.0	-9.3	FieldTrip standard_1005.elc (10-5 positions on the MNI head): T7 (T3)	
+t3R	Right temporal cortex, T4	scalp	85.1	-15.0	-9.5	FieldTrip standard_1005.elc (10-5 positions on the MNI head): T8 (T4)	
+t3c3L	Left auditory cortex, post-T3-C3 line	scalp	-78.0	-29.6	14.8	FieldTrip standard_1005.elc (10-5 positions on the MNI head): 2.5 cm from T7 (T3) toward C3, then 1.5 cm back (Langguth et al. 2006)	
+t5c3L	Left temporoparietal, halfway between T5 and C3	scalp	-68.9	-42.5	30.9	FieldTrip standard_1005.elc (10-5 positions on the MNI head): midpoint of P7 (T5) and C3	
+t3t5L	Left temporal, halfway between T3 and T5	scalp	-78.3	-44.7	-5.9	FieldTrip standard_1005.elc (10-5 positions on the MNI head): midpoint of T7 (T3) and P7 (T5)	
+audImgL	Left auditory cortex or STG, PET- or MRI-guided	image	-84.2	-16.0	-9.3	Drawn at T7 (T3)	Approximate: the target differs from patient to patient
+audImgR	Right auditory cortex, MRI-guided	image	85.1	-15.0	-9.5	Drawn at T8 (T4)	Approximate: the target differs from patient to patient
+p3L	Left posterior parietal, P3	scalp	-53.0	-78.8	55.9	FieldTrip standard_1005.elc (10-5 positions on the MNI head): P3	
+p5L	Left posterior parietal, P5	scalp	-67.3	-76.3	28.4	FieldTrip standard_1005.elc (10-5 positions on the MNI head): P5	
+ifgR	Right IFG pars triangularis (BA45), at F8	scalp	73.0	44.4	-12.0	FieldTrip standard_1005.elc (10-5 positions on the MNI head): F8, over the inferior frontal gyrus	Approximate: the guideline gives neither a position nor how it was found
+ifgImgL	Left IFG (Broca's area), fMRI-defined	image	-70.3	42.5	-11.4	Drawn at F7	Approximate: the target differs from patient to patient
+ofcL	Left orbitofrontal cortex, at Fp1	scalp	-29.4	83.9	-7.0	FieldTrip standard_1005.elc (10-5 positions on the MNI head): Fp1	Approximate: the guideline gives no position
