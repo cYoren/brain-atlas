@@ -177,6 +177,16 @@
     const a = e("#status");
     ((a.textContent = t), (a.hidden = !t));
   }
+  // the limits are read when someone opens them
+  e("#limits").addEventListener("toggle", async () => {
+    const t = e("#sources");
+    if (t.childElementCount) return;
+    try {
+      t.innerHTML = (await Q("/api/audit")).limits.map((e) => `<li>${a(e)}</li>`).join("");
+    } catch {
+      t.innerHTML = "<li>The list of limits didn’t load. Close this section and open it again to retry.</li>";
+    }
+  });
   const J = window.ATLAS_STATIC || null,
     Z = (e) => (J ? J.metaHref(e) : `/api/maps/${e}`);
   async function Q(e) {
@@ -198,8 +208,51 @@
       return a ? (a[AtlasLib.vidx(t[0], t[1], t[2], k)] / 127) * x.maps[e].qscale : null;
     },
     se = (e) => "https://doi.org/" + e;
+  // ---------- what the index leaves out or words for its own makers, put right for readers
+  // Papers whose record carries no authors or journal. First authors and titles from the publisher and the Brigham press office.
+  const PAPERS = {
+    889224: {
+      authors: "Makhlouf AT, et al.",
+      year: 2024,
+      journal: "Nature Mental Health",
+      paper_title: "Heterogeneous patterns of brain atrophy in schizophrenia localize to a common brain network",
+    },
+    9000005: {
+      authors: "Stubbs JL, Taylor JJ, Siddiqi SH, et al.",
+      year: 2023,
+      journal: "Nature Mental Health",
+      paper_title: "Heterogeneous neuroimaging findings across substance use disorders localize to a common brain network",
+    },
+    9000076: { journal: "medRxiv (preprint)" },
+  };
+  const RANKED =
+    "The source gives no weight per streamline, so color shows rank: streamlines are ordered by how dense the whole set is along their path. The core of the bundle is pale, strays are dark.";
+  function noteOf(id, note) {
+    if (9000076 === id)
+      return `Of 10,000 streamlines in the HCP 10k group template, the 177 that run more than 7.5 mm inside the group mask for on-target stimulation, all drawn. ${RANKED}`;
+    return String(note || "")
+      .replace(/In Glass and Smooth glass the streamlines themselves are drawn, colored by weight\./, "The streamlines themselves are drawn, colored by weight.")
+      .replace(/Colors are a display choice, since the source gives no per-streamline weight:.*?the threshold hides the lowest ranks\./, RANKED)
+      .replace(/([:,;(] |values )-(?= ?[a-z0-9])/g, "$1\u2212");
+  }
+  // The quantity a map holds, read from its own note first: the uploaded map type alone mislabels ALE maps and leaves most unnamed.
+  function unitOf(m, note, category) {
+    const t = String(note || "");
+    if (/^R-map/.test(t)) return ["Correlation with outcome, R", "R"];
+    if (/^Cohen's d/.test(t)) return ["Effect size, Cohen’s d", "d"];
+    if (/^ALE/i.test(t)) return /^ALE z/i.test(t) ? ["ALE z-score", "z"] : ["ALE value", ""];
+    if (/^z, FDR/.test(t) || "Z map" === m.map_type) return ["z-score", "z"];
+    if (/^Probability|posterior probability/.test(t)) return ["Probability", ""];
+    if (/^Pattern weights/.test(t)) return ["Pattern weight", ""];
+    if (/^First principal component/.test(t)) return ["Component score", ""];
+    // a t map whose largest value is about 0.2 cannot hold t values, whatever its label says
+    if ("T map" === m.map_type) return Math.max(Math.abs(m.vmin), Math.abs(m.vmax)) >= 1 ? ["t-statistic", "t"] : ["Map value", ""];
+    if ("Tracts / dysfunctomes" === category) return ["Streamline density", ""];
+    return ["Map value", ""];
+  }
+
   function ie(e, t) {
-    const a = t.map,
+    const a = { ...t.map, ...PAPERS[t.map.id] },
       n = (a.authors || "").split(",")[0].trim(),
       o = a.metadata?.paper?.abstract || "",
       s = a.metadata.image.manifest;
@@ -210,19 +263,20 @@
         short: s.short,
         title: s.title,
         group: s.leader,
-        method: a.metadata.image.approach || a.method,
+        method: /^DBS electrodes/.test(s.short) ? "DBS electrode locations from published studies" : a.metadata.image.approach || a.method,
         display: s.display,
         category: s.category || "Other",
         disease: e || "Unlabeled",
         cite: `${n ? n + " et al." : s.leader} ${a.year || ""}`.trim(),
-        journal: a.journal || e,
+        journal: a.journal || "",
         map_type: a.map_type,
         doi: a.doi,
         nv_url: a.url,
         nv_image: a.id,
         nv_collection: a.collection_id,
         collection_url: a.url,
-        sign: s.sign || "No sign note given.",
+        sign: noteOf(a.id, s.sign) || "No sign note given.",
+        unit: unitOf(a, s.sign, s.category),
         description: "",
         listed: !0,
         proprietary: !!s.proprietary,
@@ -230,7 +284,9 @@
         year: a.year,
         paper_title: a.paper_title,
         abstract: o,
-        sources: a.metadata.image.data_sources || [],
+        sources: (a.metadata.image.data_sources || []).map((e) =>
+          "PhD work dashboard (Engaged tracts panel)" === e.label ? { ...e, label: "Tiruvadi et al. 2022, medRxiv", detail: "engaged streamlines, prepared for this atlas" } : e,
+        ),
       };
     }
     const i = "disorder" === e.kind ? e.key : null;
@@ -249,6 +305,7 @@
       nv_collection: a.collection_id,
       collection_url: `https://neurovault.org/collections/${a.collection_id}/`,
       sign: "Sign follows however the uploading study coded its contrast.",
+      unit: unitOf(a, "", ""),
       description: a.metadata.image.description || "",
       authors: a.authors,
       year: a.year,
@@ -1975,6 +2032,7 @@
                 listed: !!e.listed,
                 binary: !!e.binary,
                 map_type: e.map_type || "",
+                unit: e.unit || ["Map value", ""],
                 scale: e.scale,
                 qscale: e.qscale,
                 range: e.range,
@@ -2627,7 +2685,7 @@
               .filter((e) => be(e) === o)
               .sort((a, n) => t.indexOf(ye(a)) - t.indexOf(ye(n)) || we(a) - we(n) || e.indexOf(a) - e.indexOf(n));
             return (
-              `<div class="pickblock"><h4>${a(o)}</h4>` +
+              `<div class="pickblock"><h3>${a(o)}</h3>` +
               r
                 .map((e) => {
                   const t = ge(e),
@@ -2640,11 +2698,11 @@
           },
           l = (e, t) => {
             const a = o.filter((e) => xe(e) === t);
-            return a.length ? `<h3 class="picksec">${e}</h3><div class="pickcols">${a.map(i).join("")}</div>` : "";
+            return a.length ? `<h2 class="picksec">${e}</h2><div class="pickcols">${a.map(i).join("")}</div>` : "";
           };
         return {
           cats: r,
-          list: l("Disorders", "disorder") + l("Behaviors and symptoms", "behavior") + '<p class="picknone" hidden>No map matches.</p>',
+          list: l("Disorders", "disorder") + l("Behaviors and symptoms", "behavior") + '<p class="picknone" hidden>No map matches. <button type="button" class="tclear" data-pickreset>Show all maps</button></p>',
         };
       })();
     let p = null;
@@ -2664,12 +2722,24 @@
           t(".picksec", d).forEach((e) => {
             e.hidden = e.nextElementSibling.hidden = !t(".pickblock:not([hidden])", e.nextElementSibling).length;
           }),
-          (e(".picknone", d).hidden = n));
+          (e(".picknone", d).hidden = n),
+          d.classList.toggle("is-few", t(".pickblock:not([hidden])", d).length < 4),
+          t("[data-cat]", c).forEach((e) => {
+            const n = e.dataset.cat;
+            e.querySelector(".n").textContent = t(".pick", d).filter((e) => (!n || e.dataset.cat === n) && a.every((t) => e.dataset.hay.includes(t))).length;
+          }));
       },
       f = (e) => {
         ((o.open = !1), o.querySelector("summary").focus({ preventScroll: !0 }), i(e));
       };
+    // On a phone the list is a full-screen sheet. It has to leave the page's stacking order, or the pinned brain and tabs cover it.
+    const sheet = e(".pickmenu", o);
     (o.addEventListener("toggle", () => {
+      if (sheet && sheet.showPopover) {
+        if (o.open && matchMedia("(max-width: 999px)").matches) ((sheet.popover = "manual"), sheet.showPopover());
+        else if (sheet.popover) (sheet.matches(":popover-open") && sheet.hidePopover(), sheet.removeAttribute("popover"));
+        document.documentElement.classList.toggle("has-sheet", !!document.querySelector(".pickmenu:popover-open"));
+      }
       if (!o.open) return;
       const a = r();
       (t(".pick", d).forEach((e) => e.setAttribute("aria-current", String(+e.dataset.id === a))),
@@ -2684,7 +2754,9 @@
         const a = e.target.closest("[data-cat]");
         a && ((p = a.dataset.cat || null), t("button", c).forEach((e) => e.setAttribute("aria-pressed", String(e === a))), m());
       }),
+      e(".pickclose", o)?.addEventListener("click", () => ((o.open = !1), o.querySelector("summary").focus())),
       d.addEventListener("click", (e) => {
+        if (e.target.closest("[data-pickreset]")) return ((l.value = ""), c.firstElementChild.click(), l.focus());
         const t = e.target.closest(".pick");
         t && f(+t.dataset.id);
       }),
@@ -2728,7 +2800,8 @@
       (e(".ycite", l).innerHTML = r
         ? `${a(r.cite)}${r.journal ? ` · ${a(r.journal)}` : ""}` +
           (r.doi ? ` · <a href="${se(a(r.doi))}" target="_blank" rel="noopener">Paper</a>` : "") +
-          ` · <a href="#" data-explore="${n}">Open in Map detail</a>`
+          ` · <a href="#" data-explore="${n}">Open in Map detail</a>` +
+          (C[o] ? "<br>The signal sits deep in the brain. Choose Glass above to see it." : "")
         : ""),
       (c.textContent = T ? "Loading map…" : "The 3D brain needs WebGL, which is off in this browser."),
       (c.hidden = !(!r || !T)));
@@ -2996,8 +3069,7 @@
             (e) =>
               `<p><b>${a(e.title)}.</b> ${a(e.summary)}</p>${e.claims.map((e) => `<p><b>${a(e.side)}.</b> ${a(e.text)} ${a(e.cite)} <a href="${se(a(e.doi))}" target="_blank" rel="noopener">doi:${a(e.doi)}</a></p>`).join("")}<p>${a(e.not_tested_here)}</p>`,
           )
-          .join("")),
-          (e("#sources").innerHTML = t.limits.map((e) => `<li>${a(e)}</li>`).join("")));
+          .join("")));
       })().catch((t) => {
         e("#disputes").textContent = t.message;
       }));
@@ -3199,8 +3271,9 @@
         (e.setAttribute("aria-selected", String(t)), (e.tabIndex = t ? 0 : -1), t && c && e.scrollIntoView({ block: "nearest", inline: "center" }));
       }),
       (document.body.dataset.tab = a),
-      e(".brand .name").setAttribute("role", "decimate" === a ? "presentation" : "heading"),
-      e(".brand .name").setAttribute("aria-level", "1"),
+      "decimate" === a
+        ? (e(".brand .name").removeAttribute("role"), e(".brand .name").removeAttribute("aria-level"))
+        : (e(".brand .name").setAttribute("role", "heading"), e(".brand .name").setAttribute("aria-level", "1")),
       (e("#toolsbtn").hidden = "metascience" === a || "index" === a || "ephys" === a || "decimate" === a),
       ["maps", "explorer", "yoked", "index", "metascience", "tms", "decimate", "ephys"].forEach((t) => {
         e("#tab-" + t).hidden = t !== Pa(a);

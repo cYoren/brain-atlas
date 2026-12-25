@@ -14,18 +14,18 @@
     },
     i = { spin: "Spin", front34: "3/4", left: "Left", right: "Right", front: "Front", back: "Back", top: "Top" },
     s = [
-      ["luminous", "Luminous", "Sculpted PBR cortex with emissive disease-map glow and rim luminescence"],
-      ["toon", "Cel / Toon", "Stepped cel shading with crisp ink silhouettes and map contour bands"],
-      ["holo", "Hologram", "Tactical Fresnel hologram with scanlines and glowing surface map"],
-      ["contour", "Contours", "Dark relief cortex with glowing neon topographic map contours"],
-      ["thermal", "Thermal", "FLIR infrared palette across the cortex driven by the disease map"],
-      ["burn", "Burn", "Inactive cortex burns away with ember edges, exposing tracts through map hotspots"],
-      ["glass", "Glass", "Translucent Fresnel glass brain with glowing surface disease map"],
+      ["luminous", "Luminous", "Shaded cortex with the map glowing on it"],
+      ["toon", "Cel / Toon", "Flat color steps with ink outlines"],
+      ["holo", "Hologram", "Glowing outline with scan lines"],
+      ["contour", "Contours", "Dark cortex with the map drawn as contour lines"],
+      ["thermal", "Thermal", "Heat-camera colors across the whole cortex"],
+      ["burn", "Burn", "Cortex without signal is cut away, so the white matter shows through"],
+      ["glass", "Glass", "See-through cortex, so deep peaks and pathways show"],
     ],
     l = [
-      ["0", "Hot–Cold", "Crimson/gold (+) vs sapphire/cyan (−)"],
-      ["1", "Plasma–Teal", "Magenta/solar (+) vs emerald/aqua (−)"],
-      ["2", "Magma–Ice", "Violet/molten (+) vs indigo/ice (−)"],
+      ["0", "Hot–Cold", "Red to yellow for +, blue to pale blue for −"],
+      ["1", "Plasma–Teal", "Magenta to yellow for +, green to pale green for −"],
+      ["2", "Magma–Ice", "Violet to cream for +, indigo to ice blue for −"],
     ],
     r = [0.66, 0.55, 1],
     o = 0xa88cff,
@@ -88,9 +88,11 @@
     (m.esize = 1),
     (m.talpha >= 0.05 && m.talpha <= 1) || (m.talpha = u.talpha),
     (m.connN >= 100 && m.connN <= 1500) || (m.connN = u.connN));
+  // the style to go back to after "See through the cortex", which lasts for one map
+  let solidStyle = "";
   const h = () => {
       try {
-        localStorage.setItem(p, JSON.stringify(m));
+        localStorage.setItem(p, JSON.stringify(solidStyle ? { ...m, style: solidStyle } : m));
       } catch (e) {}
     },
     g = { value: m.talpha },
@@ -99,7 +101,7 @@
     w =
       "\n    attribute float aW;\n    uniform vec3 uCenter; uniform float uSpan;\n    varying float vW; varying float vFade;\n    void main() {\n      vW = aW;\n      vec4 mv = modelViewMatrix * vec4(position, 1.0);\n      float zc = -(modelViewMatrix * vec4(uCenter, 1.0)).z;\n      vFade = clamp(1.0 - 0.60 * (-mv.z - zc + uSpan) / (2.0 * uSpan), 0.40, 1.0);\n      gl_Position = projectionMatrix * mv;\n    }",
     S =
-      "\n    uniform float uAlpha; uniform float uMul; uniform float uMergeDim; uniform float uBoost;\n    varying float vW; varying float vFade;\n    void main() {\n      vec3 c = mix(vec3(0.86, 0.34, 0.16), vec3(1.0, 0.85, 0.44), clamp(vW, 0.0, 1.0));\n      if (uBoost > 1.1) c = mix(c, vec3(1.0, 0.96, 0.78), 0.35);\n      float a = clamp(uAlpha * uMul * uMergeDim * uBoost * (0.55 + 0.45 * vW), 0.015, 0.88);\n      gl_FragColor = vec4(c * (0.48 + 0.52 * vFade), a);\n    }",
+      "\n    uniform float uAlpha; uniform float uMul; uniform float uMergeDim; uniform float uBoost;\n    varying float vW; varying float vFade;\n    void main() {\n      vec3 c = mix(vec3(0.86, 0.34, 0.16), vec3(1.0, 0.85, 0.44), clamp(vW, 0.0, 1.0));\n      if (uMul < 0.5) c = mix(vec3(0.72, 0.66, 0.55), vec3(1.0, 0.96, 0.86), clamp(vW, 0.0, 1.0));\n      if (uBoost > 1.1) c = mix(c, vec3(1.0, 0.96, 0.78), 0.35);\n      float a = clamp(uAlpha * uMul * uMergeDim * uBoost * (0.55 + 0.45 * vW), 0.015, 0.88);\n      gl_FragColor = vec4(c * (0.48 + 0.52 * vFade), a);\n    }",
     x =
       "\n    uniform float uScale; uniform float uTime; uniform float uSize; uniform float uGrow; uniform float uBack;\n    attribute vec3 aNormal; attribute vec3 aColor; attribute float aMag; attribute float aPhase;\n    varying vec3 vCol; varying float vMag; varying float vFace;\n    void main() {\n      vec4 mv = modelViewMatrix * vec4(position, 1.0);\n      float pulse = 1.0 + 0.14 * smoothstep(0.35, 1.0, aMag) * sin(uTime * (1.4 + 2.2 * aMag) + aPhase);\n      gl_PointSize = max(2.5, uSize * (1.0 + uGrow * aMag) * pulse * uScale / -mv.z);\n      vFace = mix(uBack, 1.0, smoothstep(-0.25, 0.35, normalize(normalMatrix * aNormal).z));\n      vCol = aColor;\n      vMag = aMag;\n      gl_Position = projectionMatrix * mv;\n    }",
     M =
@@ -481,6 +483,7 @@
     ((V = {
       uMorph: { value: m.morph },
       uThr: { value: m.mthr },
+      uBin: { value: 0 },
       uAlpha: { value: m.opacity },
       uGlow: { value: m.glow },
       uTime: { value: 0 },
@@ -520,7 +523,7 @@
           vertexShader:
             "\n    attribute vec3 aInfl; attribute vec3 aInflN; attribute float aSulc; attribute float aVal; attribute float aSel;\n    uniform float uMorph;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n    void main() {\n      vec3 p = mix(position, aInfl, uMorph);\n      vec3 n = normalize(mix(normal, aInflN, uMorph));\n      vec4 mv = modelViewMatrix * vec4(p, 1.0);\n      vN = normalize(normalMatrix * n);\n      vV = -mv.xyz;\n      vVal = aVal;\n      vSulc = aSulc;\n      vP = p;\n      vSel = aSel;\n      gl_Position = projectionMatrix * mv;\n    }",
           fragmentShader:
-            "\n    uniform float uThr; uniform float uAlpha; uniform float uGlow; uniform float uTime; uniform float uPal;\n    uniform float uS0; uniform float uS1; uniform float uS2; uniform float uS3; uniform float uS4; uniform float uS5; uniform float uS6;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n\n    vec3 ramp3(vec3 a, vec3 b, vec3 c, float t) {\n      t = clamp(t, 0.0, 1.0);\n      return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0);\n    }\n    vec3 palPos(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.58, 0.04, 0.07), vec3(0.99, 0.36, 0.08), vec3(1.00, 0.94, 0.56), t);\n      if (uPal < 1.5) return ramp3(vec3(0.55, 0.05, 0.48), vec3(0.98, 0.30, 0.36), vec3(1.00, 0.92, 0.38), t);\n      return ramp3(vec3(0.32, 0.06, 0.54), vec3(0.96, 0.34, 0.14), vec3(1.00, 0.96, 0.72), t);\n    }\n    vec3 palNeg(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.05, 0.14, 0.58), vec3(0.14, 0.52, 0.99), vec3(0.64, 0.95, 1.00), t);\n      if (uPal < 1.5) return ramp3(vec3(0.03, 0.32, 0.42), vec3(0.08, 0.78, 0.68), vec3(0.62, 1.00, 0.88), t);\n      return ramp3(vec3(0.08, 0.12, 0.44), vec3(0.18, 0.64, 0.94), vec3(0.80, 0.96, 1.00), t);\n    }\n    float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n    float noise(vec3 x) {\n      vec3 i = floor(x), f = fract(x);\n      f = f * f * (3.0 - 2.0 * f);\n      return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),\n                 mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);\n    }\n    vec3 iron(float t) {\n      t = clamp(t, 0.0, 1.0);\n      vec3 c = mix(vec3(0.02, 0.01, 0.08), vec3(0.26, 0.04, 0.52), smoothstep(0.0, 0.25, t));\n      c = mix(c, vec3(0.86, 0.12, 0.46), smoothstep(0.20, 0.46, t));\n      c = mix(c, vec3(1.00, 0.50, 0.06), smoothstep(0.42, 0.72, t));\n      c = mix(c, vec3(1.00, 0.93, 0.30), smoothstep(0.68, 0.92, t));\n      return mix(c, vec3(1.0), smoothstep(0.90, 1.0, t));\n    }\n    float aaline(float x, float width) {\n      float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-5);\n      return 1.0 - clamp(d - 0.5 * width + 0.5, 0.0, 1.0);\n    }\n\n    void main() {\n      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;\n      vec3 V = normalize(vV);\n      vec3 L1 = normalize(vec3(-0.36, 0.56, 0.75));\n      vec3 L2 = normalize(vec3(0.68, -0.32, 0.44));\n      float ndl1 = max(dot(N, L1), 0.0);\n      float ndl2 = max(dot(N, L2), 0.0);\n      float ndv = max(dot(N, V), 0.0);\n      float sky = 0.5 + 0.5 * N.z;\n      float fres = pow(1.0 - ndv, 2.6);\n      float sulcus = smoothstep(-0.30, 0.32, vSulc);\n      float ao = mix(1.0, 0.46, sulcus);\n      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 40.0) * (1.0 - 0.65 * sulcus);\n\n      float a = abs(vVal);\n      float aw = max(fwidth(a), 1e-4);\n      float on = uThr <= 0.005 ? smoothstep(0.002, 0.025, a) : smoothstep(uThr - aw, uThr + aw, a) * step(1e-4, a);\n      float t = clamp((a - uThr) / max(1.0 - uThr, 1e-3), 0.0, 1.0);\n      float tFull = clamp(a, 0.0, 1.0);\n      vec3 ov = vVal >= 0.0 ? palPos(t) : palNeg(t);\n      vec3 ovSub = vVal >= 0.0 ? palPos(0.15 + 0.55 * tFull) : palNeg(0.15 + 0.55 * tFull);\n      float mapEdge = uThr > 0.005 ? (1.0 - smoothstep(0.0, 1.5 * aw, abs(a - uThr))) * step(1e-4, a) : 0.0;\n      const float pulse = 1.0;\n\n      vec3 outc = vec3(0.0);\n      float alpha = 0.0;\n\n      // 0: Luminous PBR (sculpted dark-ivory studio tissue + vivid emissive disease-map coating & Fresnel glow)\n      if (uS0 > 0.001) {\n        vec3 base = vec3(0.35, 0.335, 0.41) * ao;\n        base = mix(base, ovSub * (0.42 + 0.25 * ao), 0.32 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 surfCol = mix(base, ov, on);\n        vec3 lit = surfCol * (0.24 + 0.66 * ndl1 + 0.18 * sky) + vec3(0.34, 0.26, 0.62) * ndl2 * 0.24 * ao;\n        lit += vec3(1.0, 0.97, 0.93) * spec * (0.26 + 0.18 * on);\n        lit += ov * on * uGlow * (0.24 + 0.38 * t) * pulse;\n        lit += mix(vec3(0.46, 0.36, 0.86), ov, 0.72 * on) * fres * (0.44 + 0.30 * uGlow * on);\n        lit += ov * mapEdge * 0.28 * uGlow;\n        float a0 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.46 + 0.54 * fres) + on * 0.30 * uAlpha, 0.16, 1.0);\n        outc += lit * uS0;\n        alpha += a0 * uS0;\n      }\n\n      // 1: Cel / Toon (vivid game cel-bands, ink silhouettes, threshold ink outlines)\n      if (uS1 > 0.001) {\n        float lv = clamp(0.78 * ndl1 + 0.22 * sky, 0.0, 1.0);\n        float x = lv * 3.0, fx = fract(x), fw = fwidth(x);\n        float band = (floor(x) + smoothstep(1.0 - fw, 1.0, fx)) / 3.0;\n        float tq = floor(t * 4.0 + 0.5) / 4.0;\n        vec3 ovQ = vVal >= 0.0 ? palPos(0.18 + 0.82 * tq) : palNeg(0.18 + 0.82 * tq);\n        vec3 base = mix(vec3(0.46, 0.49, 0.55) * mix(1.0, 0.64, sulcus), ovSub * 0.55, 0.28 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 c = mix(base, ovQ, on) * (0.42 + 0.68 * band);\n        c += ovQ * on * 0.22 * uGlow * tq;\n        float ink = max(1.0 - smoothstep(0.17, 0.31, ndv), 0.88 * mapEdge);\n        c = mix(c, vec3(0.04, 0.04, 0.06), ink);\n        float a1 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.55 + 0.45 * fres) + max(ink, on * 0.35) * uAlpha, 0.22, 1.0);\n        outc += c * uS1;\n        alpha += a1 * uS1;\n      }\n\n      // 2: Hologram (tactical Fresnel scanlines + glowing neon disease map)\n      if (uS2 > 0.001) {\n        float scan = 0.68 + 0.32 * sin(vP.z * 1.8 - uTime * 3.2);\n        float sweep = exp(-pow((fract(vP.z * 0.0085 - uTime * 0.13) - 0.5) * 16.0, 2.0));\n        vec3 cyan = vec3(0.28, 0.86, 1.0);\n        vec3 c = cyan * ((0.12 + 0.95 * fres) * scan + 0.52 * sweep) + ov * on * uGlow * (0.78 + 0.68 * t) * pulse;\n        c += ovSub * 0.18 * (1.0 - on) * smoothstep(0.01, max(uThr, 0.1), a);\n        c *= 0.96 + 0.04 * sin(uTime * 37.0);\n        float a2 = clamp((0.18 + 0.72 * fres + 0.58 * on + 0.32 * sweep) * max(0.55, uAlpha), 0.12, 0.96);\n        outc += c * uS2;\n        alpha += a2 * uS2;\n      }\n\n      // 3: Contours (dark sculpted elevation + neon topographic map isolines)\n      if (uS3 > 0.001) {\n        float lines = aaline(a * 12.5, 1.35) * step(max(uThr, 0.02), a);\n        float relief = aaline(vSulc * 5.0, 1.0);\n        vec3 slate = vec3(0.19, 0.18, 0.25) * ao * (0.55 + 0.45 * ndl1 + 0.12 * sky);\n        slate = mix(slate, slate * 1.38, relief * 0.45);\n        vec3 c = mix(slate, mix(slate, ov * (0.65 + 0.35 * ndl1), 0.52), on);\n        c = mix(c, ov * (1.05 + 0.45 * uGlow), lines);\n        c += ov * mapEdge * 0.65 * uGlow + vec3(0.44, 0.34, 0.80) * fres * 0.35;\n        float a3 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.48 + 0.52 * fres) + max(lines, on * 0.35) * uAlpha, 0.18, 1.0);\n        outc += c * uS3;\n        alpha += a3 * uS3;\n      }\n\n      // 4: Thermal (FLIR infrared across full surface)\n      if (uS4 > 0.001) {\n        float heat = 0.36 + 0.14 * (1.0 - sulcus) + 0.10 * ndv + 0.52 * clamp(vVal, -1.0, 1.0) * max(on, 0.35);\n        heat += (hash(vec3(gl_FragCoord.xy, floor(uTime * 20.0))) - 0.5) * 0.03;\n        vec3 c = iron(heat) * (0.85 + 0.25 * uGlow * on);\n        float a4 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.50 + 0.50 * fres) + on * 0.32 * uAlpha, 0.18, 1.0);\n        outc += c * uS4;\n        alpha += a4 * uS4;\n      }\n\n      // 5: Burn / Dissolve (cortex below map threshold burns away with glowing ember rim, exposing interior tracts)\n      if (uS5 > 0.001) {\n        float n = 0.65 * noise(vP * 0.11) + 0.35 * noise(vP * 0.37);\n        float s = clamp(a / max(uThr, 0.08), 0.0, 1.6) + (n - 0.5) * 0.45;\n        float cut = mix(-0.35, 0.82, uS5);\n        if (uS5 > 0.5 && s < cut) discard;\n        float edge = 1.0 - smoothstep(0.0, 0.10, s - cut);\n        float charred = (1.0 - smoothstep(0.0, 0.30, s - cut)) * (1.0 - on);\n        vec3 base = mix(vec3(0.30, 0.33, 0.38) * ao, ov, on);\n        vec3 c = mix(base * (0.28 + 0.62 * ndl1 + 0.18 * sky) + ov * on * 0.42 * uGlow * t, vec3(0.06, 0.04, 0.03), 0.82 * charred);\n        c += edge * vec3(1.0, 0.42, 0.07) * (1.55 + 0.4 * sin(uTime * 6.5 + n * 24.0)) * uGlow;\n        outc += c * uS5;\n        alpha += 1.0 * uS5;\n      }\n\n      // 6: Glass (translucent Fresnel glass brain shell with glowing surface disease map, exposing interior tracts)\n      if (uS6 > 0.001) {\n        float gRim = pow(1.0 - ndv, 2.5);\n        float gShade = mix(1.0, 0.72, sulcus);\n        vec3 glassCol = vec3(0.68, 0.60, 0.98) * gShade;\n        vec3 mapCol = ov * (0.76 + 0.42 * uGlow * (0.4 + 0.6 * t)) * pulse;\n        vec3 c = mix(glassCol, mapCol, on * 0.88) + ov * mapEdge * 0.35 * uGlow;\n        float a6 = clamp(((0.025 + 0.34 * gRim) * gShade + on * (0.40 + 0.38 * t)) * clamp(uAlpha * 1.15, 0.30, 1.05), 0.02, 0.94);\n        outc += c * uS6;\n        alpha += a6 * uS6;\n      }\n\n      if (vSel > 0.005) {\n        float selEdge = clamp(fwidth(vSel) * 2.2, 0.0, 1.0);\n        vec3 selCol = vec3(0.84, 0.48, 1.0);\n        outc = mix(outc, outc * 0.82 + selCol * (0.34 + 0.46 * fres), clamp(vSel * 0.65, 0.0, 0.75));\n        outc += selCol * selEdge * 0.85;\n        alpha = max(alpha, clamp(0.28 * vSel + 0.55 * selEdge, 0.0, 0.96));\n      }\n\n      outc = outc / (vec3(1.0) + 0.18 * max(outc - vec3(0.85), vec3(0.0)));\n      gl_FragColor = vec4(outc, clamp(alpha, 0.0, 1.0));\n    }",
+            "\n    uniform float uThr; uniform float uBin; uniform float uAlpha; uniform float uGlow; uniform float uTime; uniform float uPal;\n    uniform float uS0; uniform float uS1; uniform float uS2; uniform float uS3; uniform float uS4; uniform float uS5; uniform float uS6;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n\n    vec3 ramp3(vec3 a, vec3 b, vec3 c, float t) {\n      t = clamp(t, 0.0, 1.0);\n      return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0);\n    }\n    vec3 palPos(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.58, 0.04, 0.07), vec3(0.99, 0.36, 0.08), vec3(1.00, 0.94, 0.56), t);\n      if (uPal < 1.5) return ramp3(vec3(0.55, 0.05, 0.48), vec3(0.98, 0.30, 0.36), vec3(1.00, 0.92, 0.38), t);\n      return ramp3(vec3(0.32, 0.06, 0.54), vec3(0.96, 0.34, 0.14), vec3(1.00, 0.96, 0.72), t);\n    }\n    vec3 palNeg(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.05, 0.14, 0.58), vec3(0.14, 0.52, 0.99), vec3(0.64, 0.95, 1.00), t);\n      if (uPal < 1.5) return ramp3(vec3(0.03, 0.32, 0.42), vec3(0.08, 0.78, 0.68), vec3(0.62, 1.00, 0.88), t);\n      return ramp3(vec3(0.08, 0.12, 0.44), vec3(0.18, 0.64, 0.94), vec3(0.80, 0.96, 1.00), t);\n    }\n    float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n    float noise(vec3 x) {\n      vec3 i = floor(x), f = fract(x);\n      f = f * f * (3.0 - 2.0 * f);\n      return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),\n                 mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);\n    }\n    vec3 iron(float t) {\n      t = clamp(t, 0.0, 1.0);\n      vec3 c = mix(vec3(0.02, 0.01, 0.08), vec3(0.26, 0.04, 0.52), smoothstep(0.0, 0.25, t));\n      c = mix(c, vec3(0.86, 0.12, 0.46), smoothstep(0.20, 0.46, t));\n      c = mix(c, vec3(1.00, 0.50, 0.06), smoothstep(0.42, 0.72, t));\n      c = mix(c, vec3(1.00, 0.93, 0.30), smoothstep(0.68, 0.92, t));\n      return mix(c, vec3(1.0), smoothstep(0.90, 1.0, t));\n    }\n    float aaline(float x, float width) {\n      float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-5);\n      return 1.0 - clamp(d - 0.5 * width + 0.5, 0.0, 1.0);\n    }\n\n    void main() {\n      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;\n      vec3 V = normalize(vV);\n      vec3 L1 = normalize(vec3(-0.36, 0.56, 0.75));\n      vec3 L2 = normalize(vec3(0.68, -0.32, 0.44));\n      float ndl1 = max(dot(N, L1), 0.0);\n      float ndl2 = max(dot(N, L2), 0.0);\n      float ndv = max(dot(N, V), 0.0);\n      float sky = 0.5 + 0.5 * N.z;\n      float fres = pow(1.0 - ndv, 2.6);\n      float sulcus = smoothstep(-0.30, 0.32, vSulc);\n      float ao = mix(1.0, 0.46, sulcus);\n      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 40.0) * (1.0 - 0.65 * sulcus);\n\n      float a = abs(vVal);\n      if (uBin > 0.5) a = clamp((a - 0.5) / max(fwidth(a), 1e-4) + 0.5, 0.0, 1.0);\n      float aw = max(fwidth(a), 1e-4);\n      float on = uThr <= 0.005 ? smoothstep(0.002, 0.025, a) : smoothstep(uThr - aw, uThr + aw, a) * step(1e-4, a);\n      float t = clamp((a - uThr) / max(1.0 - uThr, 1e-3), 0.0, 1.0);\n      float tFull = clamp(a, 0.0, 1.0);\n      vec3 ov = vVal >= 0.0 ? palPos(t) : palNeg(t);\n      vec3 ovSub = vVal >= 0.0 ? palPos(0.15 + 0.55 * tFull) : palNeg(0.15 + 0.55 * tFull);\n      float mapEdge = uThr > 0.005 ? (1.0 - smoothstep(0.0, 1.5 * aw, abs(a - uThr))) * step(1e-4, a) : 0.0;\n      const float pulse = 1.0;\n\n      vec3 outc = vec3(0.0);\n      float alpha = 0.0;\n\n      // 0: Luminous PBR (sculpted dark-ivory studio tissue + vivid emissive disease-map coating & Fresnel glow)\n      if (uS0 > 0.001) {\n        vec3 base = vec3(0.35, 0.335, 0.41) * ao;\n        base = mix(base, ovSub * (0.42 + 0.25 * ao), 0.32 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 surfCol = mix(base, ov, on);\n        vec3 lit = surfCol * (0.24 + 0.66 * ndl1 + 0.18 * sky) + vec3(0.34, 0.26, 0.62) * ndl2 * 0.24 * ao;\n        lit += vec3(1.0, 0.97, 0.93) * spec * (0.26 + 0.18 * on);\n        lit += ov * on * uGlow * (0.24 + 0.38 * t) * pulse;\n        lit += mix(vec3(0.46, 0.36, 0.86), ov, 0.72 * on) * fres * (0.44 + 0.30 * uGlow * on);\n        lit += ov * mapEdge * 0.28 * uGlow;\n        float a0 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.46 + 0.54 * fres) + on * 0.30 * uAlpha, 0.16, 1.0);\n        outc += lit * uS0;\n        alpha += a0 * uS0;\n      }\n\n      // 1: Cel / Toon (vivid game cel-bands, ink silhouettes, threshold ink outlines)\n      if (uS1 > 0.001) {\n        float lv = clamp(0.78 * ndl1 + 0.22 * sky, 0.0, 1.0);\n        float x = lv * 3.0, fx = fract(x), fw = fwidth(x);\n        float band = (floor(x) + smoothstep(1.0 - fw, 1.0, fx)) / 3.0;\n        float tq = floor(t * 4.0 + 0.5) / 4.0;\n        vec3 ovQ = vVal >= 0.0 ? palPos(0.18 + 0.82 * tq) : palNeg(0.18 + 0.82 * tq);\n        vec3 base = mix(vec3(0.46, 0.49, 0.55) * mix(1.0, 0.64, sulcus), ovSub * 0.55, 0.28 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 c = mix(base, ovQ, on) * (0.42 + 0.68 * band);\n        c += ovQ * on * 0.22 * uGlow * tq;\n        float ink = max(1.0 - smoothstep(0.17, 0.31, ndv), 0.88 * mapEdge);\n        c = mix(c, vec3(0.04, 0.04, 0.06), ink);\n        float a1 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.55 + 0.45 * fres) + max(ink, on * 0.35) * uAlpha, 0.22, 1.0);\n        outc += c * uS1;\n        alpha += a1 * uS1;\n      }\n\n      // 2: Hologram (tactical Fresnel scanlines + glowing neon disease map)\n      if (uS2 > 0.001) {\n        float scan = 0.68 + 0.32 * sin(vP.z * 1.8 - uTime * 3.2);\n        float sweep = exp(-pow((fract(vP.z * 0.0085 - uTime * 0.13) - 0.5) * 16.0, 2.0));\n        vec3 cyan = vec3(0.28, 0.86, 1.0);\n        vec3 c = cyan * ((0.12 + 0.95 * fres) * scan + 0.52 * sweep) + ov * on * uGlow * (0.78 + 0.68 * t) * pulse;\n        c += ovSub * 0.18 * (1.0 - on) * smoothstep(0.01, max(uThr, 0.1), a);\n        c *= 0.96 + 0.04 * sin(uTime * 37.0);\n        float a2 = clamp((0.18 + 0.72 * fres + 0.58 * on + 0.32 * sweep) * max(0.55, uAlpha), 0.12, 0.96);\n        outc += c * uS2;\n        alpha += a2 * uS2;\n      }\n\n      // 3: Contours (dark sculpted elevation + neon topographic map isolines)\n      if (uS3 > 0.001) {\n        float lines = aaline(a * 12.5, 1.35) * step(max(uThr, 0.02), a);\n        float relief = aaline(vSulc * 5.0, 1.0);\n        vec3 slate = vec3(0.19, 0.18, 0.25) * ao * (0.55 + 0.45 * ndl1 + 0.12 * sky);\n        slate = mix(slate, slate * 1.38, relief * 0.45);\n        vec3 c = mix(slate, mix(slate, ov * (0.65 + 0.35 * ndl1), 0.52), on);\n        c = mix(c, ov * (1.05 + 0.45 * uGlow), lines);\n        c += ov * mapEdge * 0.65 * uGlow + vec3(0.44, 0.34, 0.80) * fres * 0.35;\n        float a3 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.48 + 0.52 * fres) + max(lines, on * 0.35) * uAlpha, 0.18, 1.0);\n        outc += c * uS3;\n        alpha += a3 * uS3;\n      }\n\n      // 4: Thermal (FLIR infrared across full surface)\n      if (uS4 > 0.001) {\n        float heat = 0.36 + 0.14 * (1.0 - sulcus) + 0.10 * ndv + 0.52 * clamp(vVal, -1.0, 1.0) * max(on, 0.35);\n        heat += (hash(vec3(gl_FragCoord.xy, floor(uTime * 20.0))) - 0.5) * 0.03;\n        vec3 c = iron(heat) * (0.85 + 0.25 * uGlow * on);\n        float a4 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.50 + 0.50 * fres) + on * 0.32 * uAlpha, 0.18, 1.0);\n        outc += c * uS4;\n        alpha += a4 * uS4;\n      }\n\n      // 5: Burn / Dissolve (cortex below map threshold burns away with glowing ember rim, exposing interior tracts)\n      if (uS5 > 0.001) {\n        float n = 0.65 * noise(vP * 0.11) + 0.35 * noise(vP * 0.37);\n        float s = clamp(a / max(uThr, 0.08), 0.0, 1.6) + (n - 0.5) * 0.45;\n        float cut = mix(-0.35, 0.82, uS5);\n        if (uS5 > 0.5 && s < cut) discard;\n        float edge = 1.0 - smoothstep(0.0, 0.10, s - cut);\n        float charred = (1.0 - smoothstep(0.0, 0.30, s - cut)) * (1.0 - on);\n        vec3 base = mix(vec3(0.30, 0.33, 0.38) * ao, ov, on);\n        vec3 c = mix(base * (0.28 + 0.62 * ndl1 + 0.18 * sky) + ov * on * 0.42 * uGlow * t, vec3(0.06, 0.04, 0.03), 0.82 * charred);\n        c += edge * vec3(1.0, 0.42, 0.07) * (1.55 + 0.4 * sin(uTime * 6.5 + n * 24.0)) * uGlow;\n        outc += c * uS5;\n        alpha += 1.0 * uS5;\n      }\n\n      // 6: Glass (translucent Fresnel glass brain shell with glowing surface disease map, exposing interior tracts)\n      if (uS6 > 0.001) {\n        float gRim = pow(1.0 - ndv, 2.5);\n        float gShade = mix(1.0, 0.72, sulcus);\n        vec3 glassCol = vec3(0.68, 0.60, 0.98) * gShade;\n        vec3 mapCol = ov * (0.76 + 0.42 * uGlow * (0.4 + 0.6 * t)) * pulse;\n        vec3 c = mix(glassCol, mapCol, on * 0.88) + ov * mapEdge * 0.35 * uGlow;\n        float a6 = clamp(((0.045 + 0.62 * gRim) * gShade + on * (0.40 + 0.38 * t)) * clamp(uAlpha * 1.15, 0.30, 1.05), 0.02, 0.94);\n        outc += c * uS6;\n        alpha += a6 * uS6;\n      }\n\n      if (vSel > 0.005) {\n        float selEdge = clamp(fwidth(vSel) * 2.2, 0.0, 1.0);\n        vec3 selCol = vec3(0.84, 0.48, 1.0);\n        outc = mix(outc, outc * 0.82 + selCol * (0.34 + 0.46 * fres), clamp(vSel * 0.65, 0.0, 0.75));\n        outc += selCol * selEdge * 0.85;\n        alpha = max(alpha, clamp(0.28 * vSel + 0.55 * selEdge, 0.0, 0.96));\n      }\n\n      outc = outc / (vec3(1.0) + 0.18 * max(outc - vec3(0.85), vec3(0.0)));\n      gl_FragColor = vec4(outc, clamp(alpha, 0.0, 1.0));\n    }",
           transparent: !0,
           depthWrite: !1,
           depthFunc: THREE.LessEqualDepth,
@@ -543,10 +546,14 @@
       (U.renderOrder = 6),
       (X = new THREE.SphereGeometry(1.7, 20, 14)),
       (J = new THREE.SphereGeometry(3.5, 20, 14)),
-      (Q = new THREE.MeshBasicMaterial({ color: 16758876, depthTest: !1, transparent: !0, opacity: 0.94 })),
-      (Z = new THREE.MeshBasicMaterial({ color: 7133439, depthTest: !1, transparent: !0, opacity: 0.94 })),
-      (ee = new THREE.MeshBasicMaterial({ color: 0x111015, depthTest: !1, transparent: !0, opacity: 0.6 })),
-      (te = new THREE.MeshBasicMaterial({ color: 0x111015, depthTest: !1, transparent: !0, opacity: 0.6 })),
+      (Q = new THREE.MeshBasicMaterial({ color: 16758876, depthWrite: !1, transparent: !0, opacity: 0.94 })),
+      (Z = new THREE.MeshBasicMaterial({ color: 7133439, depthWrite: !1, transparent: !0, opacity: 0.94 })),
+      (ee = new THREE.MeshBasicMaterial({ color: 0x111015, depthWrite: !1, transparent: !0, opacity: 0.6 })),
+      (te = new THREE.MeshBasicMaterial({ color: 0x111015, depthWrite: !1, transparent: !0, opacity: 0.6 })),
+      [Q, Z, ee, te].forEach(nearer),
+      (hidden = [16758876, 7133439].map((e) =>
+        nearer(new THREE.SpriteMaterial({ map: ringTexture(), color: e, transparent: !0, opacity: 0.62, depthWrite: !1, depthFunc: THREE.GreaterDepth })),
+      )),
       L.add(U),
       (ae = new THREE.Group()));
     const p = new THREE.Mesh(
@@ -599,8 +606,8 @@
       // on wide screens the title and legend sit on the left, so the brain's center moves a little to the right
       (function () {
         const e = matchMedia("(min-width: 1000px)"),
-          t = () => (E.setViewOffset(1, 1, e.matches ? -0.055 : 0, e.matches ? 0.005 : 0.085, 1, 1), P.dirty());
-        (e.addEventListener("change", t), t());
+          t = () => (E.setViewOffset(1, 1, e.matches ? -0.055 : 0, e.matches ? (m.showEEG ? 0.045 : 0.005) : 0.085, 1, 1), P.dirty());
+        ((frame = t), e.addEventListener("change", t), t());
       })(),
       ($ = new THREE.OrbitControls(E, i)),
       $.target.copy(R),
@@ -638,7 +645,7 @@
         if (!S || 0 !== S.button || Math.hypot(e.clientX - S.x, e.clientY - S.y) > 5) return void (S = null);
         if (((S = null), e.target && e.target.closest && e.target.closest(".decpick"))) return;
         const t = Mt(e, !0);
-        t && (Rt(t), toDock());
+        t && (xt(), Rt(t), toDock());
       }),
       i.addEventListener("pointercancel", () => {
         S = null;
@@ -661,7 +668,7 @@
                   const e = t.data,
                     i = e.peak,
                     l = s?.binary ? `Cluster #${e.index + 1}` : e.sign > 0 ? "Positive peak" : "Negative peak",
-                    r = s?.binary ? `${i.nvox} vox` : `${AtlasLib.fmt(i.v)}${gt(s)}`;
+                    r = s?.binary ? `${i.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(i.v)}${gt(s)}`;
                   St(
                     `<b>${a(l)}</b>${i.label ? ` · ${a(i.label)}` : ""}<br><span class="mono">MNI ${bt(i.xyz)} · ${a(r)}</span><br><span style="color:var(--ink-3)">Click to see the studies here</span>`,
                     n,
@@ -872,8 +879,38 @@
       (oe.instanceMatrix.needsUpdate = !0),
       P && P.dirty());
   }
+  // A peak behind the cortex shows as an open ring, so it never reads as part of the surface in front of it.
+  let hidden = [];
+  // Markers sit on a surface that bulges around them. Compare each one by its center, 14 mm nearer, so only a real layer of brain in front hides it.
+  function nearer(e) {
+    return (
+      (e.onBeforeCompile = (e) => {
+        e.vertexShader = e.vertexShader.replace(
+          "#include <logdepthbuf_vertex>",
+          "#include <logdepthbuf_vertex>\n  vec4 nearPos = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0) + vec4(0.0, 0.0, 14.0, 0.0));\n  gl_Position.z = nearPos.z / nearPos.w * gl_Position.w;",
+        );
+      }),
+      e
+    );
+  }
+  function ringTexture() {
+    const e = document.createElement("canvas"),
+      t = e.getContext("2d");
+    return (
+      (e.width = e.height = 64),
+      t.arc(32, 32, 22, 0, 7),
+      (t.lineWidth = 16),
+      (t.strokeStyle = "#000"),
+      t.stroke(),
+      (t.lineWidth = 7),
+      (t.strokeStyle = "#fff"),
+      t.stroke(),
+      new THREE.CanvasTexture(e)
+    );
+  }
   // The map the visitor had open last, or the depression circuit on a first visit. Until it has loaded, `v` holds its id.
   let asked = "",
+    failed = "",
     drawn = "";
   function firstMap() {
     const e = window.Atlas && window.Atlas.curated && window.Atlas.curated();
@@ -890,9 +927,15 @@
       else if (window.Atlas && window.Atlas.loadMap && asked !== v) {
         const t = v;
         ((asked = t),
+          failed = "",
           window.Atlas.loadMap(+t.split(":")[1]).catch(() => {
-            // that map is gone or did not download: show the first one that did
-            v === t && ((v = ""), (m.map = P.maps()[0]?.id || ""), at(), _t());
+            // keep the map that is on screen, or the first one that did download, and say what happened
+            v === t &&
+              ((v = asked = ""),
+              (failed = t),
+              P.maps().some((e) => e.id === m.map) || (m.map = P.maps()[0]?.id || ""),
+              at(),
+              _t());
           }));
       }
       return;
@@ -901,6 +944,7 @@
   }
   function pickMap(e) {
     touched();
+    failed = "";
     const t = `map:${e}`;
     if (((f = !0), !P || P.maps().some((e) => e.id === t))) return Gt("map", t);
     ((v = t), Ze(), _t());
@@ -996,6 +1040,12 @@
         ((o.renderOrder = 7),
           (r.renderOrder = 6),
           r.add(o),
+          r.add(
+            (() => {
+              const e = new THREE.Sprite(hidden[n.sign > 0 ? 0 : 1]);
+              return (e.scale.setScalar(7), (e.renderOrder = 8), e);
+            })(),
+          ),
           (r.userData = { kind: "peak", peak: a, sign: n.sign, index: n.index, mapId: e.id, mapK: e.k, vertex: l, pialPt: i, inflPt: s }),
           U.add(r),
           Y.push(r));
@@ -1008,13 +1058,14 @@
       It(!t),
       P.dirty());
   }
+  const nowMap = () => P?.maps?.().find((e) => e.id === m.map) || null;
   function nt() {
     if (!G || !O || !V) return;
     const e = AtlasLib.decimateSplitLayout(Me, m.splitSpan, m.splitArr),
       // see-through only when there is something inside to see; otherwise the map's colors stay true to the legend
       o = m.showTracts ? m.opacity : 1,
       t = m.autoSolid ? o + (1 - o) * e.e : o;
-    ((V.uAlpha.value = t), (V.uThr.value = m.mthr), (V.uGlow.value = m.glow), (V.uPal.value = m.pal));
+    ((V.uAlpha.value = t), (V.uBin.value = nowMap()?.binary ? 1 : 0), (V.uThr.value = V.uBin.value ? 0.5 : m.mthr), (V.uGlow.value = m.glow), (V.uPal.value = m.pal));
     const a = V.uS5.value > 0.05,
       n = V.uS2.value > 0.05,
       i = V.uS6.value > 0.05,
@@ -1024,6 +1075,8 @@
       const e = m.showBrain && ye ? 1 : 0;
       ((re.uGhostA.value = e), (le.visible = e > 0.005));
     }
+    // through a see-through cortex every peak is in plain view
+    ([Q, Z, ee, te].forEach((e) => (e.depthTest = !s)), hidden.forEach((e) => (e.visible = !s)));
     ((G.material.transparent = s),
       (G.material.depthWrite = !s),
       (G.material.depthFunc = s ? THREE.LessEqualDepth : THREE.LessDepth),
@@ -1189,7 +1242,7 @@
     }
     const i = e("#decview"),
       s = i && i.clientWidth > 4 && i.clientHeight > 4 ? i.clientWidth / i.clientHeight : E ? E.aspect : 1,
-      l = "vertical" === m.splitArr ? 1.18 : s < 1 ? 1 / Math.max(0.6, s) : 1,
+      l = "vertical" === m.splitArr ? (i && i.clientHeight < 480 ? 1.42 : 1.18) : s < 1 ? 1 / Math.max(0.6, s) : 1,
       r = 1 + (n.camScale - 1) * l;
     if (E && $ && m.autoFrame) {
       const e = r / Ce;
@@ -1227,11 +1280,12 @@
     }
     ((He = !0), Math.abs(E.aspect - a / n) > 1e-4 && ((E.aspect = a / n), E.updateProjectionMatrix()), E.updateMatrixWorld());
     const o = P.frame.center,
+      t0 = t,
       c = Math.tan((E.fov * Math.PI) / 360),
       d = [
-        ["eeg", i.eeg, m.showEEG && "off" !== m.elec, "vertical" === m.splitArr ? -1.08 : 1.32],
-        ["brain", i.brain, m.showBrain, "vertical" === m.splitArr ? 0.96 : 1.32],
-        ["tracts", i.tracts, m.showTracts, "vertical" === m.splitArr ? 1.12 : 1.32],
+        ["eeg", i.eeg, m.showEEG && "off" !== m.elec, 1.75],
+        ["brain", i.brain, m.showBrain, 1.3],
+        ["tracts", i.tracts, m.showTracts, 1.3],
       ];
     for (const [e, t, i, l] of d) {
       const r = Pe[e];
@@ -1242,10 +1296,12 @@
       Re.set(o.x + t[0], o.y + t[1], o.z + t[2]);
       const d = (0.5 * n * 74) / (Math.max(10, E.position.distanceTo(Re)) * c);
       Re.project(E);
-      const p = (0.5 * Re.x + 0.5) * a,
-        u = (0.5 * -Re.y + 0.5) * n + l * d,
-        m = Math.max(76, 0.5 * (r.offsetWidth || 152) + 8),
-        f = Math.max(m, Math.min(a - m, p)),
+      // stacked layers carry their name at the side, the others underneath
+      const g = "vertical" === m.splitArr,
+        p = (0.5 * Re.x + 0.5) * a + (g ? l * d + 0.5 * r.offsetWidth : 0) + t0.offsetLeft,
+        u = (0.5 * -Re.y + 0.5) * n + (g ? 0 : l * d) + t0.offsetTop,
+        m0 = 0.5 * (r.offsetWidth || 152) + 8,
+        f = Math.max(m0, Math.min(t0.offsetLeft + a - m0, p)),
         v = Math.max(18, Math.min(n - 18, u));
       ((r.style.visibility = "visible"),
         (r.style.opacity = s.toFixed(3)),
@@ -1276,7 +1332,7 @@
             }),
     vt = (e) => (window.Atlas && window.Atlas.metaHref ? window.Atlas.metaHref(e) : `/api/maps/${e}`),
     ht = (e) => (window.Atlas && window.Atlas.catColor ? window.Atlas.catColor(e) : "#9a92ae"),
-    gt = (e) => (e && !e.binary && "T map" === e.map_type ? " t" : ""),
+    gt = (e) => (e && !e.binary && e.unit && e.unit[1] ? ` ${e.unit[1]}` : ""),
     bt = (e) => e.map((e) => AtlasLib.signed(Math.round(e))).join(", "),
     yt = (e) => {
       const t = Math.round(100 * (e || 0));
@@ -1643,14 +1699,18 @@
   function Ht(e) {
     t("#decviewseg button").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.v === e)));
   }
+  // "0 to 0.831" for a map that only has positive values, "−4.65 to +5.00" for one with both
+  const ends = ([e, t]) =>
+    e < 0 && t > 0 ? `${AtlasLib.fmt(e)} to ${AtlasLib.fmt(t)}` : `${e > 0 && e < 1e-3 * t ? "0" : AtlasLib.fmt(e).replace("+", "")} to ${AtlasLib.fmt(t).replace("+", "")}`;
   function At(e) {
     if (!e) return "";
     const t = [];
     if ((e.method && t.push(e.method), e.binary)) t.push(`${(e.nvox || 0).toLocaleString()} voxels in mask`);
     else if (e.range && 2 === e.range.length) {
-      const a = "T map" === e.map_type ? " (t)" : "";
+      const a = e.unit && "Map value" !== e.unit[0] ? ` (${e.unit[0].replace(/^[A-Z](?=[a-z]+ )/, (e) => e.toLowerCase())})` : "",
+        n = e.range[0] < 0 && e.range[1] > 0 ? "±" : "";
       t.push(
-        `values from ${AtlasLib.fmt(e.range[0])} to ${AtlasLib.fmt(e.range[1])}${a}, color full at ±${AtlasLib.fmt(e.scale).replace("+", "")} (99.5th percentile)`,
+        `values from ${ends(e.range)}${a}, full color from ${n || (e.range[1] <= 0 ? "−" : "")}${AtlasLib.fmt(e.scale).replace("+", "")} (99.5th percentile)`,
       );
     }
     const a = P && P.fibersOf && P.fibersOf(e.k);
@@ -1683,11 +1743,10 @@
         n.showPeaks && r.length
           ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>${e.binary ? "Clusters" : "Strongest points"}</h3><span class="decref-hint">Pick one to see what other studies found there</span></div>\n        <div class="decref-peaklist">${r
               .map((t) => {
-                const n = AtlasLib.css(AtlasLib.mapColor(t.s * Math.max(1, Math.abs(t.v) / (e.scale || 1)), 0) || [0.5, 0.5, 0.5]),
-                  i = e.binary ? `#${t.i + 1}` : t.s > 0 ? "+" : "−",
-                  s = e.binary ? `${t.nvox} vox` : `${AtlasLib.fmt(t.v)}${gt(e)}`;
+                const i = e.binary ? `#${t.i + 1}` : t.s > 0 ? "+" : "−",
+                  s = e.binary ? `${t.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(t.v)}${gt(e)}`;
                 return (
-                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="See the studies at MNI ${bt(t.xyz)}"><span class="sw" style="background:${n}"></span><span class="decref-reg">${t.label ? a(t.label) : "Unlabelled: white matter or cerebellum"}</span><span class="mono decref-val">${e.binary ? `${a(i)}, ` : ""}${a(s)}</span><span class="mono decref-xyz">${bt(t.xyz)}</span>` +
+                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="See the studies at MNI ${bt(t.xyz)}"><span class="pkdot${t.s < 0 ? " neg" : ""}"></span><span class="decref-reg">${t.label ? a(t.label) : "No label: white matter or cerebellum"}</span><span class="mono decref-val">${e.binary ? `${a(i)}, ` : ""}${a(s)}</span><span class="mono decref-xyz">${bt(t.xyz)}</span>` +
                   "</button>"
                 );
               })
@@ -1735,8 +1794,8 @@
         .join(" · "),
       l = e.id === m.map,
       r = null != n.polarity ? n.polarity : 0,
-      o = r > 0 ? "#f6a55a" : r < 0 ? "#68b9ff" : "#8a94a0";
-    return `\n      <div class="dec-srow${e.proprietary ? " prop" : ""}">\n        <div class="dec-smain">\n          <div class="dec-stop">\n            <span class="sw" style="background:${o}"></span>\n            <b class="dec-sname">${a(e.label || e.short || e.name)}</b>\n            ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n            ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          </div>\n          ${e.title && e.title !== e.short ? `<div class="dec-stitle">${a(e.title)}</div>` : ""}\n          ${s ? `<div class="dec-scite">${s}</div>` : ""}\n          ${e.sign ? `<div class="dec-ssign">${a(e.sign)}</div>` : ""}\n        </div>\n        <div class="dec-sact">\n          ${t ? `<div class="dec-smet mono">${t}</div>` : ""}\n          <div class="seg">\n            ${e.id ? `<button type="button" data-load-map="${a(e.id)}"${l ? ' aria-pressed="true"' : ""}>${l ? "Showing" : "Open map"}</button>` : ""}\n            ${e.hasFibers && null != e.k ? `<button type="button" data-pick-bundle="${e.k}">About it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
+      o = r > 0 ? " pos" : r < 0 ? " neg" : "";
+    return `\n      <div class="dec-srow${e.proprietary ? " prop" : ""}">\n        <div class="dec-smain">\n          <div class="dec-stop">\n            <b class="dec-sname">${a(e.label || e.short || e.name)}</b>\n            ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n            ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          </div>\n          ${e.title && e.title !== e.short ? `<div class="dec-stitle">${a(e.title)}</div>` : ""}\n          ${s ? `<div class="dec-scite">${s}</div>` : ""}\n          ${e.sign ? `<div class="dec-ssign">${a(e.sign)}</div>` : ""}\n        </div>\n        <div class="dec-sact">\n          ${t ? `<div class="dec-smet mono${o}">${t}</div>` : ""}\n          <div class="seg">\n            ${e.id ? `<button type="button" data-load-map="${a(e.id)}"${l ? ' aria-pressed="true"' : ""}>${l ? "Showing" : "Open map"}</button>` : ""}\n            ${e.hasFibers && null != e.k ? `<button type="button" data-pick-bundle="${e.k}">About it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
   }
   function Nt(e, t) {
     if (e.voxelLoading)
@@ -1981,10 +2040,10 @@
               const t = e.map,
                 c = e.peak,
                 d = t?.binary ? `Cluster #${e.index + 1}` : e.sign > 0 ? "Positive peak" : "Negative peak",
-                p = t?.binary ? `${c.nvox} voxels` : `${AtlasLib.fmt(c.v)}${gt(t)}`;
+                p = t?.binary ? `${c.nvox.toLocaleString()} voxels` : `${AtlasLib.fmt(c.v)}${gt(t)} in ${t?.short || "this map"}`;
               ((i = `<span class="decref-pill peak">${a(d)}</span>`),
                 (s = c.label || (e.region ? `${e.region.hemi} ${e.region.name}` : `Peak at MNI ${bt(e.xyz)}`)),
-                (l = `MNI (${bt(e.xyz)}) mm · ${p}${e.region ? ` · ${e.region.hemi} ${e.region.name}, ${e.region.lobe} lobe` : ""}`),
+                (l = `MNI (${bt(e.xyz)}) mm · ${p}${e.region ? ` · ${e.region.lobe} lobe` : ""}`),
                 e.region && (r += `<button type="button" data-pick-region="${e.region.id}">See the whole region</button>`),
                 (o = Nt(e, n) + zt(e.bundles) + Ft(e.tms) + Lt(t, "The map this peak comes from", { showPeaks: !1 })));
             } else if ("region" === e.kind) {
@@ -1995,9 +2054,9 @@
                 (s = t ? `${"L" === t.hemi ? "Left" : "Right"} ${t.name}` : `Cortical point at MNI ${bt(e.xyz)}`));
               const r =
                 e.activeMap && !e.activeMap.binary
-                  ? ` · ${e.activeMap.short}: ${AtlasLib.fmt(e.activeVal * (e.activeMap.scale || 1))}${gt(e.activeMap)} (${Math.round(100 * e.activeVal)}% of scale)`
+                  ? ` · ${e.activeMap.short}: ${AtlasLib.fmt(e.activeVal * (e.activeMap.scale || 1))}${gt(e.activeMap)} (${Math.round(100 * Math.abs(e.activeVal))}% of the color scale)`
                   : "";
-              l = `MNI (${bt(e.xyz)}) mm${t ? ` · Desikan-Killiany (${t.vertices} vertices)` : ""}${r}`;
+              l = `MNI (${bt(e.xyz)}) mm${t ? ` · Desikan-Killiany (${t.vertices.toLocaleString()} surface points)` : ""}${r}`;
               const c = t
                   ? '<p class="decref-cite decref-atlasline"><b>Atlas reference:</b> Desikan et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2006.01.021</a></p>'
                   : "",
@@ -2005,7 +2064,7 @@
               o =
                 c +
                 (d
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead">\n            <h3>Maps strongest in this region</h3>\n            <span class="decref-hint">Ranked over its ${d.nVertices} surface points</span>\n          </div>\n          ${
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead">\n            <h3>Maps strongest in this region</h3>\n            <span class="decref-hint">Average over its ${d.nVertices.toLocaleString()} surface points, as a share of each map’s color scale</span>\n          </div>\n          ${
                       d.conditions.length
                         ? `<div class="decref-chips">${d.conditions
                             .slice(0, 12)
@@ -2152,8 +2211,7 @@
       (i.className = "connkey dechcp"),
       (i.innerHTML =
         '<p class="fhelp">Each pathway is colored by the lobes its ends reach:</p>' +
-        AtlasLib.CONN_LOBES.map((e) => `<span><i class="cdot" style="--c:${e.hex}"></i>${a(e.key)}</span>`).join("") +
-        '<span><i class="cdot" style="--c:#f5bd58"></i>Clinical bundles</span>'),
+        KEY),
       (c.className = "fhelp"),
       (c.textContent =
         "257 scalp positions in MNI space, for orientation. No EEG recording is loaded yet, so the sensors carry no signal. Click one to see the cortex under it."),
@@ -2212,6 +2270,7 @@
   const LAYERS = ["showBrain", "showTracts", "showEEG"];
   let hiddenBefore = [];
   function peel() {
+    "vertical" !== m.splitArr && turnTo("front");
     ((hiddenBefore = LAYERS.filter((e) => !m[e])), hiddenBefore.forEach((e) => (m[e] = !0)), h(), hiddenBefore.includes("showTracts") && ot(), Wt());
   }
   function unpeel() {
@@ -2224,6 +2283,16 @@
         () => +String(v || m.map).split(":")[1],
         (e) => pickMap(e),
       );
+  }
+  // A selected peak belongs to the map it came from. A region belongs to the brain, so it stays and shows the new map's value.
+  let keepSpot = !1;
+  function followMap() {
+    if (!Ne) return;
+    if ("region" === Ne.kind) {
+      const e = nowMap();
+      ((Ne.activeMap = e), (Ne.activeVal = e && Ne.vertex >= 0 ? P.surfaceVals(e.k)?.[Ne.vertex] || 0 : 0), jt());
+    } else "peak" === Ne.kind && !keepSpot && Ct("item" === Be);
+    keepSpot = !1;
   }
   function stepMap(e) {
     const t = window.Atlas && window.Atlas.browseOrder ? window.Atlas.browseOrder() : [],
@@ -2239,7 +2308,11 @@
       s = a.getBoundingClientRect().top - i;
     ((n ? s < -4 || a.getBoundingClientRect().top > innerHeight - 140 : s < 0) &&
       window.scrollTo({ top: scrollY + s - (n ? 0 : 72), behavior: d ? "auto" : "smooth" }),
-      t && e("item" === Be ? "#decref-item" : "#decref-active")?.focus({ preventScroll: !0 }));
+      t && headFocus());
+  }
+  function headFocus() {
+    const t = e(`#decref-${"item" === Be ? "item" : "active"} h2`);
+    t && ((t.tabIndex = -1), t.focus({ preventScroll: !0 }));
   }
   function pill(t = !0) {
     const a = e(".t-tabs-pill"),
@@ -2285,7 +2358,6 @@
       mix(a, [1, 1, 1], t(e, 0.9, 1))
     );
   }
-  const unitOf = (e) => ({ "T map": " t", "Z map": " z" })[e?.map_type] || "";
   function legend(t) {
     const n = e("#dxlegend");
     if (!n) return;
@@ -2306,16 +2378,19 @@
     if (((n.hidden = !i || !m.showBrain), !i)) return;
     if (t.hasFibers) {
       c((e) => mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], e));
-      return void p("Pathway weight", ["Lower", "Higher"], "Pathways run from dark orange, lower weight, to pale gold, higher weight", !1);
+      const e = /no weight per streamline/.test(t.sign) ? "density rank" : "weight";
+      return void p(`Streamline ${e}`, ["Lower", "Higher"], `Streamlines run from dark orange, lower ${e}, to pale gold, higher ${e}`, !1);
     }
     if (t.binary) {
       c(() => ramp3(RAMP[m.pal][0], 1));
-      return void p("Inside this map’s mask", ["The map only says yes or no"], "One color marks cortex inside the mask", !1);
+      return void p("Inside the mask", ["This map has no strength values"], "One color marks cortex inside the mask", !1);
     }
     const u = AtlasLib.fmt(t.scale).replace("+", ""),
-      f = unitOf(t),
+      f = gt(t),
       v = t.range[0] < 0,
       h = t.range[1] > 0,
+      lo = t.range[0] < -1.005 * t.scale ? "≤ " : "",
+      hi = t.range[1] > 1.005 * t.scale ? "≥ " : "",
       g = (e) => (v && h ? 2 * e - 1 : v ? e - 1 : e),
       b = "thermal" === m.style;
     (c((e) => {
@@ -2327,31 +2402,59 @@
       return ramp3(RAMP[m.pal][t < 0 ? 1 : 0], "toon" === m.style ? 0.18 + 0.82 * (Math.floor(4 * n + 0.5) / 4) : n);
     }),
       p(
-        ({ " t": "t-statistic", " z": "z-score" })[f] || "Map value",
-        v && h ? [`−${u}`, "0", `+${u}`] : v ? [`−${u}`, "0"] : ["0", `+${u}`],
+        t.unit ? t.unit[0] : "Map value",
+        // values past the end of the scale keep its last color, so say so there
+        v && h ? [`${lo}−${u}`, "0", `${hi}+${u}`] : v ? [`${lo}−${u}`, "0"] : ["0", `${hi}${u}`],
         `Color scale from ${v ? `minus ${u}` : "0"} to ${h ? `plus ${u}` : "0"}${f}. Values weaker than ${Math.round(100 * m.mthr)} percent of that are not colored.`,
       ),
-      (e("#dxthro").textContent = m.mthr < 0.005 ? "nothing hidden" : `±${AtlasLib.fmt(m.mthr * t.scale).replace("+", "")}`));
+      (e("#dxthro").textContent = m.mthr < 0.005 ? "nothing hidden" : `${v && h ? "±" : v ? "−" : ""}${AtlasLib.fmt(m.mthr * t.scale).replace("+", "")}`));
   }
-  // Deep maps leave the cortex blank; say so instead of showing an empty brain.
+  const KEY =
+    AtlasLib.CONN_LOBES.map((e) => `<span><i class="cdot" style="--c:${e.hex}"></i>${a(e.key)}</span>`).join("") +
+    '<span class="kb"><i class="cdot" style="--c:#f3ead2"></i>Clinical bundles</span>';
+  function key() {
+    t(".dx-key").forEach((e) => {
+      const t = m.tractSrc.startsWith("map:");
+      ((e.hidden = !m.showTracts),
+        setHTML(e, t ? "White matter: one bundle, brighter where its weight is higher" : `<b>White matter, by where it ends</b>${KEY}`),
+        e.classList.toggle("no-kb", "hcp842" === m.tractSrc));
+    });
+  }
+  // "12 of 84" between the arrows
+  function place() {
+    const t = window.Atlas?.browseOrder?.() || [],
+      a = t.indexOf(+String(v || m.map).split(":")[1]),
+      n = e("#dxplace");
+    n && ((n.hidden = a < 0), (n.textContent = `${a + 1} of ${t.length}`));
+  }
+  // Deep maps leave the cortex blank; say so instead of showing an empty brain. The same box reports a map that did not download.
   function notice(t) {
     const a = e("#dxnotice");
     if (!a) return;
-    const n = t && !t.hasFibers && P && P.surfaceVals && P.surfaceVals(t.k),
-      o = n ? n.reduce((e, t) => e + (Math.abs(t) >= Math.max(m.mthr, 0.01)), 0) : 0,
-      r = o > 0,
-      i = n && m.showBrain && o < 0.004 * n.length;
-    if (((a.hidden = !i || !G), !i)) return;
-    const s = !r && n.some((e) => Math.abs(e) > 0.05);
-    ((e("p", a).textContent = s
-      ? "Nothing on the cortex is stronger than the cutoff. Lower it to see fainter values."
-      : `This map’s signal is ${r ? "almost all" : ""} deep in the brain, so ${r ? "little" : "nothing"} shows on the cortex.${Y.length ? " The dots mark its peaks." : ""}`.replace("  ", " ")),
-      (e("#dxglass").hidden = s || "glass" === m.style));
+    const n = e("p", a),
+      i = e("#dxglass"),
+      s = (e, t) => {
+        (n.textContent !== e && (n.textContent = e), (i.hidden = !t), t && (i.textContent = t), (a.hidden = !1));
+      };
+    if (failed) {
+      const e = window.Atlas.curated?.()?.meta?.[+failed.split(":")[1]];
+      return s(`${e?.short || "That map"} didn’t load. Check your connection.`, "Try again");
+    }
+    if (!m.showBrain && !m.showTracts && !m.showEEG) return s("Every layer is off. Turn on Map, White matter or Sensors.", "");
+    const l = t && !t.hasFibers && P && P.surfaceVals && P.surfaceVals(t.k),
+      r = l ? l.reduce((e, a) => e + (Math.abs(a) >= (t.binary ? 0.5 : Math.max(m.mthr, 0.01))), 0) : 0;
+    if (!l || !m.showBrain || r >= 0.004 * l.length || !G) return void (a.hidden = !0);
+    if (!r && l.some((e) => Math.abs(e) > 0.05)) return s("Nothing on the cortex is stronger than the cutoff. Lower it to see fainter values.", "");
+    s(
+      `This map’s signal is ${r ? "almost all " : ""}deep in the brain, so ${r ? "little" : "nothing"} shows on the cortex.${Y.length ? ` The ${solidStyle || "glass" === m.style || m.showTracts ? "dots" : "rings"} mark its peaks.` : ""}`,
+      solidStyle ? "Back to solid cortex" : "glass" === m.style ? "" : "See through the cortex",
+    );
   }
 
   // The sensor cap is wider than the brain, so the camera stands closer when the cap is hidden.
-  const fitK = () => (m.showEEG ? 1.04 : 0.9);
-  let camMove = null;
+  const fitK = () => (m.showEEG ? 1.36 : 0.9);
+  let camMove = null,
+    frame = null;
   // Turn (and dolly) the camera along the sphere around the brain instead of cutting to the new view.
   function flyTo(e, t = 620) {
     if (!E || !$) return;
@@ -2407,7 +2510,12 @@
   function touched() {
     e("#dxhint")?.classList.add("is-gone");
   }
-  function Gt(e, t) {
+  function Gt(e, t, n = !1) {
+    "style" !== e || n || (solidStyle = "");
+    if ("map" === e && solidStyle) {
+      const e = solidStyle;
+      ((solidStyle = ""), Gt("style", e));
+    }
     if ("pal" === e || "morph" === e) m[e] = +t;
     else if ("mthr" === e || "opacity" === e || "glow" === e || "splitSpan" === e || "connN" === e) m[e] = +t;
     else {
@@ -2417,7 +2525,7 @@
     }
     ("map" === e && ((f = !0), (v = "")),
       h(),
-      "map" === e && at(),
+      "map" === e && (at(), followMap()),
       ("style" !== e && "morph" !== e) ||
         (function () {
           if (!V) return;
@@ -2443,9 +2551,11 @@
       "tractSrc" === e && ot(),
       "connN" === e && (ct(), It(!1)),
       ("splitArr" !== e && "splitSpan" !== e && "guides" !== e) || dt(!1),
+      "splitArr" === e && ke > 0.5 && turnTo("vertical" === t ? "front34" : "front"),
       ["showEEG", "showBrain", "showTracts", "showPeaks", "elec"].includes(e) && wt(),
       "showTracts" === e && (t && ot(), It(!0)),
-      "showEEG" === e && E && flyTo({ r: E.position.distanceTo($.target) * (t ? 1.04 / 0.9 : 0.9 / 1.04) }, 480),
+      "showEEG" === e && frame && frame(),
+      "showEEG" === e && E && flyTo({ r: E.position.distanceTo($.target) * (t ? 1.36 / 0.9 : 0.9 / 1.36) }, 480),
       Wt());
   }
   function Ot() {
@@ -2460,18 +2570,20 @@
             <details class="dropdown mappick dx-pick" id="dxpick"><summary>Change map</summary>
               <div class="menu pickmenu">
                 <div class="pickbar">
-                  <input type="search" class="pickq" placeholder="Search maps: condition, group, method…" autocomplete="off" aria-label="Search maps">
+                  <div class="pickrow"><input type="search" class="pickq" placeholder="Search maps: condition, group, method…" autocomplete="off" aria-label="Search maps"><button type="button" class="iconbtn pickclose" aria-label="Close the map list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
                   <div class="pickcats" role="group" aria-label="Kind of map"></div>
                 </div>
                 <div class="picklist"></div>
               </div>
             </details>
             <button type="button" class="iconbtn" id="dxprev" aria-label="Previous map" title="Previous map">${ico("prev")}</button>
+            <span class="dx-place" id="dxplace" hidden></span>
             <button type="button" class="iconbtn" id="dxnext" aria-label="Next map" title="Next map">${ico("next")}</button>
           </div>
         </header>
         <div class="dx-over" id="dxover">
-          <div class="dx-legend" id="dxlegend" hidden>
+          <div class="dx-legend">
+          <div id="dxlegend" hidden>
             <div class="dx-lghead" id="dxlgname"></div>
             <canvas id="dxlg" width="520" height="14" role="img"></canvas>
             <div class="dx-lgticks" id="dxlgticks"></div>
@@ -2481,7 +2593,9 @@
               <input id="dxthr" type="range" min="0" max="0.95" step="0.01">
             </div>
           </div>
-          <div class="dx-notice" id="dxnotice" hidden><p></p><button type="button" id="dxglass">See through the cortex</button></div>
+          </div>
+          <p class="dx-key" hidden></p>
+          <div class="dx-notice" id="dxnotice" role="status" hidden><p></p><button type="button" id="dxglass">See through the cortex</button></div>
           <p class="dx-hint" id="dxhint">Drag to turn. Click any spot to see which studies found something there.</p>
         </div>
         <div class="dx-stage">
@@ -2503,6 +2617,7 @@
               ${[...Object.keys(n).map((e) => [e, i[e]]), ["spin", "Spin"]].map(([e, t]) => `<button type="button" data-v="${e}" aria-pressed="false">${t}</button>`).join("")}
             </div>
           </div>
+          <p class="dx-key" hidden></p>
         </div>
       </div>
       <section class="dx-dock" id="decrefs" aria-label="Evidence and display options">
@@ -2519,7 +2634,11 @@
       </section>`),
       buildPanel(),
       e("#dxthr").addEventListener("input", (e) => Gt("mthr", e.target.value)),
-      e("#dxglass").addEventListener("click", () => Gt("style", "glass")),
+      e("#dxglass").addEventListener("click", () => {
+        if (failed) return pickMap(+failed.split(":")[1]);
+        const t = solidStyle || "glass";
+        ((solidStyle = solidStyle ? "" : m.style), Gt("style", t, !0));
+      }),
       e("#dxprev").addEventListener("click", () => stepMap(-1)),
       e("#dxnext").addEventListener("click", () => stepMap(1)),
       window.Atlas && window.Atlas.mapPicker
@@ -2642,7 +2761,7 @@
             });
           })(+s.dataset.pickRegion);
         const l = e.target.closest("[data-load-map]");
-        if (l) return ((Be = "active"), void Gt("map", l.dataset.loadMap));
+        if (l) return ((Be = "active"), (keepSpot = !0), (failed = ""), void Gt("map", l.dataset.loadMap));
         const r = e.target.closest("[data-isolate-bundle]");
         r && Gt("tractSrc", `map:${r.dataset.isolateBundle}`);
       }),
@@ -2668,6 +2787,11 @@
       a("#dectalpha", m.talpha, `${Math.round(100 * m.talpha)}%`),
       a("#decconnn", m.connN, String(m.connN)),
       a("#decspan", m.splitSpan, `${m.splitSpan} mm`));
+    // settings that can't change the picture right now are off, and say why
+    const i = e("#decop"),
+      s = e('.field[data-key="pal"]');
+    (i && ((i.disabled = !m.showTracts), (i.parentElement.querySelector(".fhelp").textContent = m.showTracts ? "Lower it to see the white matter inside." : "Works when White matter is on.")),
+      s && (t("button", s).forEach((e) => (e.disabled = "thermal" === m.style)), (s.title = "thermal" === m.style ? "Thermal has its own colors" : "")));
     const n = "all" === m.tractSrc || "hcp842" === m.tractSrc;
     t("#decpanel .dechcp").forEach((e) => {
       e.hidden = !n;
@@ -2699,7 +2823,9 @@
     (d &&
       ((d.hidden = !p),
       p && ((e("span", d).textContent = `Loading the other maps: ${t.length} of ${c}`), (e("progress", d).value = t.length / c))),
+      place(),
       legend(n),
+      key(),
       notice(n),
       pt());
   }
