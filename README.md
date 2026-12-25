@@ -18,7 +18,7 @@ Open http://localhost:8000.
 - `fonts/`: Archivo, self-hosted (SIL OFL 1.1, see `fonts/OFL.txt`)
 - `app.js`: main app (Grid, Map detail, Compare two, Favorites, Search, Metascience) and the map picker
 - `decimate.js`: Explore, the 3D view visitors open on
-- `tms.js`, `ephys.js`, `flow.js`: the TMS, ephys and flow views
+- `tms.js`: the TMS targets view
 - `static.js`, `core.js`, `lib.js`: data loading and helpers
 - `vendor/`: three.js, OrbitControls, d3
 - `data/`: maps, cards, voxel volumes, connectome and parcellation

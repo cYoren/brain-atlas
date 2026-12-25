@@ -33,7 +33,6 @@
         <button type="button" role="tab" data-tab="metascience" aria-selected="false" title="How much the published maps agree with each other">Metascience</button>
         <button type="button" role="tab" data-tab="tms" aria-selected="false" title="Where rTMS trials aimed, and what a stimulation spot reaches across all maps">TMS targets</button>
         <button type="button" role="tab" data-tab="decimate" aria-selected="false" title="Map, white matter and scalp sensors in one 3D view">Explore</button>
-        <button type="button" role="tab" data-tab="ephys" aria-selected="false" hidden title="Prototype: scalp EEG response to SCC stimulation, with the engaged tracts">Ephys</button>
       </nav>
       <button type="button" id="toolsbtn" class="infobtn toolsbtn" aria-expanded="false" aria-controls="toolbar">Display</button>
       <button type="button" id="propbtn" class="infobtn propbtn" hidden aria-pressed="true" title="Proprietary maps (not public, dotted borders): show or hide them everywhere, e.g. before showing Brain Atlas to others">Proprietary: shown</button>
@@ -380,17 +379,12 @@
 
   <!-- TMS targets: tms.js builds it from tms/studies.tsv and tms/sites.tsv (public sources) -->
   <div id="tab-tms" role="tabpanel" hidden>
-  <section class="block ephys tms" id="tms" aria-labelledby="ttitle"></section>
+  <section class="block tms" id="tms" aria-labelledby="ttitle"></section>
   </div>
 
   <!-- Decimate: 3D EEG + stylized disease-map cortex + tractography with animated layer split -->
   <div id="tab-decimate" role="tabpanel">
   <section class="block decimate" id="decimate" aria-label="Explore a map in 3D"><div class="dx-boot"><i class="orbit" aria-hidden="true"></i><p>Loading the brain…</p><noscript><p>Brain Atlas draws its maps in 3D, so it needs JavaScript.</p></noscript></div></section>
-  </div>
-
-  <!-- Ephys: a staging prototype; ephys.js builds it where ephys/index.json exists (the staging build) -->
-  <div id="tab-ephys" role="tabpanel" hidden>
-  <section class="block ephys" id="ephys" aria-labelledby="etitle"></section>
   </div>
 
   </main>
@@ -449,8 +443,6 @@
 <script src="app.js"></script>
 <script src="tms.js"></script>
 <script src="decimate.js"></script>
-<script src="ephys.js"></script>
-<script src="flow.js"></script>
 
 </body>
 </html>
