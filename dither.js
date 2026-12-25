@@ -243,7 +243,7 @@
     return mount(c, opt);
   }
   if (veil)
-    place(veil, { cell: wide.matches ? 3 : 2, shift: wide.matches ? [0.055, 0.005] : [0, 0.085] }).then(
+    place(veil, { cell: wide.matches ? 3 : 2, shift: wide.matches ? [0.055, 0.005] : [0, 0.01] }).then(
       (b) => (veil.isConnected ? (BrainDither.boot = b) : b.stop()),
       () => picture(veil),
     );

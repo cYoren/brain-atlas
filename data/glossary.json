@@ -1,0 +1,490 @@
+{
+ "_about": "The words behind the (i) buttons. short: what a term is. read: how to read it here. source: a page that was opened and supports the definition. see: related terms. For learning only, not clinical advice.",
+ "terms": {
+  "t": {
+   "term": "t (t-statistic)",
+   "short": "A test result: the size of an effect divided by how uncertain that effect is.",
+   "read": "Farther from 0 means a clearer effect relative to its uncertainty, not necessarily a bigger one. Do not compare its size across maps.",
+   "source": {
+    "title": "Commentary: Is the Statistic Value All We Should Care about in Neuroimaging?",
+    "url": "https://www.biorxiv.org/content/10.1101/064212.full.pdf",
+    "note": "States that t mixes the effect with its noise."
+   },
+   "see": [
+    "z",
+    "d"
+   ]
+  },
+  "z": {
+   "term": "z (z-score)",
+   "short": "A test result on a standard scale: how far it sits from what chance alone would give on average.",
+   "read": "Farther from 0 means stronger evidence against chance, not a larger effect. Here, z maps pool many studies; the sign follows the map's note.",
+   "source": {
+    "title": "Data analysis: hypothesis testing, 4.1 Z-test, OpenLearn (The Open University)",
+    "url": "https://www.open.edu/openlearn/science-maths-technology/data-analysis-hypothesis-testing/content-section-6.1",
+    "note": "Explains what a z test result measures."
+   },
+   "see": [
+    "t",
+    "fdr"
+   ]
+  },
+  "r": {
+   "term": "R (correlation)",
+   "short": "A number from −1 to 1 showing how closely two things rise and fall together.",
+   "read": "Farther from 0 means a closer link, not proof of cause. On sweet spot maps, warm went with better results and cool with worse.",
+   "source": {
+    "title": "Finding and Using Health Statistics",
+    "url": "https://nlm.nih.gov/oet/ed/stats/02-300.html",
+    "note": "Defines correlation. The sweet spot sign comes from each map's note."
+   },
+   "see": [
+    "sweetspot",
+    "scale"
+   ]
+  },
+  "d": {
+   "term": "d (Cohen's d)",
+   "short": "The gap between two group averages, measured against the usual spread between people.",
+   "read": "Here, below 0 means thinner or smaller in patients on average. Near 0.2 is often called small, near 0.8 large. Individuals still overlap.",
+   "source": {
+    "title": "Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3840331",
+    "note": "Gives the definition and the usual benchmarks, which it calls arbitrary."
+   },
+   "see": [
+    "enigma",
+    "t"
+   ]
+  },
+  "ale": {
+   "term": "ALE (activation likelihood estimation)",
+   "short": "A method that pools many brain scan studies and asks where their reported locations gather more than chance would explain.",
+   "read": "Higher means studies agree more on this location. It does not measure how strong the effect was. Check the note for its direction.",
+   "source": {
+    "title": "Behavior, sensitivity, and power of activation likelihood estimation characterized by massive empirical simulation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4981641",
+    "note": "Tests the method and explains what its scores mean."
+   },
+   "see": [
+    "meta",
+    "z"
+   ]
+  },
+  "weight": {
+   "term": "Pattern weight",
+   "short": "How much each spot counts, up or down, in a formula that predicts a rating from a whole brain scan.",
+   "read": "Signal in warm spots raises the prediction; in cool spots it lowers it. A big weight alone does not show a spot is involved.",
+   "source": {
+    "title": "On the interpretation of weight vectors of linear models in multivariate neuroimaging",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24239590",
+    "note": "Explains why weights should not be read as the location of a brain process."
+   },
+   "see": [
+    "signature"
+   ]
+  },
+  "prob": {
+   "term": "Probability",
+   "short": "An estimate of how likely something is at this spot, from 0 (not at all) to 1 (certain).",
+   "read": "Electrode maps: how likely published electrode positions fall here. Tremor relief map: how likely this spot belongs to that network. Neither predicts benefit.",
+   "source": {
+    "title": "Probabilistic conversion of neurosurgical DBS electrode coordinates into MNI space",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6050588",
+    "note": "Source of the electrode maps. The tremor map comes from another paper."
+   },
+   "see": [
+    "target",
+    "mni"
+   ]
+  },
+  "density": {
+   "term": "Streamline density",
+   "short": "How many computer-drawn pathway lines pass through each spot.",
+   "read": "Higher means more of this set's lines pass here. It does not count nerve fibers or show how strong a connection is.",
+   "source": {
+    "title": "Quantitative mapping of the brain's structural connectivity using diffusion MRI tractography: A review",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257891",
+    "note": "Warns against reading line counts as a measure of fibers."
+   },
+   "see": [
+    "streamline",
+    "tract"
+   ]
+  },
+  "mask": {
+   "term": "Mask",
+   "short": "A yes or no map: each spot is either inside the marked area or outside it.",
+   "read": "One color marks every spot inside. The map stores no stronger or weaker, so the color says nothing about how large an effect is.",
+   "source": {
+    "title": "Imaging data types, Brain Imaging Data Structure v1.6.0",
+    "url": "https://bids-specification.readthedocs.io/en/v1.6.0/05-derivatives/03-imaging.html",
+    "note": "Defines a mask as 1 inside and 0 outside."
+   },
+   "see": [
+    "voxel",
+    "fdr"
+   ]
+  },
+  "pc": {
+   "term": "First principal component",
+   "short": "One summary pattern, built from many maps, that keeps as much of their variation as a single pattern can.",
+   "read": "Here it combines 13 disorders. Warm marks regions with more shared thinning, cool with less than average. Cool does not mean thickening.",
+   "source": {
+    "title": "Principal component analysis: a review and recent developments",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4792409",
+    "note": "Defines the first component and notes that its sign is arbitrary."
+   },
+   "see": [
+    "enigma",
+    "meta"
+   ]
+  },
+  "value": {
+   "term": "Map value",
+   "short": "The number stored at this spot, shown without a unit because the map's record does not clearly name one.",
+   "read": "Compare spots within this map only, not its numbers with another map's. The note says what warm and cool mean, if the authors gave one.",
+   "source": {
+    "title": "Glossary, Nilearn documentation",
+    "url": "https://nilearn.github.io/dev/glossary.html",
+    "note": "General idea of a value stored at each point. How it is used here comes from this app's own code; the page covers the general idea."
+   },
+   "see": [
+    "scale",
+    "voxel"
+   ]
+  },
+  "cutoff": {
+   "term": "Cutoff (hide weaker than)",
+   "short": "The weakest value that still gets color, in either direction from 0. You set it with the slider.",
+   "read": "It starts at 20% of the full color value. Gray means weaker than the cutoff or no data, not proof that nothing is there.",
+   "source": {
+    "title": "Highlight results, don't hide them: Enhance interpretation, reduce biases and improve reproducibility",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10233921/",
+    "note": "Explains why hidden results are not evidence of no effect. How it is used here comes from this app's own code; the page covers the general idea."
+   },
+   "see": [
+    "p995",
+    "fdr"
+   ]
+  },
+  "p995": {
+   "term": "Full color (99.5th percentile)",
+   "short": "The value that 99.5% of the map's filled spots do not exceed, ignoring plus or minus signs.",
+   "read": "Color is full from this value up, so a few extreme spots do not wash out the rest. It differs for every map.",
+   "source": {
+    "title": "Percentiles, NIST/SEMATECH e-Handbook of Statistical Methods",
+    "url": "https://itl.nist.gov/div898/handbook/prc/section2/prc262.htm",
+    "note": "Defines a percentile. How it is used here comes from this app's own code; the page covers the general idea."
+   },
+   "see": [
+    "cutoff",
+    "scale"
+   ]
+  },
+  "scale": {
+   "term": "Color scale",
+   "short": "Color shows two things: warm means above 0, cool means below 0, and brighter means farther from 0.",
+   "read": "The words under the bar say what each side means for this map. Warm does not mean good, and cool does not mean bad.",
+   "source": {
+    "title": "Colormaps in Nilearn",
+    "url": "https://nilearn.github.io/dev/auto_examples/01_plotting/plot_colormaps.html",
+    "note": "Advises two-sided color scales so positive and negative values look different. How it is used here comes from this app's own code; the page covers the general idea."
+   },
+   "see": [
+    "cutoff",
+    "p995"
+   ]
+  },
+  "mni": {
+   "term": "MNI coordinates",
+   "short": "An address, in millimeters, on a shared standard brain. The three numbers run left to right, back to front, and bottom to top.",
+   "read": "Negative numbers mean left, back and low. It is a place on a template, so the matching spot in a real person can differ.",
+   "source": {
+    "title": "Coordinate systems and affines, NiBabel documentation",
+    "url": "https://nipy.org/nibabel/coordinate_systems.html",
+    "note": "Gives the axes and the zero point."
+   },
+   "see": [
+    "voxel",
+    "peak"
+   ]
+  },
+  "peak": {
+   "term": "Peak",
+   "short": "One of the strongest points on the map, above or below 0.",
+   "read": "Use it to find strong areas. It does not show how far an area spreads, and nearby spots may be almost as strong.",
+   "source": {
+    "title": "Cluster, FSL documentation",
+    "url": "https://fsl.fmrib.ox.ac.uk/fsl/docs/statistics/cluster.html",
+    "note": "Documents how a tool reports the strongest point and its position."
+   },
+   "see": [
+    "mni",
+    "cutoff"
+   ]
+  },
+  "voxel": {
+   "term": "Voxel",
+   "short": "A tiny cube of brain space, like a pixel in 3D. Each one holds one number.",
+   "read": "Cubes here are 2 mm wide. More voxels means a larger area, not a stronger effect.",
+   "source": {
+    "title": "Glossary, Nilearn documentation",
+    "url": "https://nilearn.github.io/dev/glossary.html",
+    "note": "Defines the term."
+   },
+   "see": [
+    "mask",
+    "mni"
+   ]
+  },
+  "lnm": {
+   "term": "Lesion network map",
+   "short": "A map of the regions connected to the places where brain damage has been linked to a symptom.",
+   "read": "Connections come from other, usually healthy people's scans, not the patients' own. Some use stimulation or shrinkage sites. How specific they are is debated.",
+   "source": {
+    "title": "Lesion network mapping for symptom localization: recent developments and future directions",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9724189",
+    "note": "Describes the method and its use of other people's connection data."
+   },
+   "see": [
+    "connectome",
+    "sweetspot"
+   ]
+  },
+  "connectome": {
+   "term": "Normative connectome",
+   "short": "An average map of brain connections, built from scans of many people, usually healthy ones.",
+   "read": "It stands in for wiring that was not scanned in the patients themselves. It shows a typical pattern, not any one person's.",
+   "source": {
+    "title": "Normative Connectomes, Lead-DBS",
+    "url": "https://www.lead-dbs.org/?p=7692",
+    "note": "Explains what these averages are and what they cannot replace."
+   },
+   "see": [
+    "lnm",
+    "streamline"
+   ]
+  },
+  "sweetspot": {
+   "term": "Sweet spot",
+   "short": "The place where stimulation, or a small planned lesion, went with the best improvement in the patients studied.",
+   "read": "On maps with two colors, warm went with better results, cool with worse. It is an estimate from past patients, not a treatment guide.",
+   "source": {
+    "title": "Sweetspot mapping in deep brain stimulation: Strengths and limitations of current approaches",
+    "url": "https://www.medrxiv.org/content/10.1101/2020.09.08.20190223.full.pdf",
+    "note": "Defines the idea and tests how reliable such maps are."
+   },
+   "see": [
+    "dbs",
+    "r"
+   ]
+  },
+  "tract": {
+   "term": "White matter tract",
+   "short": "A bundle of nerve fibers that links one part of the brain to another.",
+   "read": "The lines are computer estimates of its route, not the fibers themselves. A tract shown for a condition is not necessarily damaged.",
+   "source": {
+    "title": "Quantitative mapping of the brain's structural connectivity using diffusion MRI tractography: A review",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257891",
+    "note": "Defines the term."
+   },
+   "see": [
+    "streamline",
+    "dysfunctome"
+   ]
+  },
+  "streamline": {
+   "term": "Streamline",
+   "short": "A line drawn by a computer to trace the likely route of nerve fibers, based on brain scans.",
+   "read": "It is not a single fiber, and more lines do not prove a stronger connection. The legend says what the line colors mean.",
+   "source": {
+    "title": "Quantitative mapping of the brain's structural connectivity using diffusion MRI tractography: A review",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257891",
+    "note": "Defines the term."
+   },
+   "see": [
+    "tract",
+    "density"
+   ]
+  },
+  "dysfunctome": {
+   "term": "Dysfunctome",
+   "short": "The full set of brain connections thought to be disrupted across brain disorders.",
+   "read": "Some tracts here are ones whose stimulation went with improvement; others are only known targets. Neither proves where a disorder starts.",
+   "source": {
+    "title": "Mapping dysfunctional circuits in the frontal cortex using deep brain stimulation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10917675",
+    "note": "The study that uses the term and released several of these maps."
+   },
+   "see": [
+    "tract",
+    "sweetspot"
+   ]
+  },
+  "meta": {
+   "term": "Meta-analysis",
+   "short": "A study of studies: it combines the results of two or more separate studies.",
+   "read": "It shows what the included studies support together, not what each one found. Weak or missing studies can still bias it.",
+   "source": {
+    "title": "Cochrane Handbook, Chapter 10: Analysing data and undertaking meta-analyses",
+    "url": "https://www.cochrane.org/handbook/current/chapter-10",
+    "note": "Gives the definition."
+   },
+   "see": [
+    "ale",
+    "enigma"
+   ]
+  },
+  "signature": {
+   "term": "Brain signature",
+   "short": "A pattern across the whole brain that a computer learned from scans to predict a rating or state, such as pain.",
+   "read": "Read the pattern as a whole. A bright spot is not a center for pain or emotion, and this map cannot diagnose anyone.",
+   "source": {
+    "title": "Building better biomarkers: brain models in translational neuroimaging",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5988350",
+    "note": "Describes these models of activity across many regions."
+   },
+   "see": [
+    "weight"
+   ]
+  },
+  "target": {
+   "term": "Stimulation target",
+   "short": "A brain location or pathway chosen for stimulation.",
+   "read": "Some maps show where electrodes were placed; others show where stimulation is predicted to help. Being a target does not prove that it works.",
+   "source": {
+    "title": "Distinct Symptom-Specific Treatment Targets for Circuit-Based Neuromodulation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8396109",
+    "note": "An example: targets proposed for different groups of depression symptoms."
+   },
+   "see": [
+    "dbs",
+    "tms"
+   ]
+  },
+  "dbs": {
+   "term": "DBS (deep brain stimulation)",
+   "short": "A surgical treatment: thin wires placed inside the brain deliver small electrical pulses.",
+   "read": "Its targets lie deep, so little may show on the surface. Use a see-through style to look for the dots and pathways.",
+   "source": {
+    "title": "Brain Stimulation Therapies, National Institute of Mental Health",
+    "url": "https://www.nimh.nih.gov/health/topics/brain-stimulation-therapies/brain-stimulation-therapies?",
+    "note": "Gives the definition."
+   },
+   "see": [
+    "sweetspot",
+    "target"
+   ]
+  },
+  "tms": {
+   "term": "TMS (transcranial magnetic stimulation)",
+   "short": "A magnetic coil held against the head stimulates the brain from outside, without surgery. The version with repeated pulses is called rTMS.",
+   "read": "Trials listed for a spot aimed within 22 mm of it. Being listed does not mean the treatment worked, so check each result.",
+   "source": {
+    "title": "Brain Stimulation Therapies, National Institute of Mental Health",
+    "url": "https://www.nimh.nih.gov/health/topics/brain-stimulation-therapies/brain-stimulation-therapies?",
+    "note": "Describes the repeated form, rTMS."
+   },
+   "see": [
+    "sham",
+    "target"
+   ]
+  },
+  "sham": {
+   "term": "Sham",
+   "short": "A pretend treatment that copies the sound or feel of the real one but not its direct effect on the brain.",
+   "read": "Benefit means real treatment did better than sham by the study's statistics. It does not mean every patient improved.",
+   "source": {
+    "title": "Rethinking the role of sham TMS",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4341423",
+    "note": "Explains what sham TMS copies, what it lacks and its limits."
+   },
+   "see": [
+    "tms"
+   ]
+  },
+  "coverage": {
+   "term": "Region (Desikan-Killiany atlas)",
+   "short": "One of the named areas of the brain's surface, divided by its ridges in a widely used standard scheme.",
+   "read": "The bars show how strong a map is, on average, over this region. They do not show how much of the region is affected.",
+   "source": {
+    "title": "Cortical Parcellation, FreeSurfer documentation",
+    "url": "https://surfer.nmr.mgh.harvard.edu/fswiki/CorticalParcellation",
+    "note": "Describes the atlas. How it is used here comes from this app's own code; the page covers the general idea."
+   },
+   "see": [
+    "p995",
+    "fold"
+   ]
+  },
+  "fold": {
+   "term": "Inflated surface",
+   "short": "The brain's surface puffed out like a balloon, so areas hidden inside its folds can be seen.",
+   "read": "Only the shape changes, not the map's values. Darker gray marks the grooves. Sizes and distances are stretched, so do not measure on it.",
+   "source": {
+    "title": "Cortical surface-based analysis. II: Inflation, flattening, and a surface-based coordinate system",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9931269/",
+    "note": "The paper that introduced this kind of view."
+   },
+   "see": [
+    "coverage"
+   ]
+  },
+  "sensors": {
+   "term": "EEG sensor positions",
+   "short": "Places on the scalp where sensors would sit to record the brain's electrical activity, a test called EEG.",
+   "read": "Positions only. No recording is loaded, so the sensors show no brain activity. Click one to see the brain surface under it.",
+   "source": {
+    "title": "Evaluating Methods for Constructing Average High-Density Electrode Positions",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4293342",
+    "note": "Explains average sensor positions placed on a standard head."
+   },
+   "see": [
+    "mni"
+   ]
+  },
+  "fdr": {
+   "term": "Thresholded map (FDR)",
+   "short": "A map that keeps only results passing a set limit. FDR, one such limit, is the expected share of false alarms among them.",
+   "read": "At FDR 0.01, about 1 in 100 kept results is expected to be false. An empty spot did not pass; an effect may still exist.",
+   "source": {
+    "title": "Thresholding of Statistical Maps in Functional Neuroimaging Using the False Discovery Rate",
+    "url": "https://www.fil.ion.ucl.ac.uk/spm/doc/papers/GLN.pdf",
+    "note": "The paper that brought this method to brain maps."
+   },
+   "see": [
+    "cutoff",
+    "neurosynth"
+   ]
+  },
+  "neurosynth": {
+   "term": "Neurosynth map",
+   "short": "An automatic summary of published brain scan papers, linking words they use often to the brain locations they report.",
+   "read": "Warm means papers using this word report this spot more often than other papers. It does not compare patients with healthy people.",
+   "source": {
+    "title": "Neurosynth: Frequently Asked Questions",
+    "url": "https://neurosynth.org/faq/",
+    "note": "Explains the association test used for these maps."
+   },
+   "see": [
+    "meta",
+    "fdr"
+   ]
+  },
+  "enigma": {
+   "term": "ENIGMA patient and control difference",
+   "short": "The average gap in brain size measures between people with and without a condition, pooled by ENIGMA, an international research group.",
+   "read": "Below 0 (cool) means thinner or smaller in patients on average. Each region has one value, so detail inside a region is not shown.",
+   "source": {
+    "title": "Cortical brain abnormalities in 4474 individuals with schizophrenia and 5098 controls via the ENIGMA consortium",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6177304",
+    "note": "One of the ENIGMA studies shown here; others work the same way."
+   },
+   "see": [
+    "d",
+    "coverage"
+   ]
+  }
+ }
+}
