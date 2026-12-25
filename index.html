@@ -7,9 +7,24 @@
 <title>Brain Atlas: published brain maps of disorders and behavior, in 3D</title>
 <meta name="description" content="See where depression, OCD, Parkinson's and other conditions show up in the brain. 84 published maps on one 3D cortex, each with its paper, peaks and sources.">
 <meta name="theme-color" content="#111015">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brain Atlas">
+<meta property="og:description" content="Published brain maps of disorders and behavior, on one 3D brain you can turn.">
+<meta property="og:url" content="https://cyoren.github.io/brain-atlas/">
+<meta property="og:image" content="https://cyoren.github.io/brain-atlas/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A brain drawn in violet and pale lilac dots, beside the name Brain Atlas">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="data/brain-lite.json" as="fetch" crossorigin>
+<link rel="preload" href="dither.js" as="script">
 </head>
 <body data-tab="decimate">
 <script>/* before first paint: visitors see Explore, ?staging opens every view */ if (!/[?&]staging\b/.test(location.search)) document.body.classList.add("decimate-only");</script>
@@ -21,7 +36,7 @@
   <div class="hud">
     <header class="command">
       <div class="brand">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="m1" cx="16" cy="16" rx="14.4" ry="7.4" transform="rotate(-28 16 16)"/><ellipse class="m2" cx="16" cy="16" rx="11" ry="4.8" transform="rotate(-28 16 16)"/><circle class="m3" cx="16" cy="16" r="6.6"/><circle class="m4" cx="16" cy="16" r="3.4"/></svg>
+        <svg class="mark" aria-hidden="true" viewBox="0 0 28 28" shape-rendering="crispEdges"><path fill="#6a35f0" d="M1 9h1v-1h1v-1h1v-1h2v-1h2v-1h3v-1h4v2h-1v3h1v1h1v5h1v-5h-1v-1h-1v-3h1v-2h3v1h2v2h-1v2h-1v1h-1v2h1v-2h1v-1h1v-2h1v-1h1v1h1v1h1v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1h-1v1h-3v1h-9v-1h-1v-3h1v-1h3v-1h2v-1h2v-1h2v-1h1v-1h1v-2h-1v2h-1v1h-2v1h-2v1h-3v1h-2v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-5h1zm3 2v2h1v-2h1v-1h1v-1h2v-1h3v3h-1v1h-2v1h-1v1h-1v1h-1v1h1v-1h1v-1h1v-1h2v-1h1v-1h1v4h1v-4h-1v-3h-1v-2h-1v1h-2v1h-2v1h-1v1h-1v1zm9 10v1h1v-1h3v-1h2v-1h2v-1h2v-1h1v-1h1v-2h-1v-1h-1v1h1v2h-1v1h-2v1h-2v1h-3v1h-2v1zm11-9h1v-2h-1v-2h-1v2h1z"/><path fill="#d9c8ff" d="M1 9h1v-1h1v-1h1v-1h2v-1h2v-1h3v-1h4v1h-2v1h-2v1h-3v1h-2v1h-1v1h-1v1h-1v1h-1v2h-1v1h-1v-3h1zm4 2h1v-1h1v-1h2v-1h3v1h-2v1h-1v1h-1v1h-1v1h-2zm2 4h1v-1h1v-1h2v-1h1v2h-1v1h-2v1h-2zm2 5h1v-1h3v-1h2v-1h2v-1h2v-1h1v-1h1v-2h1v3h-1v1h-1v1h-2v1h-2v1h-2v1h-2v1h-1v1h-1v1h-1zm5 1h3v-1h2v-1h2v-1h2v-1h1v-1h1v2h-1v1h-2v1h-2v1h-1v1h-5zm0-7v-3h1v3zm0-3h-1v-3h1zm3 0h1v3h-1zm0-2h-1v-1h1zm-1-1h-1v-3h1v-2h2v2h-1v1h-1zm3 1h1v-1h1v-2h1v3h-1v1h-1v1h-1zm5 0h1v1h-1zm1 1h1v2h-1zm0 4h1v2h-1z"/></svg>
         <span class="name">Brain Atlas</span>
       </div>
       <nav class="tabs" id="tabs" role="tablist" aria-label="Views">
@@ -40,6 +55,7 @@
     </header>
     <div id="info" class="info" role="region" aria-label="About Brain Atlas" hidden>
       <div class="infohead"><h2>About Brain Atlas</h2><button type="button" class="iconbtn" id="infoclose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+      <div class="aboutbrain" id="aboutbrain" aria-hidden="true"></div>
       <p>Published brain maps of disorders and behaviors, drawn on the same 3D cortex so you can compare them. Each map keeps its authors’ values and links to its paper and source file.</p>
       <p class="caution">For research and teaching. Not for clinical decisions.</p>
       <p class="stats" id="stats"></p>
@@ -384,7 +400,13 @@
 
   <!-- Decimate: 3D EEG + stylized disease-map cortex + tractography with animated layer split -->
   <div id="tab-decimate" role="tabpanel">
-  <section class="block decimate" id="decimate" aria-label="Explore a map in 3D"><div class="dx-boot"><i class="orbit" aria-hidden="true"></i><p>Loading the brain…</p><noscript><p>Brain Atlas draws its maps in 3D, so it needs JavaScript.</p></noscript></div></section>
+  <section class="block decimate" id="decimate" aria-label="Explore a map in 3D"><div class="dx-main dx-boot">
+    <header class="dx-head"><h1>Loading the map…</h1><p class="dx-sub"></p><div class="dx-pickrow"></div></header>
+    <div class="dx-over"><div class="dx-dither" aria-hidden="true"></div></div>
+    <div class="dx-stage"></div>
+    <noscript><style>.dx-boot .dx-head { display: none; }</style><p class="dx-nojs">Brain Atlas draws its maps in 3D, so it needs JavaScript.</p></noscript>
+  </div><div class="dx-dock dx-bootdock" aria-hidden="true"></div></section>
+  <script src="dither.js" async></script>
   </div>
 
   </main>

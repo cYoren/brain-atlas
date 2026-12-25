@@ -455,8 +455,9 @@
     Je = Ye.map((e, t) => (t < 256 ? `E${t + 1}` : "Cz"));
   // Without WebGL there is no brain to draw, but maps, peaks and papers still load: run the evidence side on data alone.
   function noGL(t) {
+    e(".dx-dither")?.remove();
     ((t.innerHTML =
-      '<div class="load dx-fail"><p><b>The 3D brain can’t run in this browser.</b> WebGL is turned off or not supported here. You can still choose a map and read its peaks, papers and sources.</p></div>'),
+      '<div class="load dx-fail"><img src="brain-still.png" width="300" height="240" alt=""><p><b>The 3D brain can’t run in this browser.</b> WebGL is turned off or not supported here. You can still choose a map and read its peaks, papers and sources.</p></div>'),
       e("#decimate").classList.add("no-gl"),
       (P = (window.Atlas && window.Atlas.dataOnly) || null),
       P && (Ze(), lt(), _t(), It(!0)));
@@ -1057,6 +1058,30 @@
       _t(),
       It(!t),
       P.dirty());
+    a && unveil();
+  }
+  // The first map is drawn: the loading brain breaks up in front of it, both turning together, and the map shows through.
+  let veiled = !0;
+  function unveil() {
+    if (!veiled) return;
+    veiled = !1;
+    const t = e("#dxhint"),
+      a = window.BrainDither && window.BrainDither.boot;
+    // unless someone already turned the brain or chose a map
+    met || t?.classList.remove("is-gone");
+    if (!a?.alive || !E || !$) return void e(".dx-dither")?.remove();
+    // a saved view with the layers apart, the cortex inflated or the sensors on is not the shape that was turning: just dissolve
+    if (m.split > 0 || m.morph > 0 || m.showEEG) return a.leave(null, 450);
+    const n = E.position.clone().sub($.target),
+      i = Math.hypot(n.x, n.y);
+    if ($.autoRotate && !met && a.running) {
+      const t = a.az;
+      (E.position.set($.target.x + i * Math.cos(t), $.target.y + i * Math.sin(t), E.position.z), $.update());
+    }
+    a.leave(() => {
+      const e = E.position.clone().sub($.target);
+      return { az: Math.atan2(e.y, e.x), el: Math.asin(e.z / e.length()), zoom: e.length() / H };
+    });
   }
   const nowMap = () => P?.maps?.().find((e) => e.id === m.map) || null;
   function nt() {
@@ -2516,7 +2541,9 @@
       }[e.key];
     s && (e.preventDefault(), touched(), ($.autoRotate = !1), Ht(""), flyTo(s, 220));
   }
+  let met = !1;
   function touched() {
+    met = !0;
     e("#dxhint")?.classList.add("is-gone");
   }
   function Gt(e, t, n = !1) {
@@ -2570,6 +2597,7 @@
   function Ot() {
     C = !0;
     const o = (e, t, a, n = "") => `<button type="button" data-layer="${e}" aria-pressed="true" title="${n}"><i class="lay lay-${a}" aria-hidden="true"></i>${t}</button>`;
+    const n0 = e(".dx-dither"); // the brain that turns while the maps load moves over with its picture intact
     ((e("#decimate").innerHTML = `
       <div class="dx-main">
         <header class="dx-head" id="dxhead">
@@ -2605,11 +2633,11 @@
           </div>
           <p class="dx-key" hidden></p>
           <div class="dx-notice" id="dxnotice" role="status" hidden><p></p><button type="button" id="dxglass">See through the cortex</button></div>
-          <p class="dx-hint" id="dxhint">Drag to turn. Click any spot to see which studies found something there.</p>
+          <p class="dx-hint is-gone" id="dxhint">Drag to turn. Click any spot to see which studies found something there.</p>
         </div>
         <div class="dx-stage">
           <div class="decview" id="decview" tabindex="0" role="application" aria-label="3D brain. Arrow keys turn it, plus and minus zoom. The same findings are listed under This map.">
-            <div class="load"><i class="orbit" aria-hidden="true"></i><span>Loading the brain…</span></div>
+            
           </div>
         </div>
         <div class="dx-bar" role="toolbar" aria-label="Brain view">
@@ -2641,6 +2669,7 @@
         <div id="decref-item" role="tabpanel" aria-labelledby="decref-tab-item" tabindex="0" hidden></div>
         <div id="decpanel" class="decpanel" role="tabpanel" aria-labelledby="decref-tab-look" hidden></div>
       </section>`),
+      n0 && e("#dxover").prepend(n0),
       buildPanel(),
       e("#dxthr").addEventListener("input", (e) => Gt("mthr", e.target.value)),
       e("#dxglass").addEventListener("click", () => {

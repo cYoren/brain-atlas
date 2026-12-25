@@ -3357,6 +3357,8 @@
           e("#status").classList.add("is-error"),
           e("#status").append(Object.assign(document.createElement("button"), { type: "button", textContent: "Reload", onclick: () => location.reload() })),
           document.body.classList.add("no-data"),
+          window.BrainDither?.boot?.stop(),
+          e(".dx-dither")?.remove(),
           e(".brand .name").setAttribute("role", "heading"),
           e(".brand .name").setAttribute("aria-level", "1"),
           console.error(err));
@@ -3514,7 +3516,7 @@
         s = e("#infobtn"),
         i = (t) => {
           if (o.hidden === !t) return;
-          ((o.hidden = !t), s.setAttribute("aria-expanded", String(t)), t ? e("#infoclose").focus() : o.contains(document.activeElement) && s.focus());
+          ((o.hidden = !t), window.BrainDither?.about(e("#aboutbrain"), t), s.setAttribute("aria-expanded", String(t)), t ? e("#infoclose").focus() : o.contains(document.activeElement) && s.focus());
         };
       (e("#infoclose").addEventListener("click", () => {
         (i(!1), s.focus());

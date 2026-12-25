@@ -121,11 +121,7 @@ kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--line-2); bo
 header.command { display: flex; align-items: center; gap: 8px 22px; min-height: var(--head-h); }
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .brand .name { font: 650 17px/1 var(--sans); font-stretch: 112%; letter-spacing: -.01em; }
-.mark { width: 28px; height: 28px; fill: none; flex: none; }
-.mark .m1 { stroke: var(--violet); stroke-width: 2.6; stroke-dasharray: 1.4 1.1; }
-.mark .m2 { stroke: var(--azure); stroke-width: 1.7; stroke-dasharray: 1.1 1; }
-.mark .m3 { fill: var(--orchid); stroke: var(--bg); stroke-width: 1.6; }
-.mark .m4 { fill: var(--vermilion); }
+.mark { width: 28px; height: 28px; flex: none; }
 .tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tabs [role="tab"] { flex: none; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-3); font: 500 14px/1.2 var(--sans); white-space: nowrap; transition: color .15s, background-color .15s; }
 .tabs [role="tab"]:hover { color: var(--ink); background: var(--bg-2); }
@@ -500,14 +496,24 @@ body[data-tab="decimate"] footer { margin: 0; padding: 16px 24px 40px; }
 body.decimate-only #tabs, body.decimate-only .hud .toolbar, body.decimate-only #info .non-dec, body.decimate-only #toolsbtn { display: none !important; }
 
 section.decimate.block { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 30vw, 460px); gap: 0; margin: 0 !important; align-items: start; }
-.dx-boot { grid-column: 1 / -1; min-height: calc(100dvh - var(--head-h)); display: grid; place-items: center; align-content: center; gap: 18px; color: var(--ink-3); font-size: 14px; }
+/* while loading: the same boxes as the finished page, so nothing jumps when it arrives */
+body.decimate-only [role="tabpanel"]:is([id^="tab-"]):not(#tab-decimate) { display: none; }
+body.decimate-only #infobtn { margin-left: auto !important; }
+.no-data .dx-boot, .no-data .dx-bootdock { display: none; }
+.dx-boot .dx-pickrow { min-height: 36px; }
+.dx-nojs { z-index: 4; justify-self: center; align-self: center !important; }
+.dx-dither { position: absolute; inset: 0; pointer-events: none; }
+.aboutbrain { height: 150px; margin: -10px 0 10px; }
+.dx-dither canvas, .aboutbrain canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.dx-dither img { position: absolute; inset: 0; margin: auto; image-rendering: pixelated; }
+.aboutbrain img { display: block; height: 100%; margin: auto; image-rendering: pixelated; }
 /* Title, overlays, stage and controls share one cell and stick separately: the WebGL canvas (z-index 1)
    has to sit above the stage box and below everything laid over it. */
 .dx-main { --stage-h: max(480px, calc(100dvh - var(--head-h) - 1px)); display: grid; grid-template-columns: minmax(0, 1fr); align-self: stretch; min-width: 0; }
 .dx-main > * { grid-area: 1 / 1; position: sticky; top: calc(var(--head-h) + 1px); align-self: start; min-width: 0; }
 .dx-stage, .dx-over { height: var(--stage-h); }
 .dx-over { z-index: 3; pointer-events: none; }
-.dx-over > :not(.decsplitlabels):not(.dx-hint) { pointer-events: auto; }
+.dx-over > :not(.decsplitlabels):not(.dx-hint):not(.dx-dither) { pointer-events: auto; }
 .dx-main:has(.decview:focus-visible) .dx-over { outline: 2px solid var(--violet-ink); outline-offset: -3px; }
 .decview { position: absolute; inset: 0; background: var(--view); cursor: grab; touch-action: none; }
 .decview:active { cursor: grabbing; }
@@ -566,13 +572,6 @@ section.decimate.block { display: grid; grid-template-columns: minmax(0, 1fr) cl
 
 .decsplitlabels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
 .decsplitlbl { position: absolute; top: 0; left: 0; opacity: 0; visibility: hidden; white-space: nowrap; padding: 5px 11px; border-radius: 6px; background: rgb(36 33 45 / .9); color: var(--ink); font: 500 13px/1.2 var(--sans); }
-
-/* loading: the palette's ringed core, drawn in dots */
-.orbit { position: relative; display: block; width: 92px; height: 92px; }
-.orbit::before, .orbit::after { content: ""; position: absolute; border-radius: 50%; }
-.orbit::before { inset: 24px; background: radial-gradient(circle, var(--vermilion) 0 38%, var(--orchid) 42% 100%); -webkit-mask: radial-gradient(circle, #000 .9px, transparent 1.3px) 0 0 / 3.5px 3.5px; mask: radial-gradient(circle, #000 .9px, transparent 1.3px) 0 0 / 3.5px 3.5px; }
-.orbit::after { inset: 0; border: 7px dotted var(--violet); transform: rotate(-28deg) scaleY(.5); animation: orbit 5s linear infinite; }
-@keyframes orbit { from { transform: rotate(-28deg) scaleY(.5) rotate(0); } to { transform: rotate(-28deg) scaleY(.5) rotate(360deg); } }
 
 /* the evidence column */
 .dx-dock { min-width: 0; min-height: calc(100dvh - var(--head-h) - 1px); padding: 0 24px 48px; border-left: 1px solid var(--line); background: var(--bg-2); }
@@ -691,7 +690,7 @@ button.dec-rchip:hover { background: #322d3f; }
 /* small laptops and tablets on their side: the controls take two rows, so the brain and scale move up */
 @media (min-width: 1000px) and (max-width: 1239px) {
   section.decimate.block { grid-template-columns: minmax(0, 1fr) 360px; }
-  .decview { top: 84px; bottom: 100px; }
+  .decview, .dx-dither { top: 84px; bottom: 100px; }
   .dx-legend { width: 208px; bottom: 124px; }
   .dx-sub { max-width: 60ch; }
   .dx-head h1 { max-width: none; font-size: 30px; }
@@ -708,7 +707,9 @@ button.dec-rchip:hover { background: #322d3f; }
   .dx-main { --stage-h: clamp(260px, 46svh, 100vw); }
   .dx-main > .dx-head { position: relative; top: auto; height: auto; padding: 18px 16px 4px; pointer-events: auto; }
   .dx-head h1 { max-width: none; font-size: clamp(27px, 7.6vw, 40px); }
-  .dx-sub { max-width: 60ch; margin-top: 8px; font-size: 14.5px; }
+  .dx-sub { max-width: 60ch; min-height: 43px; margin-top: 8px; font-size: 14.5px; }
+  .dx-boot .dx-pickrow { min-height: 44px; }
+  .dx-dock.dx-bootdock { min-height: 100svh; }
   .dx-pickrow { margin-top: 14px; }
   .dropdown .menu.pickmenu:popover-open { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; background: var(--bg); color: var(--ink-2); }
   .pickmenu:popover-open .pickclose { display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--bg-3); }
@@ -730,7 +731,7 @@ button.dec-rchip:hover { background: #322d3f; }
   .dx-notice { inset: 8px 16px auto; width: auto; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; font-size: 13px; line-height: 1.35; }
   .dx-notice p { flex: 1; }
   .dx-notice button { flex: none; max-width: 40%; min-height: 44px; margin: 0; padding: 4px 12px; line-height: 1.2; }
-  .dx-main:has(.dx-notice:not([hidden])) .decview { top: 66px; }
+  .dx-main:has(.dx-notice:not([hidden])) .decview, .dx-main:has(.dx-notice:not([hidden])) .dx-dither { top: 66px; }
   .dx-over .dx-key { display: none; }
   .dx-bar .dx-key:not([hidden]) { display: flex; margin: 2px 0 0; }
   .dx-main > .dx-bar { position: static; flex-direction: column; flex-wrap: nowrap; padding: 14px 16px 16px; background: var(--bg); }
@@ -754,7 +755,7 @@ button.dec-rchip:hover { background: #322d3f; }
   .dx-sub br, .dx-sub span { display: none; }
   .dx-pickrow { margin-top: 8px; }
   .dx-notice { left: 36%; }
-  .decview { left: 34%; }
+  .decview, .dx-dither { left: 34%; }
   .dx-legend { right: auto; width: 240px; }
   #dxlegend:not([hidden]) { display: block; }
   .dx-cut { margin-top: 6px; }
