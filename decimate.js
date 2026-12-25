@@ -5,7 +5,7 @@
     t = (e, t = document) => [...t.querySelectorAll(e)],
     a = (e) => String(e ?? "").replace(/[&<>"']/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[e]),
     n = {
-      front34: [-0.34, 0.9, 0.26],
+      front34: [-0.86, 0.46, 0.24],
       left: [-1, 0, 0.14],
       right: [1, 0, 0.14],
       front: [0, 1, 0.14],
@@ -27,9 +27,9 @@
       ["1", "Plasma–Teal", "Magenta/solar (+) vs emerald/aqua (−)"],
       ["2", "Magma–Ice", "Violet/molten (+) vs indigo/ice (−)"],
     ],
-    r = [0.74, 0.78, 0.84],
-    o = 11384256,
-    c = 4.6,
+    r = [0.66, 0.55, 1],
+    o = 0xa88cff,
+    c = 2.9,
     d = !(!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches),
     p = "atlas.decimate",
     u = {
@@ -39,21 +39,21 @@
       autoFrame: !0,
       guides: !0,
       autoSolid: !0,
-      showEEG: !0,
+      showEEG: !1,
       showBrain: !0,
-      showTracts: !0,
+      showTracts: !1,
       map: "",
       style: "luminous",
       pal: 0,
       morph: 0,
       mthr: 0.2,
-      opacity: 0.78,
+      opacity: 0.4,
       glow: 1,
       showPeaks: !0,
       elec: "glow",
       esize: 1,
       tractSrc: "all",
-      talpha: 0.36,
+      talpha: 0.7,
       connN: 1500,
     },
     m = { ...u };
@@ -62,7 +62,7 @@
   try {
     const e = JSON.parse(localStorage.getItem(p) || "{}");
     for (const t in u) t in e && (m[t] = e[t]);
-    (e.map && ((f = !0), (v = String(e.map))),
+    (e.map && ((f = !0), (v = String(e.map)), (m.map = "")),
       "offset" === m.elec && (m.elec = "beams"),
       (m.tractSrc && !String(m.tractSrc).startsWith("ephys:")) || (m.tractSrc = "all"),
       0.5 === e.talpha && "all" === m.tractSrc && (m.talpha = u.talpha),
@@ -95,7 +95,7 @@
     },
     g = { value: m.talpha },
     b = { value: 0.42 },
-    y = { value: 0.55 },
+    y = { value: 1 },
     w =
       "\n    attribute float aW;\n    uniform vec3 uCenter; uniform float uSpan;\n    varying float vW; varying float vFade;\n    void main() {\n      vW = aW;\n      vec4 mv = modelViewMatrix * vec4(position, 1.0);\n      float zc = -(modelViewMatrix * vec4(uCenter, 1.0)).z;\n      vFade = clamp(1.0 - 0.60 * (-mv.z - zc + uSpan) / (2.0 * uSpan), 0.40, 1.0);\n      gl_Position = projectionMatrix * mv;\n    }",
     S =
@@ -451,9 +451,17 @@
       [1.8, -14.3, 91.6],
     ],
     Je = Ye.map((e, t) => (t < 256 ? `E${t + 1}` : "Cz"));
+  // Without WebGL there is no brain to draw, but maps, peaks and papers still load: run the evidence side on data alone.
+  function noGL(t) {
+    ((t.innerHTML =
+      '<div class="load dx-fail"><p><b>The 3D brain can’t run in this browser.</b> WebGL is turned off or not supported here. You can still choose a map and read its peaks, papers and sources.</p></div>'),
+      e("#decimate").classList.add("no-gl"),
+      (P = (window.Atlas && window.Atlas.dataOnly) || null),
+      P && (Ze(), lt(), _t(), It(!0)));
+  }
   function Xe(t) {
     const i = e("#decview");
-    if (!t || !t.makeSurfaceGeometry || !t.surfaceMeta) return void (i.innerHTML = '<div class="load">WebGL is off in this browser.</div>');
+    if (!t || !t.makeSurfaceGeometry || !t.surfaceMeta) return void noGL(i);
     ((P = t),
       (k = new THREE.Scene()),
       (A = new THREE.Group()),
@@ -490,10 +498,16 @@
         new THREE.ShaderMaterial({
           uniforms: { uMorph: V.uMorph },
           vertexShader:
-            "\n    attribute vec3 aInfl;\n    uniform float uMorph;\n    void main() {\n      gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(position, aInfl, uMorph), 1.0);\n    }",
+            "\n    attribute vec3 aInfl;\n    uniform float uMorph;\n    void main() {\n      vec3 p = mix(position, aInfl, uMorph);\n      vec4 mv = modelViewMatrix * vec4(p, 1.0);\n      gl_Position = projectionMatrix * mv;\n    }",
           fragmentShader: "void main() { gl_FragColor = vec4(0.0); }",
           colorWrite: !1,
           depthWrite: !0,
+          // drawn among the see-through things, after the pathways inside; as an opaque pass it would hide them all
+          transparent: !0,
+          // pushed back a hair so the shaded pass always wins at equal depth, whatever the GPU rounds to
+          polygonOffset: !0,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 2,
           side: THREE.FrontSide,
         }),
       )),
@@ -506,7 +520,7 @@
           vertexShader:
             "\n    attribute vec3 aInfl; attribute vec3 aInflN; attribute float aSulc; attribute float aVal; attribute float aSel;\n    uniform float uMorph;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n    void main() {\n      vec3 p = mix(position, aInfl, uMorph);\n      vec3 n = normalize(mix(normal, aInflN, uMorph));\n      vec4 mv = modelViewMatrix * vec4(p, 1.0);\n      vN = normalize(normalMatrix * n);\n      vV = -mv.xyz;\n      vVal = aVal;\n      vSulc = aSulc;\n      vP = p;\n      vSel = aSel;\n      gl_Position = projectionMatrix * mv;\n    }",
           fragmentShader:
-            "\n    uniform float uThr; uniform float uAlpha; uniform float uGlow; uniform float uTime; uniform float uPal;\n    uniform float uS0; uniform float uS1; uniform float uS2; uniform float uS3; uniform float uS4; uniform float uS5; uniform float uS6;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n\n    vec3 ramp3(vec3 a, vec3 b, vec3 c, float t) {\n      t = clamp(t, 0.0, 1.0);\n      return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0);\n    }\n    vec3 palPos(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.58, 0.04, 0.07), vec3(0.99, 0.36, 0.08), vec3(1.00, 0.94, 0.56), t);\n      if (uPal < 1.5) return ramp3(vec3(0.55, 0.05, 0.48), vec3(0.98, 0.30, 0.36), vec3(1.00, 0.92, 0.38), t);\n      return ramp3(vec3(0.32, 0.06, 0.54), vec3(0.96, 0.34, 0.14), vec3(1.00, 0.96, 0.72), t);\n    }\n    vec3 palNeg(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.05, 0.14, 0.58), vec3(0.14, 0.52, 0.99), vec3(0.64, 0.95, 1.00), t);\n      if (uPal < 1.5) return ramp3(vec3(0.03, 0.32, 0.42), vec3(0.08, 0.78, 0.68), vec3(0.62, 1.00, 0.88), t);\n      return ramp3(vec3(0.08, 0.12, 0.44), vec3(0.18, 0.64, 0.94), vec3(0.80, 0.96, 1.00), t);\n    }\n    float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n    float noise(vec3 x) {\n      vec3 i = floor(x), f = fract(x);\n      f = f * f * (3.0 - 2.0 * f);\n      return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),\n                 mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);\n    }\n    vec3 iron(float t) {\n      t = clamp(t, 0.0, 1.0);\n      vec3 c = mix(vec3(0.02, 0.01, 0.08), vec3(0.26, 0.04, 0.52), smoothstep(0.0, 0.25, t));\n      c = mix(c, vec3(0.86, 0.12, 0.46), smoothstep(0.20, 0.46, t));\n      c = mix(c, vec3(1.00, 0.50, 0.06), smoothstep(0.42, 0.72, t));\n      c = mix(c, vec3(1.00, 0.93, 0.30), smoothstep(0.68, 0.92, t));\n      return mix(c, vec3(1.0), smoothstep(0.90, 1.0, t));\n    }\n    float aaline(float x, float width) {\n      float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-5);\n      return 1.0 - clamp(d - 0.5 * width + 0.5, 0.0, 1.0);\n    }\n\n    void main() {\n      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;\n      vec3 V = normalize(vV);\n      vec3 L1 = normalize(vec3(-0.36, 0.56, 0.75));\n      vec3 L2 = normalize(vec3(0.68, -0.32, 0.44));\n      float ndl1 = max(dot(N, L1), 0.0);\n      float ndl2 = max(dot(N, L2), 0.0);\n      float ndv = max(dot(N, V), 0.0);\n      float sky = 0.5 + 0.5 * N.z;\n      float fres = pow(1.0 - ndv, 2.6);\n      float sulcus = smoothstep(-0.30, 0.32, vSulc);\n      float ao = mix(1.0, 0.46, sulcus);\n      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 40.0) * (1.0 - 0.65 * sulcus);\n\n      float a = abs(vVal);\n      float aw = max(fwidth(a), 1e-4);\n      float on = uThr <= 0.005 ? smoothstep(0.002, 0.025, a) : smoothstep(uThr - aw, uThr + aw, a) * step(1e-4, a);\n      float t = clamp((a - uThr) / max(1.0 - uThr, 1e-3), 0.0, 1.0);\n      float tFull = clamp(a, 0.0, 1.0);\n      vec3 ov = vVal >= 0.0 ? palPos(t) : palNeg(t);\n      vec3 ovSub = vVal >= 0.0 ? palPos(0.15 + 0.55 * tFull) : palNeg(0.15 + 0.55 * tFull);\n      float mapEdge = uThr > 0.005 ? (1.0 - smoothstep(0.0, 1.5 * aw, abs(a - uThr))) * step(1e-4, a) : 0.0;\n      float pulse = 0.90 + 0.10 * sin(uTime * 2.4 - vP.z * 0.07);\n\n      vec3 outc = vec3(0.0);\n      float alpha = 0.0;\n\n      // 0: Luminous PBR (sculpted dark-ivory studio tissue + vivid emissive disease-map coating & Fresnel glow)\n      if (uS0 > 0.001) {\n        vec3 base = vec3(0.32, 0.35, 0.40) * ao;\n        base = mix(base, ovSub * (0.42 + 0.25 * ao), 0.32 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 surfCol = mix(base, ov, on);\n        vec3 lit = surfCol * (0.24 + 0.66 * ndl1 + 0.18 * sky) + vec3(0.24, 0.36, 0.52) * ndl2 * 0.22 * ao;\n        lit += vec3(1.0, 0.97, 0.93) * spec * (0.26 + 0.18 * on);\n        lit += ov * on * uGlow * (0.24 + 0.38 * t) * pulse;\n        lit += mix(vec3(0.38, 0.50, 0.66), ov, 0.72 * on) * fres * (0.44 + 0.30 * uGlow * on);\n        lit += ov * mapEdge * 0.28 * uGlow;\n        float a0 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.46 + 0.54 * fres) + on * 0.30 * uAlpha, 0.16, 1.0);\n        outc += lit * uS0;\n        alpha += a0 * uS0;\n      }\n\n      // 1: Cel / Toon (vivid game cel-bands, ink silhouettes, threshold ink outlines)\n      if (uS1 > 0.001) {\n        float lv = clamp(0.78 * ndl1 + 0.22 * sky, 0.0, 1.0);\n        float x = lv * 3.0, fx = fract(x), fw = fwidth(x);\n        float band = (floor(x) + smoothstep(1.0 - fw, 1.0, fx)) / 3.0;\n        float tq = floor(t * 4.0 + 0.5) / 4.0;\n        vec3 ovQ = vVal >= 0.0 ? palPos(0.18 + 0.82 * tq) : palNeg(0.18 + 0.82 * tq);\n        vec3 base = mix(vec3(0.46, 0.49, 0.55) * mix(1.0, 0.64, sulcus), ovSub * 0.55, 0.28 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 c = mix(base, ovQ, on) * (0.42 + 0.68 * band);\n        c += ovQ * on * 0.22 * uGlow * tq;\n        float ink = max(1.0 - smoothstep(0.17, 0.31, ndv), 0.88 * mapEdge);\n        c = mix(c, vec3(0.04, 0.04, 0.06), ink);\n        float a1 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.55 + 0.45 * fres) + max(ink, on * 0.35) * uAlpha, 0.22, 1.0);\n        outc += c * uS1;\n        alpha += a1 * uS1;\n      }\n\n      // 2: Hologram (tactical Fresnel scanlines + glowing neon disease map)\n      if (uS2 > 0.001) {\n        float scan = 0.68 + 0.32 * sin(vP.z * 1.8 - uTime * 3.2);\n        float sweep = exp(-pow((fract(vP.z * 0.0085 - uTime * 0.13) - 0.5) * 16.0, 2.0));\n        vec3 cyan = vec3(0.28, 0.86, 1.0);\n        vec3 c = cyan * ((0.12 + 0.95 * fres) * scan + 0.52 * sweep) + ov * on * uGlow * (0.78 + 0.68 * t) * pulse;\n        c += ovSub * 0.18 * (1.0 - on) * smoothstep(0.01, max(uThr, 0.1), a);\n        c *= 0.96 + 0.04 * sin(uTime * 37.0);\n        float a2 = clamp((0.18 + 0.72 * fres + 0.58 * on + 0.32 * sweep) * max(0.55, uAlpha), 0.12, 0.96);\n        outc += c * uS2;\n        alpha += a2 * uS2;\n      }\n\n      // 3: Contours (dark sculpted elevation + neon topographic map isolines)\n      if (uS3 > 0.001) {\n        float lines = aaline(a * 12.5, 1.35) * step(max(uThr, 0.02), a);\n        float relief = aaline(vSulc * 5.0, 1.0);\n        vec3 slate = vec3(0.17, 0.20, 0.25) * ao * (0.55 + 0.45 * ndl1 + 0.12 * sky);\n        slate = mix(slate, slate * 1.38, relief * 0.45);\n        vec3 c = mix(slate, mix(slate, ov * (0.65 + 0.35 * ndl1), 0.52), on);\n        c = mix(c, ov * (1.05 + 0.45 * uGlow), lines);\n        c += ov * mapEdge * 0.65 * uGlow + vec3(0.32, 0.46, 0.62) * fres * 0.35;\n        float a3 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.48 + 0.52 * fres) + max(lines, on * 0.35) * uAlpha, 0.18, 1.0);\n        outc += c * uS3;\n        alpha += a3 * uS3;\n      }\n\n      // 4: Thermal (FLIR infrared across full surface)\n      if (uS4 > 0.001) {\n        float heat = 0.36 + 0.14 * (1.0 - sulcus) + 0.10 * ndv + 0.52 * clamp(vVal, -1.0, 1.0) * max(on, 0.35);\n        heat += (hash(vec3(gl_FragCoord.xy, floor(uTime * 20.0))) - 0.5) * 0.03;\n        vec3 c = iron(heat) * (0.85 + 0.25 * uGlow * on);\n        float a4 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.50 + 0.50 * fres) + on * 0.32 * uAlpha, 0.18, 1.0);\n        outc += c * uS4;\n        alpha += a4 * uS4;\n      }\n\n      // 5: Burn / Dissolve (cortex below map threshold burns away with glowing ember rim, exposing interior tracts)\n      if (uS5 > 0.001) {\n        float n = 0.65 * noise(vP * 0.11) + 0.35 * noise(vP * 0.37);\n        float s = clamp(a / max(uThr, 0.08), 0.0, 1.6) + (n - 0.5) * 0.45;\n        float cut = mix(-0.35, 0.82, uS5);\n        if (uS5 > 0.5 && s < cut) discard;\n        float edge = 1.0 - smoothstep(0.0, 0.10, s - cut);\n        float charred = (1.0 - smoothstep(0.0, 0.30, s - cut)) * (1.0 - on);\n        vec3 base = mix(vec3(0.30, 0.33, 0.38) * ao, ov, on);\n        vec3 c = mix(base * (0.28 + 0.62 * ndl1 + 0.18 * sky) + ov * on * 0.42 * uGlow * t, vec3(0.06, 0.04, 0.03), 0.82 * charred);\n        c += edge * vec3(1.0, 0.42, 0.07) * (1.55 + 0.4 * sin(uTime * 6.5 + n * 24.0)) * uGlow;\n        outc += c * uS5;\n        alpha += 1.0 * uS5;\n      }\n\n      // 6: Glass (translucent Fresnel glass brain shell with glowing surface disease map, exposing interior tracts)\n      if (uS6 > 0.001) {\n        float gRim = pow(1.0 - ndv, 2.5);\n        float gShade = mix(1.0, 0.72, sulcus);\n        vec3 glassCol = vec3(0.70, 0.78, 0.90) * gShade;\n        vec3 mapCol = ov * (0.76 + 0.42 * uGlow * (0.4 + 0.6 * t)) * pulse;\n        vec3 c = mix(glassCol, mapCol, on * 0.88) + ov * mapEdge * 0.35 * uGlow;\n        float a6 = clamp(((0.025 + 0.34 * gRim) * gShade + on * (0.40 + 0.38 * t)) * clamp(uAlpha * 1.15, 0.30, 1.05), 0.02, 0.94);\n        outc += c * uS6;\n        alpha += a6 * uS6;\n      }\n\n      if (vSel > 0.005) {\n        float selEdge = clamp(fwidth(vSel) * 2.2, 0.0, 1.0);\n        vec3 selCol = vec3(0.48, 0.86, 1.0);\n        outc = mix(outc, outc * 0.82 + selCol * (0.34 + 0.46 * fres), clamp(vSel * 0.65, 0.0, 0.75));\n        outc += selCol * selEdge * 0.85;\n        alpha = max(alpha, clamp(0.28 * vSel + 0.55 * selEdge, 0.0, 0.96));\n      }\n\n      outc = outc / (vec3(1.0) + 0.18 * max(outc - vec3(0.85), vec3(0.0)));\n      gl_FragColor = vec4(outc, clamp(alpha, 0.0, 1.0));\n    }",
+            "\n    uniform float uThr; uniform float uAlpha; uniform float uGlow; uniform float uTime; uniform float uPal;\n    uniform float uS0; uniform float uS1; uniform float uS2; uniform float uS3; uniform float uS4; uniform float uS5; uniform float uS6;\n    varying vec3 vN; varying vec3 vV; varying float vVal; varying float vSulc; varying vec3 vP; varying float vSel;\n\n    vec3 ramp3(vec3 a, vec3 b, vec3 c, float t) {\n      t = clamp(t, 0.0, 1.0);\n      return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0);\n    }\n    vec3 palPos(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.58, 0.04, 0.07), vec3(0.99, 0.36, 0.08), vec3(1.00, 0.94, 0.56), t);\n      if (uPal < 1.5) return ramp3(vec3(0.55, 0.05, 0.48), vec3(0.98, 0.30, 0.36), vec3(1.00, 0.92, 0.38), t);\n      return ramp3(vec3(0.32, 0.06, 0.54), vec3(0.96, 0.34, 0.14), vec3(1.00, 0.96, 0.72), t);\n    }\n    vec3 palNeg(float t) {\n      if (uPal < 0.5) return ramp3(vec3(0.05, 0.14, 0.58), vec3(0.14, 0.52, 0.99), vec3(0.64, 0.95, 1.00), t);\n      if (uPal < 1.5) return ramp3(vec3(0.03, 0.32, 0.42), vec3(0.08, 0.78, 0.68), vec3(0.62, 1.00, 0.88), t);\n      return ramp3(vec3(0.08, 0.12, 0.44), vec3(0.18, 0.64, 0.94), vec3(0.80, 0.96, 1.00), t);\n    }\n    float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n    float noise(vec3 x) {\n      vec3 i = floor(x), f = fract(x);\n      f = f * f * (3.0 - 2.0 * f);\n      return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),\n                 mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);\n    }\n    vec3 iron(float t) {\n      t = clamp(t, 0.0, 1.0);\n      vec3 c = mix(vec3(0.02, 0.01, 0.08), vec3(0.26, 0.04, 0.52), smoothstep(0.0, 0.25, t));\n      c = mix(c, vec3(0.86, 0.12, 0.46), smoothstep(0.20, 0.46, t));\n      c = mix(c, vec3(1.00, 0.50, 0.06), smoothstep(0.42, 0.72, t));\n      c = mix(c, vec3(1.00, 0.93, 0.30), smoothstep(0.68, 0.92, t));\n      return mix(c, vec3(1.0), smoothstep(0.90, 1.0, t));\n    }\n    float aaline(float x, float width) {\n      float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-5);\n      return 1.0 - clamp(d - 0.5 * width + 0.5, 0.0, 1.0);\n    }\n\n    void main() {\n      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;\n      vec3 V = normalize(vV);\n      vec3 L1 = normalize(vec3(-0.36, 0.56, 0.75));\n      vec3 L2 = normalize(vec3(0.68, -0.32, 0.44));\n      float ndl1 = max(dot(N, L1), 0.0);\n      float ndl2 = max(dot(N, L2), 0.0);\n      float ndv = max(dot(N, V), 0.0);\n      float sky = 0.5 + 0.5 * N.z;\n      float fres = pow(1.0 - ndv, 2.6);\n      float sulcus = smoothstep(-0.30, 0.32, vSulc);\n      float ao = mix(1.0, 0.46, sulcus);\n      float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 40.0) * (1.0 - 0.65 * sulcus);\n\n      float a = abs(vVal);\n      float aw = max(fwidth(a), 1e-4);\n      float on = uThr <= 0.005 ? smoothstep(0.002, 0.025, a) : smoothstep(uThr - aw, uThr + aw, a) * step(1e-4, a);\n      float t = clamp((a - uThr) / max(1.0 - uThr, 1e-3), 0.0, 1.0);\n      float tFull = clamp(a, 0.0, 1.0);\n      vec3 ov = vVal >= 0.0 ? palPos(t) : palNeg(t);\n      vec3 ovSub = vVal >= 0.0 ? palPos(0.15 + 0.55 * tFull) : palNeg(0.15 + 0.55 * tFull);\n      float mapEdge = uThr > 0.005 ? (1.0 - smoothstep(0.0, 1.5 * aw, abs(a - uThr))) * step(1e-4, a) : 0.0;\n      const float pulse = 1.0;\n\n      vec3 outc = vec3(0.0);\n      float alpha = 0.0;\n\n      // 0: Luminous PBR (sculpted dark-ivory studio tissue + vivid emissive disease-map coating & Fresnel glow)\n      if (uS0 > 0.001) {\n        vec3 base = vec3(0.35, 0.335, 0.41) * ao;\n        base = mix(base, ovSub * (0.42 + 0.25 * ao), 0.32 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 surfCol = mix(base, ov, on);\n        vec3 lit = surfCol * (0.24 + 0.66 * ndl1 + 0.18 * sky) + vec3(0.34, 0.26, 0.62) * ndl2 * 0.24 * ao;\n        lit += vec3(1.0, 0.97, 0.93) * spec * (0.26 + 0.18 * on);\n        lit += ov * on * uGlow * (0.24 + 0.38 * t) * pulse;\n        lit += mix(vec3(0.46, 0.36, 0.86), ov, 0.72 * on) * fres * (0.44 + 0.30 * uGlow * on);\n        lit += ov * mapEdge * 0.28 * uGlow;\n        float a0 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.46 + 0.54 * fres) + on * 0.30 * uAlpha, 0.16, 1.0);\n        outc += lit * uS0;\n        alpha += a0 * uS0;\n      }\n\n      // 1: Cel / Toon (vivid game cel-bands, ink silhouettes, threshold ink outlines)\n      if (uS1 > 0.001) {\n        float lv = clamp(0.78 * ndl1 + 0.22 * sky, 0.0, 1.0);\n        float x = lv * 3.0, fx = fract(x), fw = fwidth(x);\n        float band = (floor(x) + smoothstep(1.0 - fw, 1.0, fx)) / 3.0;\n        float tq = floor(t * 4.0 + 0.5) / 4.0;\n        vec3 ovQ = vVal >= 0.0 ? palPos(0.18 + 0.82 * tq) : palNeg(0.18 + 0.82 * tq);\n        vec3 base = mix(vec3(0.46, 0.49, 0.55) * mix(1.0, 0.64, sulcus), ovSub * 0.55, 0.28 * smoothstep(0.01, max(uThr, 0.08), a));\n        vec3 c = mix(base, ovQ, on) * (0.42 + 0.68 * band);\n        c += ovQ * on * 0.22 * uGlow * tq;\n        float ink = max(1.0 - smoothstep(0.17, 0.31, ndv), 0.88 * mapEdge);\n        c = mix(c, vec3(0.04, 0.04, 0.06), ink);\n        float a1 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.55 + 0.45 * fres) + max(ink, on * 0.35) * uAlpha, 0.22, 1.0);\n        outc += c * uS1;\n        alpha += a1 * uS1;\n      }\n\n      // 2: Hologram (tactical Fresnel scanlines + glowing neon disease map)\n      if (uS2 > 0.001) {\n        float scan = 0.68 + 0.32 * sin(vP.z * 1.8 - uTime * 3.2);\n        float sweep = exp(-pow((fract(vP.z * 0.0085 - uTime * 0.13) - 0.5) * 16.0, 2.0));\n        vec3 cyan = vec3(0.28, 0.86, 1.0);\n        vec3 c = cyan * ((0.12 + 0.95 * fres) * scan + 0.52 * sweep) + ov * on * uGlow * (0.78 + 0.68 * t) * pulse;\n        c += ovSub * 0.18 * (1.0 - on) * smoothstep(0.01, max(uThr, 0.1), a);\n        c *= 0.96 + 0.04 * sin(uTime * 37.0);\n        float a2 = clamp((0.18 + 0.72 * fres + 0.58 * on + 0.32 * sweep) * max(0.55, uAlpha), 0.12, 0.96);\n        outc += c * uS2;\n        alpha += a2 * uS2;\n      }\n\n      // 3: Contours (dark sculpted elevation + neon topographic map isolines)\n      if (uS3 > 0.001) {\n        float lines = aaline(a * 12.5, 1.35) * step(max(uThr, 0.02), a);\n        float relief = aaline(vSulc * 5.0, 1.0);\n        vec3 slate = vec3(0.19, 0.18, 0.25) * ao * (0.55 + 0.45 * ndl1 + 0.12 * sky);\n        slate = mix(slate, slate * 1.38, relief * 0.45);\n        vec3 c = mix(slate, mix(slate, ov * (0.65 + 0.35 * ndl1), 0.52), on);\n        c = mix(c, ov * (1.05 + 0.45 * uGlow), lines);\n        c += ov * mapEdge * 0.65 * uGlow + vec3(0.44, 0.34, 0.80) * fres * 0.35;\n        float a3 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.48 + 0.52 * fres) + max(lines, on * 0.35) * uAlpha, 0.18, 1.0);\n        outc += c * uS3;\n        alpha += a3 * uS3;\n      }\n\n      // 4: Thermal (FLIR infrared across full surface)\n      if (uS4 > 0.001) {\n        float heat = 0.36 + 0.14 * (1.0 - sulcus) + 0.10 * ndv + 0.52 * clamp(vVal, -1.0, 1.0) * max(on, 0.35);\n        heat += (hash(vec3(gl_FragCoord.xy, floor(uTime * 20.0))) - 0.5) * 0.03;\n        vec3 c = iron(heat) * (0.85 + 0.25 * uGlow * on);\n        float a4 = uAlpha >= 0.985 ? 1.0 : clamp(uAlpha * (0.50 + 0.50 * fres) + on * 0.32 * uAlpha, 0.18, 1.0);\n        outc += c * uS4;\n        alpha += a4 * uS4;\n      }\n\n      // 5: Burn / Dissolve (cortex below map threshold burns away with glowing ember rim, exposing interior tracts)\n      if (uS5 > 0.001) {\n        float n = 0.65 * noise(vP * 0.11) + 0.35 * noise(vP * 0.37);\n        float s = clamp(a / max(uThr, 0.08), 0.0, 1.6) + (n - 0.5) * 0.45;\n        float cut = mix(-0.35, 0.82, uS5);\n        if (uS5 > 0.5 && s < cut) discard;\n        float edge = 1.0 - smoothstep(0.0, 0.10, s - cut);\n        float charred = (1.0 - smoothstep(0.0, 0.30, s - cut)) * (1.0 - on);\n        vec3 base = mix(vec3(0.30, 0.33, 0.38) * ao, ov, on);\n        vec3 c = mix(base * (0.28 + 0.62 * ndl1 + 0.18 * sky) + ov * on * 0.42 * uGlow * t, vec3(0.06, 0.04, 0.03), 0.82 * charred);\n        c += edge * vec3(1.0, 0.42, 0.07) * (1.55 + 0.4 * sin(uTime * 6.5 + n * 24.0)) * uGlow;\n        outc += c * uS5;\n        alpha += 1.0 * uS5;\n      }\n\n      // 6: Glass (translucent Fresnel glass brain shell with glowing surface disease map, exposing interior tracts)\n      if (uS6 > 0.001) {\n        float gRim = pow(1.0 - ndv, 2.5);\n        float gShade = mix(1.0, 0.72, sulcus);\n        vec3 glassCol = vec3(0.68, 0.60, 0.98) * gShade;\n        vec3 mapCol = ov * (0.76 + 0.42 * uGlow * (0.4 + 0.6 * t)) * pulse;\n        vec3 c = mix(glassCol, mapCol, on * 0.88) + ov * mapEdge * 0.35 * uGlow;\n        float a6 = clamp(((0.025 + 0.34 * gRim) * gShade + on * (0.40 + 0.38 * t)) * clamp(uAlpha * 1.15, 0.30, 1.05), 0.02, 0.94);\n        outc += c * uS6;\n        alpha += a6 * uS6;\n      }\n\n      if (vSel > 0.005) {\n        float selEdge = clamp(fwidth(vSel) * 2.2, 0.0, 1.0);\n        vec3 selCol = vec3(0.84, 0.48, 1.0);\n        outc = mix(outc, outc * 0.82 + selCol * (0.34 + 0.46 * fres), clamp(vSel * 0.65, 0.0, 0.75));\n        outc += selCol * selEdge * 0.85;\n        alpha = max(alpha, clamp(0.28 * vSel + 0.55 * selEdge, 0.0, 0.96));\n      }\n\n      outc = outc / (vec3(1.0) + 0.18 * max(outc - vec3(0.85), vec3(0.0)));\n      gl_FragColor = vec4(outc, clamp(alpha, 0.0, 1.0));\n    }",
           transparent: !0,
           depthWrite: !1,
           depthFunc: THREE.LessEqualDepth,
@@ -527,12 +541,12 @@
       et(!0),
       (U = new THREE.Group()),
       (U.renderOrder = 6),
-      (X = new THREE.SphereGeometry(2.3, 14, 10)),
-      (J = new THREE.SphereGeometry(4.8, 12, 10)),
+      (X = new THREE.SphereGeometry(1.7, 20, 14)),
+      (J = new THREE.SphereGeometry(3.5, 20, 14)),
       (Q = new THREE.MeshBasicMaterial({ color: 16758876, depthTest: !1, transparent: !0, opacity: 0.94 })),
       (Z = new THREE.MeshBasicMaterial({ color: 7133439, depthTest: !1, transparent: !0, opacity: 0.94 })),
-      (ee = new THREE.MeshBasicMaterial({ color: 16751426, depthTest: !1, transparent: !0, opacity: 0.24 })),
-      (te = new THREE.MeshBasicMaterial({ color: 5227519, depthTest: !1, transparent: !0, opacity: 0.24 })),
+      (ee = new THREE.MeshBasicMaterial({ color: 0x111015, depthTest: !1, transparent: !0, opacity: 0.6 })),
+      (te = new THREE.MeshBasicMaterial({ color: 0x111015, depthTest: !1, transparent: !0, opacity: 0.6 })),
       L.add(U),
       (ae = new THREE.Group()));
     const p = new THREE.Mesh(
@@ -541,12 +555,12 @@
       ),
       u = new THREE.Mesh(
         new THREE.SphereGeometry(5.2, 16, 12),
-        new THREE.MeshBasicMaterial({ color: 8118527, wireframe: !0, depthTest: !1, transparent: !0, opacity: 0.72 }),
+        new THREE.MeshBasicMaterial({ color: 0xd77bff, wireframe: !0, depthTest: !1, transparent: !0, opacity: 0.72 }),
       );
     ((p.renderOrder = 11), (u.renderOrder = 10), ae.add(u, p), (ae.visible = !1), L.add(ae));
     const f = new THREE.BufferGeometry();
     (f.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3)),
-      (ne = new THREE.Line(f, new THREE.LineBasicMaterial({ color: 10348287, depthTest: !1, transparent: !0, opacity: 0.95 }))),
+      (ne = new THREE.Line(f, new THREE.LineBasicMaterial({ color: 0xe9b3ff, depthTest: !1, transparent: !0, opacity: 0.95 }))),
       (ne.frustumCulled = !1),
       (ne.renderOrder = 9),
       (ne.visible = !1),
@@ -561,7 +575,7 @@
               vertexShader:
                 "\n    varying vec3 vN; varying vec3 vV; varying float vSulc;\n    attribute float aSulc;\n    void main() {\n      vec4 mv = modelViewMatrix * vec4(position, 1.0);\n      vN = normalize(normalMatrix * normal);\n      vV = -mv.xyz;\n      vSulc = aSulc;\n      gl_Position = projectionMatrix * mv;\n    }",
               fragmentShader:
-                "\n    uniform float uGhostA;\n    varying vec3 vN; varying vec3 vV; varying float vSulc;\n    void main() {\n      if (uGhostA < 0.005) discard;\n      vec3 N = normalize(vN), V = normalize(vV);\n      float ndv = clamp(dot(N, V), 0.0, 1.0);\n      float sulcus = smoothstep(-0.25, 0.30, vSulc);\n      float crown = mix(1.0, 0.28, sulcus);\n      float rim = pow(1.0 - ndv, 3.0);\n      float edge = pow(1.0 - ndv, 6.0);\n      vec3 col = mix(vec3(0.72, 0.80, 0.90), vec3(0.86, 0.93, 1.00), edge) * mix(1.0, 0.76, sulcus);\n      float a = (0.003 + 0.13 * rim * crown + 0.17 * edge * crown) * uGhostA;\n      gl_FragColor = vec4(col, a);\n    }",
+                "\n    uniform float uGhostA;\n    varying vec3 vN; varying vec3 vV; varying float vSulc;\n    void main() {\n      if (uGhostA < 0.005) discard;\n      vec3 N = normalize(vN), V = normalize(vV);\n      float ndv = clamp(dot(N, V), 0.0, 1.0);\n      float sulcus = smoothstep(-0.25, 0.30, vSulc);\n      float crown = mix(1.0, 0.28, sulcus);\n      float rim = pow(1.0 - ndv, 3.0);\n      float edge = pow(1.0 - ndv, 6.0);\n      vec3 col = mix(vec3(0.66, 0.58, 0.95), vec3(0.80, 0.72, 1.00), edge) * mix(1.0, 0.76, sulcus);\n      float a = (0.003 + 0.13 * rim * crown + 0.17 * edge * crown) * uGhostA;\n      gl_FragColor = vec4(col, a);\n    }",
               side: THREE.FrontSide,
               transparent: !0,
               depthWrite: !1,
@@ -572,7 +586,7 @@
     (([ie, se] = h()), N.add(ie), ([le, re] = h()), L.add(le));
     const g = new THREE.BufferGeometry();
     (g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)),
-      (F = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 9348284, transparent: !0, opacity: 0, depthWrite: !1 }))),
+      (F = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x8f7bd6, transparent: !0, opacity: 0, depthWrite: !1 }))),
       (F.frustumCulled = !1),
       (F.renderOrder = 1),
       (F.visible = !1),
@@ -581,7 +595,13 @@
       (H = 1.48 * P.frame.R),
       (E = new THREE.PerspectiveCamera(P.frame.FOV, 1, 1, 8e3)),
       E.up.set(0, 0, 1),
-      E.position.copy(R).add(new THREE.Vector3(...n.front34).normalize().multiplyScalar(H)),
+      E.position.copy(R).add(new THREE.Vector3(...n.front34).normalize().multiplyScalar(H * fitK())),
+      // on wide screens the title and legend sit on the left, so the brain's center moves a little to the right
+      (function () {
+        const e = matchMedia("(min-width: 1000px)"),
+          t = () => (E.setViewOffset(1, 1, e.matches ? -0.055 : 0, e.matches ? 0.005 : 0.085, 1, 1), P.dirty());
+        (e.addEventListener("change", t), t());
+      })(),
       ($ = new THREE.OrbitControls(E, i)),
       $.target.copy(R),
       ($.enableDamping = !0),
@@ -596,37 +616,35 @@
     const b = document.createElement("div");
     ((b.className = "decsplitlabels"),
       (b.innerHTML =
-        '<div class="decsplitlbl" data-layer="eeg">oscillatory state · TBD</div><div class="decsplitlbl decpick" data-layer="brain" title="Select disease map (Cortex or Tracts)"><span class="decpick-txt">disease map</span><span class="decpick-car" aria-hidden="true">▾</span><select class="decpick-sel" id="decmapfloat" aria-label="Select disease map (Cortex or Tracts)"></select></div><div class="decsplitlbl decpick" data-layer="tracts" title="Select white matter tracts for skeletal anchor"><span class="decpick-txt">skeletal anchor</span><span class="decpick-car" aria-hidden="true">▾</span><select class="decpick-sel" id="dectractfloat" aria-label="Select white matter tracts for skeletal anchor"></select></div>'),
-      i.append(b));
+        '<div class="decsplitlbl" data-layer="eeg">Scalp sensors</div><div class="decsplitlbl" data-layer="brain"><span class="decpick-txt"></span></div><div class="decsplitlbl" data-layer="tracts"><span class="decpick-txt"></span></div>'),
+      e("#dxover").append(b));
     const y = e('[data-layer="brain"]', b),
       w = e('[data-layer="tracts"]', b);
-    ([y, w].forEach((e) => {
-      ["pointerdown", "mousedown", "touchstart"].forEach((t) => e.addEventListener(t, (e) => e.stopPropagation()));
-    }),
-      e("#decmapfloat", b).addEventListener("change", (e) => Gt("map", e.target.value)),
-      e("#dectractfloat", b).addEventListener("change", (e) => Gt("tractSrc", e.target.value)),
-      (Re = new THREE.Vector3()),
+    ((Re = new THREE.Vector3()),
       (Pe = { eeg: e('[data-layer="eeg"]', b), brain: y, brainTxt: e(".decpick-txt", y), tracts: w, tractsTxt: e(".decpick-txt", w) }),
       (T = new THREE.Raycaster()),
       (T.params.Points.threshold = 3.4),
       (T.params.Line.threshold = 3.2));
     let S = null,
       C = 0;
-    (i.addEventListener("pointerdown", (e) => {
-      ($.autoRotate && (($.autoRotate = !1), Ht("")),
+    (i.addEventListener("wheel", touched, { passive: !0 }),
+      i.addEventListener("keydown", stageKey),
+      i.addEventListener("pointerdown", (e) => {
+      (touched(),
+        $.autoRotate && (($.autoRotate = !1), Ht("")),
         (S = e.target && e.target.closest && e.target.closest(".decpick") ? null : { x: e.clientX, y: e.clientY, button: e.button }));
     }),
       i.addEventListener("pointerup", (e) => {
         if (!S || 0 !== S.button || Math.hypot(e.clientX - S.x, e.clientY - S.y) > 5) return void (S = null);
         if (((S = null), e.target && e.target.closest && e.target.closest(".decpick"))) return;
         const t = Mt(e, !0);
-        t && Rt(t);
+        t && (Rt(t), toDock());
       }),
       i.addEventListener("pointercancel", () => {
         S = null;
       }),
       i.addEventListener("pointermove", (t) => {
-        t.buttons || (t.target && t.target.closest && t.target.closest(".decpick"))
+        (S && Math.hypot(t.clientX - S.x, t.clientY - S.y) > 5 && Ht(""), t.buttons) || (t.target && t.target.closest && t.target.closest(".decpick"))
           ? xt()
           : (cancelAnimationFrame(C),
             (C = requestAnimationFrame(() => {
@@ -645,7 +663,7 @@
                     l = s?.binary ? `Cluster #${e.index + 1}` : e.sign > 0 ? "Positive peak" : "Negative peak",
                     r = s?.binary ? `${i.nvox} vox` : `${AtlasLib.fmt(i.v)}${gt(s)}`;
                   St(
-                    `<b>${a(l)}</b>${i.label ? ` · ${a(i.label)}` : ""}<br><span class="mono">MNI ${bt(i.xyz)} · ${a(r)}</span><br><span style="color:var(--ink-3)">Click for relevant research</span>`,
+                    `<b>${a(l)}</b>${i.label ? ` · ${a(i.label)}` : ""}<br><span class="mono">MNI ${bt(i.xyz)} · ${a(r)}</span><br><span style="color:var(--ink-3)">Click to see the studies here</span>`,
                     n,
                   );
                 } else if ("region" === t.kind) {
@@ -654,24 +672,24 @@
                     r = e ? `${e.lobe} lobe · Desikan-Killiany` : `MNI ${bt(t.pialPt)}`,
                     o = s && !s.binary ? ` · ${AtlasLib.fmt(t.val * (s.scale || 1))}${gt(s)}` : "";
                   St(
-                    `<b>${a(l)}</b><br><span style="color:var(--ink-2)">${a(r)}</span><span class="mono">${a(o)}</span><br><span style="color:var(--ink-3)">Click for relevant research</span>`,
+                    `<b>${a(l)}</b><br><span style="color:var(--ink-2)">${a(r)}</span><span class="mono">${a(o)}</span><br><span style="color:var(--ink-3)">Click to see the studies here</span>`,
                     n,
                   );
                 } else if ("bundle" === t.kind) {
                   const e = P.maps().find((e) => e.k === t.mapK);
                   St(
-                    `<b>${a(e ? e.label : "White matter bundle")}</b>${e?.disease ? `<br><span style="color:var(--ink-2)">${a(e.disease)} · ${a(e.cite || e.group || "")}</span>` : ""}<br><span style="color:var(--ink-3)">Click for bundle research &amp; citation</span>`,
+                    `<b>${a(e ? e.label : "White matter bundle")}</b>${e?.disease ? `<br><span style="color:var(--ink-2)">${a(e.disease)} · ${a(e.cite || e.group || "")}</span>` : ""}<br><span style="color:var(--ink-3)">Click for its paper and the regions it joins</span>`,
                     n,
                   );
                 } else
                   "hcp" === t.kind
                     ? St(
-                        `<b>HCP842 white-matter pathway</b><br><span class="mono">MNI ${bt(t.localPt)}</span><br><span style="color:var(--ink-3)">Click for pathway &amp; connected-region research</span>`,
+                        `<b>White-matter pathway</b> · HCP842<br><span class="mono">MNI ${bt(t.localPt)}</span><br><span style="color:var(--ink-3)">Click to see what it connects</span>`,
                         n,
                       )
                     : "electrode" === t.kind &&
                       St(
-                        `<b class="mono">${a(me[t.ch])}</b> · oscillatory state <span class="dec-tbd">TBD</span><br><span style="color:var(--ink-3)">Click for underlying cortex research</span>`,
+                        `<b class="mono">${a(me[t.ch])}</b> · scalp sensor position<br><span style="color:var(--ink-3)">Click for the cortex underneath</span>`,
                         n,
                       );
               })(Mt(t, !1), t);
@@ -791,7 +809,7 @@
       Ze(),
       at(),
       lt(),
-      ot(),
+      m.showTracts && ot(),
       dt(!0),
       nt(),
       It(!0));
@@ -802,7 +820,7 @@
       ctl: $,
       active: Ke,
       tick: (e) => {
-        let t = !1;
+        let t = camStep(e);
         if (
           ((function (e) {
             if (!Ee) return !1;
@@ -822,12 +840,18 @@
           !d)
         ) {
           const a = e / 1e3;
-          (V && ((V.uTime.value = a), (t = !0)), ce && ce.visible && ((ce.material.uniforms.uTime.value = a), (t = !0)));
+          // only Hologram, Thermal and Burn move by themselves; every other style draws on demand
+          V && (V.uS2.value > 0.001 || V.uS4.value > 0.001 || V.uS5.value > 0.001) && ((V.uTime.value = a), (t = !0));
         }
         return (pt(), t);
       },
     }),
-      Ht($.autoRotate ? "spin" : "front34"));
+      Ht($.autoRotate ? "spin" : "front34"),
+      // the opening turn shows every side once, then rests
+      $.autoRotate &&
+        setTimeout(() => {
+          $.autoRotate && !e("#dxhint")?.classList.contains("is-gone") && (($.autoRotate = !1), Ht(""), P.dirty());
+        }, 30e3));
   }
   function Qe() {
     if (!ce || !ue) return;
@@ -848,35 +872,38 @@
       (oe.instanceMatrix.needsUpdate = !0),
       P && P.dirty());
   }
+  // The map the visitor had open last, or the depression circuit on a first visit. Until it has loaded, `v` holds its id.
+  let asked = "",
+    drawn = "";
+  function firstMap() {
+    const e = window.Atlas && window.Atlas.curated && window.Atlas.curated();
+    if (!e || !e.map_order) return "";
+    const t = e.map_order.find((t) => "Depression" === e.meta[t]?.disorder && "Lesion network maps" === e.meta[t]?.category);
+    return `map:${t ?? e.map_order[0]}`;
+  }
   function Ze() {
     if (!P || !P.maps) return;
-    const t = P.maps();
-    if (!t.length) return;
-    const n = t.map((e) => e.id).join(",");
-    v && t.some((e) => e.id === v)
-      ? ((m.map = v), (v = ""))
-      : (f && t.some((e) => e.id === m.map)) ||
-        (m.map = (
-          t.find((e) => !e.isDeep && !e.hasFibers && "Depression" === e.disease) ||
-          t.find((e) => !e.isDeep && !e.hasFibers) ||
-          t[0]
-        ).id);
-    const i = [e("#decmap"), e("#decmapfloat"), e("#decmapcap")].filter(Boolean);
-    if (n !== Ae || i.some((e) => !e.options.length)) {
-      Ae = n;
-      const { cortex: e, tracts: s } = AtlasLib.decimateMapSections(t),
-        l = (e, t) =>
-          t.length
-            ? `<optgroup label="${a(e)}">${t.map((e) => `<option value="${a(e.id)}">${a(e.optLabel)}</option>`).join("")}</optgroup>`
-            : "",
-        r = l("Cortex", e) + l("Tracts", s);
-      i.forEach((e) => {
-        e.innerHTML = r;
-      });
+    const e = P.maps();
+    if (!f && !v && !m.map) v = firstMap();
+    if (v) {
+      if (e.some((e) => e.id === v)) ((m.map = v), (v = ""));
+      else if (window.Atlas && window.Atlas.loadMap && asked !== v) {
+        const t = v;
+        ((asked = t),
+          window.Atlas.loadMap(+t.split(":")[1]).catch(() => {
+            // that map is gone or did not download: show the first one that did
+            v === t && ((v = ""), (m.map = P.maps()[0]?.id || ""), at(), _t());
+          }));
+      }
+      return;
     }
-    i.forEach((e) => {
-      e.value !== m.map && (e.value = m.map);
-    });
+    !e.some((e) => e.id === m.map) && e.length && (m.map = e[0].id);
+  }
+  function pickMap(e) {
+    touched();
+    const t = `map:${e}`;
+    if (((f = !0), !P || P.maps().some((e) => e.id === t))) return Gt("map", t);
+    ((v = t), Ze(), _t());
   }
   function et(e = !1) {
     if (!(q && _ && W && P && V)) return;
@@ -908,9 +935,11 @@
     }
   }
   function at(t = !1) {
-    if (!P || !j || !I) return;
+    if (!P) return;
+    if (!j || !I) return (_t(), void It(!t));
     const a = P.maps().find((e) => e.id === m.map),
       n = a ? P.surfaceVals(a.k) : null;
+    drawn = a ? a.id : "";
     if ((n ? j.set(n) : j.fill(0), (I.attributes.aVal.needsUpdate = !0), (ye = !(!a || !a.hasFibers)), B)) {
       for (; B.children.length;) B.remove(B.children[B.children.length - 1]);
       if (ye) {
@@ -974,10 +1003,7 @@
       tt();
     })(a),
       e("#decview")?.classList.toggle("prop", !(!a || !a.proprietary)));
-    ([e("#decmap"), e("#decmapfloat"), e("#decmapcap")].filter(Boolean).forEach((e) => {
-      e.value !== m.map && (e.value = m.map);
-    }),
-      nt(),
+    (nt(),
       _t(),
       It(!t),
       P.dirty());
@@ -985,26 +1011,29 @@
   function nt() {
     if (!G || !O || !V) return;
     const e = AtlasLib.decimateSplitLayout(Me, m.splitSpan, m.splitArr),
-      t = m.autoSolid ? m.opacity + (1 - m.opacity) * e.e : m.opacity;
-    ((y.value = 0.55 + 0.45 * e.e), (V.uAlpha.value = t), (V.uThr.value = m.mthr), (V.uGlow.value = m.glow), (V.uPal.value = m.pal));
+      // see-through only when there is something inside to see; otherwise the map's colors stay true to the legend
+      o = m.showTracts ? m.opacity : 1,
+      t = m.autoSolid ? o + (1 - o) * e.e : o;
+    ((V.uAlpha.value = t), (V.uThr.value = m.mthr), (V.uGlow.value = m.glow), (V.uPal.value = m.pal));
     const a = V.uS5.value > 0.05,
       n = V.uS2.value > 0.05,
       i = V.uS6.value > 0.05,
       s = ye || i || (!a && (n || t < 0.985)),
       l = m.showBrain && !ye;
-    if (((O.visible = l && s && !i), (G.visible = l), B && (B.visible = m.showBrain && ye), le && re)) {
+    if (((O.visible = l && s), (G.visible = l), B && (B.visible = m.showBrain && ye), le && re)) {
       const e = m.showBrain && ye ? 1 : 0;
       ((re.uGhostA.value = e), (le.visible = e > 0.005));
     }
     ((G.material.transparent = s),
       (G.material.depthWrite = !s),
-      (G.material.depthFunc = s && !i ? THREE.LessEqualDepth : THREE.LessDepth),
-      (G.material.side = a || i ? THREE.DoubleSide : THREE.FrontSide),
+      (G.material.depthFunc = s ? THREE.LessEqualDepth : THREE.LessDepth),
+      (G.material.side = a ? THREE.DoubleSide : THREE.FrontSide),
       (G.renderOrder = s ? 3 : 2),
       (function (e) {
         if (!z) return;
         z.traverse((t) => {
-          t.renderOrder = e;
+          // not the group itself: three.js would then draw the whole group after the cortex, hidden behind it
+          t !== z && (t.renderOrder = e);
         });
       })(s || !m.showBrain ? 1 : 3),
       tt());
@@ -1065,7 +1094,7 @@
     return ((be = !1), ve);
   }
   function lt() {
-    const t = [e("#dectractsrc"), e("#dectractfloat"), e("#dectractcap")].filter(Boolean);
+    const t = [e("#dectractsrc")].filter(Boolean);
     if (!t.length) return;
     const n = P && P.maps ? P.maps().filter((e) => e.hasFibers) : [],
       i = n.map((e) => e.k).join(",");
@@ -1073,12 +1102,12 @@
       Le = i;
       const e = n.length,
         s = [
-          `<optgroup label="Whole-brain white matter"><option value="all">All available white matter tracts (HCP842${e ? ` + ${e} bundles` : ""})</option><option value="hcp842">HCP842 whole-brain connectome</option></optgroup>`,
+          `<optgroup label="Whole brain"><option value="all">Everything: whole brain${e ? ` + ${e} clinical bundles` : ""}</option><option value="hcp842">Whole brain only (HCP842)</option></optgroup>`,
         ];
       if (e) {
         const e = AtlasLib.decimateMapSections(n).tracts;
         s.push(
-          '<optgroup label="White matter tract bundles">' +
+          '<optgroup label="One clinical bundle">' +
             e.map((e) => `<option value="map:${e.k}">${a(e.optLabel)}</option>`).join("") +
             "</optgroup>",
         );
@@ -1160,7 +1189,7 @@
     }
     const i = e("#decview"),
       s = i && i.clientWidth > 4 && i.clientHeight > 4 ? i.clientWidth / i.clientHeight : E ? E.aspect : 1,
-      l = "vertical" === m.splitArr ? 1 : s < 1 ? 1 / Math.max(0.6, s) : 1,
+      l = "vertical" === m.splitArr ? 1.18 : s < 1 ? 1 / Math.max(0.6, s) : 1,
       r = 1 + (n.camScale - 1) * l;
     if (E && $ && m.autoFrame) {
       const e = r / Ce;
@@ -1229,7 +1258,7 @@
       i = e("#decsplito");
     if (a && !t && !$e) {
       const e = ke > 0.5;
-      ((a.textContent = e ? "Merge layers" : "Split layers"), a.setAttribute("aria-pressed", String(e)));
+      ((a.textContent = e ? "Put back" : "Pull apart"), a.setAttribute("aria-pressed", String(e)));
     }
     (!n || t || $e || document.activeElement === n || (n.value = String(Math.round(100 * Me))),
       i && (i.textContent = `${Math.round(100 * Me)}%`));
@@ -1246,7 +1275,7 @@
               return t.json();
             }),
     vt = (e) => (window.Atlas && window.Atlas.metaHref ? window.Atlas.metaHref(e) : `/api/maps/${e}`),
-    ht = (e) => (window.Atlas && window.Atlas.catColor ? window.Atlas.catColor(e) : "#9a948a"),
+    ht = (e) => (window.Atlas && window.Atlas.catColor ? window.Atlas.catColor(e) : "#9a92ae"),
     gt = (e) => (e && !e.binary && "T map" === e.map_type ? " t" : ""),
     bt = (e) => e.map((e) => AtlasLib.signed(Math.round(e))).join(", "),
     yt = (e) => {
@@ -1432,7 +1461,7 @@
         if (a) return { region: a, label: `${a.hemi} ${a.name}`, lobe: a.lobe, distMM: n.distMM };
       }
     }
-    return { region: null, label: "Subcortical / deep white matter", lobe: "Subcortical", distMM: null };
+    return { region: null, label: "Deep brain or white matter", lobe: "Subcortical", distMM: null };
   }
   function Rt(e) {
     if (!P || !e) return;
@@ -1621,14 +1650,14 @@
     else if (e.range && 2 === e.range.length) {
       const a = "T map" === e.map_type ? " (t)" : "";
       t.push(
-        `range ${AtlasLib.fmt(e.range[0])} to ${AtlasLib.fmt(e.range[1])}${a} · 99.5th pct ±${AtlasLib.fmt(e.scale).replace("+", "")}`,
+        `values from ${AtlasLib.fmt(e.range[0])} to ${AtlasLib.fmt(e.range[1])}${a}, color full at ±${AtlasLib.fmt(e.scale).replace("+", "")} (99.5th percentile)`,
       );
     }
     const a = P && P.fibersOf && P.fibersOf(e.k);
-    return (a && t.push(`${a.n.toLocaleString()} of ${a.total.toLocaleString()} streamlines`), t.join(" · "));
+    return (a && t.push(`${a.n.toLocaleString()} of ${a.total.toLocaleString()} streamlines drawn`), t.length ? t.join("; ") + "." : "");
   }
   function Lt(e, t, n = {}) {
-    if (!e) return '<div class="decref-card"><p class="decref-muted">Loading reference…</p></div>';
+    if (!e) return '<div class="decref-card"><p class="decref-muted">Loading its reference…</p></div>';
     const i = AtlasLib.formatAbstract(e.abstract),
       s = (function (e) {
         const t = (e, t) => (e ? `<a href="${a(e)}" target="_blank" rel="noopener">${a(t)}</a>` : a(t));
@@ -1645,21 +1674,20 @@
       })(e),
       l =
         null != e.nv_image
-          ? `<a class="decref-meta" href="${a(vt(e.nv_image))}" target="_blank" rel="noopener">All metadata (JSON)</a>`
+          ? `<a class="decref-meta" href="${a(vt(e.nv_image))}" target="_blank" rel="noopener">All of this map’s metadata (JSON)</a>`
           : "",
       r = e.peaks
         ? [...(e.peaks.pos || []).map((e, t) => ({ ...e, s: 1, i: t })), ...(e.peaks.neg || []).map((e, t) => ({ ...e, s: -1, i: t }))]
         : [],
       o =
         n.showPeaks && r.length
-          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><span class="tlabel">${e.binary ? "Clusters" : "Peaks"} (${r.length})</span><span class="decref-hint">Click a peak to inspect cross-study research there</span></div>\n        <div class="decref-peaklist">${r
+          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>${e.binary ? "Clusters" : "Strongest points"}</h3><span class="decref-hint">Pick one to see what other studies found there</span></div>\n        <div class="decref-peaklist">${r
               .map((t) => {
                 const n = AtlasLib.css(AtlasLib.mapColor(t.s * Math.max(1, Math.abs(t.v) / (e.scale || 1)), 0) || [0.5, 0.5, 0.5]),
                   i = e.binary ? `#${t.i + 1}` : t.s > 0 ? "+" : "−",
                   s = e.binary ? `${t.nvox} vox` : `${AtlasLib.fmt(t.v)}${gt(e)}`;
                 return (
-                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="Inspect published studies at MNI ${bt(t.xyz)}"><span class="sw" style="background:${n}"></span><b>${i}</b><span class="mono">${bt(t.xyz)}</span><span class="mono decref-val">${a(s)}</span>` +
-                  (t.label ? `<span class="decref-reg">${a(t.label)}</span>` : "") +
+                  `<button type="button" class="dec-peakbtn${"peak" === Ne?.kind && Ne.map?.k === e.k && Ne.sign === t.s && Ne.index === t.i ? " sel" : ""}" data-pick-peak="${t.s}:${t.i}" title="See the studies at MNI ${bt(t.xyz)}"><span class="sw" style="background:${n}"></span><span class="decref-reg">${t.label ? a(t.label) : "Unlabelled: white matter or cerebellum"}</span><span class="mono decref-val">${e.binary ? `${a(i)}, ` : ""}${a(s)}</span><span class="mono decref-xyz">${bt(t.xyz)}</span>` +
                   "</button>"
                 );
               })
@@ -1667,17 +1695,17 @@
           : "",
       c =
         n.connected && n.connected.regions.length
-          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><span class="tlabel">Connected cortical regions (Desikan-Killiany)</span><span class="decref-hint">Click any region for studies there</span></div>\n        <div class="decref-chips">${n.connected.regions
+          ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Cortex it connects</h3><span class="decref-hint">Desikan-Killiany regions, by share of pathway ends</span></div>\n        <div class="decref-chips">${n.connected.regions
               .slice(0, 10)
               .map(
                 (e) =>
-                  `<button type="button" class="dec-rchip" data-pick-region="${e.region.id}" title="Inspect research in ${a(`${e.region.hemi} ${e.region.name}`)}"><i class="cdot" style="--c:rgb(${e.region.color.join(",")})"></i>${a(`${e.region.hemi} ${e.region.name}`)} <span class="mono">${Math.round(100 * e.share)}%</span></button>`,
+                  `<button type="button" class="dec-rchip" data-pick-region="${e.region.id}" title="See the studies in ${a(`${e.region.hemi} ${e.region.name}`)}"><i class="cdot" style="--c:rgb(${e.region.color.join(",")})"></i>${a(`${e.region.hemi} ${e.region.name}`)} <span class="mono">${Math.round(100 * e.share)}%</span></button>`,
               )
               .join(
                 "",
               )}${n.connected.subcorticalCount ? `<span class="dec-rchip static">Subcortical / deep <span class="mono">${Math.round(100 * n.connected.subcorticalShare)}%</span></span>` : ""}</div>\n      </div>`
           : "";
-    return `\n      <article class="decref-card${e.proprietary ? " prop" : ""}">\n        <div class="decref-kick">\n          <span class="tlabel">${a(t)}</span>\n          ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          ${e.group ? `<span>${a(e.group)}</span>` : ""}\n          ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n          ${e.proprietary ? '<span class="decref-pill prop">Proprietary</span>' : ""}\n        </div>\n        <h3 class="decref-title">${a(e.title || e.label)}</h3>\n        <p class="decref-cite">${(function (
+    return `\n      <article class="decref-card${e.proprietary ? " prop" : ""}">\n        ${t ? `<p class="decref-lead">${a(t)}</p>` : ""}\n        <h2 class="decref-title">${n.kind ? "What this map shows" : a(e.title || e.label)}</h2>\n        <div class="decref-kick">\n          ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          ${e.group ? `<span>${a(e.group)}</span>` : ""}\n          ${n.kind ? "" : e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n          ${e.proprietary ? '<span class="decref-pill prop">Proprietary</span>' : ""}\n        </div>\n        ${n.kind && KIND[e.category] ? `<p class="decref-what">${KIND[e.category]}</p>` : ""}\n        <p class="decref-cite">${(function (
       e,
     ) {
       const t = AtlasLib.formatCitationParts(e),
@@ -1694,7 +1722,7 @@
       );
     })(
       e,
-    )}${l ? ` · ${l}` : ""}</p>\n        ${At(e) ? `<p class="decref-stats mono">${a(At(e))}</p>` : ""}\n        ${e.sign ? `<p class="decref-sign"><b>Sign &amp; notes:</b> ${a(e.sign)}</p>` : ""}\n        ${i ? `<details class="decref-fold"><summary>Abstract</summary><div class="decref-abs">${i}</div></details>` : ""}\n        ${s ? `<div class="decref-sec"><span class="tlabel">Data sources &amp; licences</span>${s}</div>` : ""}\n        ${o}\n        ${c}\n      </article>`;
+    )}</p>\n        ${e.sign ? `<p class="decref-sign"><b>Sign and notes.</b> ${a(e.sign)}</p>` : ""}\n        ${o}\n        ${c}\n        ${i ? `<details class="decref-fold"><summary>Abstract</summary><div class="decref-abs">${i}</div></details>` : ""}\n        ${s || At(e) ? `<details class="decref-fold"${n.kind ? " open" : ""}><summary>Method and sources</summary>${At(e) ? `<p class="decref-stats">${a(At(e))}</p>` : ""}${s}${l ? `<p>${l}</p>` : ""}</details>` : ""}\n      </article>`;
   }
   function Bt(e, t, n = {}) {
     const i = AtlasLib.formatCitationParts(e),
@@ -1708,13 +1736,13 @@
       l = e.id === m.map,
       r = null != n.polarity ? n.polarity : 0,
       o = r > 0 ? "#f6a55a" : r < 0 ? "#68b9ff" : "#8a94a0";
-    return `\n      <div class="dec-srow${e.proprietary ? " prop" : ""}">\n        <div class="dec-smain">\n          <div class="dec-stop">\n            <span class="sw" style="background:${o}"></span>\n            <b class="dec-sname">${a(e.label || e.short || e.name)}</b>\n            ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n            ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          </div>\n          ${e.title && e.title !== e.short ? `<div class="dec-stitle">${a(e.title)}</div>` : ""}\n          ${s ? `<div class="dec-scite">${s}</div>` : ""}\n          ${e.sign ? `<div class="dec-ssign">${a(e.sign)}</div>` : ""}\n        </div>\n        <div class="dec-sact">\n          ${t ? `<div class="dec-smet mono">${t}</div>` : ""}\n          <div class="seg">\n            ${e.id ? `<button type="button" data-load-map="${a(e.id)}"${l ? ' aria-pressed="true"' : ""}>${l ? "Shown" : "View map"}</button>` : ""}\n            ${e.hasFibers && null != e.k ? `<button type="button" data-pick-bundle="${e.k}">Bundle</button>` : ""}\n          </div>\n        </div>\n      </div>`;
+    return `\n      <div class="dec-srow${e.proprietary ? " prop" : ""}">\n        <div class="dec-smain">\n          <div class="dec-stop">\n            <span class="sw" style="background:${o}"></span>\n            <b class="dec-sname">${a(e.label || e.short || e.name)}</b>\n            ${e.disease ? `<span class="decref-pill">${a(e.disease)}</span>` : ""}\n            ${e.category ? `<span class="decref-cat"><i class="cdot" style="--c:${ht(e.category)}"></i>${a(e.category)}</span>` : ""}\n          </div>\n          ${e.title && e.title !== e.short ? `<div class="dec-stitle">${a(e.title)}</div>` : ""}\n          ${s ? `<div class="dec-scite">${s}</div>` : ""}\n          ${e.sign ? `<div class="dec-ssign">${a(e.sign)}</div>` : ""}\n        </div>\n        <div class="dec-sact">\n          ${t ? `<div class="dec-smet mono">${t}</div>` : ""}\n          <div class="seg">\n            ${e.id ? `<button type="button" data-load-map="${a(e.id)}"${l ? ' aria-pressed="true"' : ""}>${l ? "Showing" : "Open map"}</button>` : ""}\n            ${e.hasFibers && null != e.k ? `<button type="button" data-pick-bundle="${e.k}">About it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
   }
   function Nt(e, t) {
     if (e.voxelLoading)
-      return '<div class="decref-sec"><span class="tlabel">Published studies at this coordinate (6 mm sphere)</span><p class="decref-muted">Querying all indexed maps…</p></div>';
+      return '<div class="decref-sec"><h3>Maps with signal here</h3><p class="decref-muted">Checking every indexed map…</p></div>';
     if (e.voxelError)
-      return `<div class="decref-sec"><span class="tlabel">Published studies at this coordinate</span><p class="decref-muted">Could not query voxel index: ${a(e.voxelError)}</p></div>`;
+      return `<div class="decref-sec"><h3>Maps with signal here</h3><p class="decref-muted">The lookup didn’t load (${a(e.voxelError)}). Pick the spot again to retry.</p></div>`;
     const n = e.voxel;
     if (!n) return "";
     const i = !window.Atlas || !window.Atlas.showProp || window.Atlas.showProp(),
@@ -1744,18 +1772,18 @@
         })
         .filter((e) => i || !e.proprietary),
       l = [...(n.disorders || []), ...(n.behaviors || [])].filter((e) => e.studies_hit > 0).slice(0, 12);
-    return `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <span class="tlabel">Published studies with signal at MNI ${bt(e.xyz)} (6 mm sphere)</span>\n          <span class="mono decref-hint">${s.length} map${1 === s.length ? "" : "s"} ≥ 25% of 99.5th pct</span>\n        </div>\n        ${l.length ? `<div class="decref-chips">${l.map((e) => `<span class="dec-rchip static">${a(e.label)} <span class="mono">${e.studies_hit}/${e.studies}</span></span>`).join("")}</div>` : ""}\n        ${
+    return `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <h3>Maps with signal here</h3>\n          <span class="decref-hint">Average over 6 mm around ${bt(e.xyz)}, at least 25% of each map’s 99.5th percentile${s.length > 16 ? "; the strongest 16" : ""}</span>\n        </div>\n        ${l.length ? `<div class="decref-chips">${l.map((e) => `<span class="dec-rchip static">${a(e.label)} <span class="mono">${e.studies_hit} of ${e.studies}</span></span>`).join("")}</div><p class="decref-muted">Studies with signal here, out of those indexed for each condition.</p>` : ""}\n        ${
       s.length
         ? `<div class="dec-slist">${s
             .slice(0, 16)
             .map((e) => Bt(e, `${yt(e.strength)} <span class="decref-muted">(${AtlasLib.fmt(e.value)})</span>`, { polarity: e.strength }))
             .join("")}</div>`
-        : '<p class="decref-muted">No indexed map reaches ≥ 25% of its 99.5th-percentile magnitude inside this 6 mm sphere.</p>'
+        : '<p class="decref-muted">No indexed map reaches 25% of its 99.5th percentile within 6 mm of here.</p>'
     }\n      </div>`;
   }
   function zt(e) {
     return e && e.length
-      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><span class="tlabel">Published white-matter tract bundles nearby (≤ 14 mm)</span><span class="decref-hint">Click a bundle for its full citation</span></div>\n        <div class="dec-slist">${e
+      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead"><h3>Clinical bundles nearby</h3><span class="decref-hint">Closest first</span></div>\n        <div class="dec-slist">${e
           .slice(0, 8)
           .map((e) => Bt(e.map, `${e.distMM.toFixed(1)} mm`, { polarity: 1 }))
           .join("")}</div>\n      </div>`
@@ -1763,12 +1791,12 @@
   }
   function Ft(e) {
     return e && e.studies && e.studies.length
-      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <span class="tlabel">Clinical rTMS guideline trials targeting nearby cortex (≤ 22 mm)</span>\n          <span class="decref-hint">Lefaucheur et al. <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">2014</a>, <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">2020</a></span>\n        </div>\n        <div class="decref-chips">${e.indications
+      ? `\n      <div class="decref-sec">\n        <div class="decref-sechead">\n          <h3>rTMS trials aimed within 22 mm</h3>\n          <span class="decref-hint">Sham-controlled, from the European guidelines (Lefaucheur et al. <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">2014</a>, <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">2020</a>)</span>\n        </div>\n        <div class="decref-chips">${e.indications
           .slice(0, 10)
-          .map((e) => `<span class="dec-rchip static">${a(e.disease)} <span class="mono">${e.benefit}/${e.total} benefit</span></span>`)
+          .map((e) => `<span class="dec-rchip static">${a(e.disease)} <span class="mono">${e.benefit} of ${e.total} showed benefit</span></span>`)
           .join(
             "",
-          )}</div>\n        <details class="decref-fold"><summary>Individual sham-controlled trials (${e.studies.length}) across ${e.sites
+          )}</div>\n        <details class="decref-fold"><summary>The ${e.studies.length} trials, at ${e.sites
           .map((e) => e.label)
           .slice(0, 3)
           .join(
@@ -1850,43 +1878,54 @@
             }, 140))
           );
   }
+  // Maps keep arriving while someone reads: only touch the page when the text really changed, and keep open sections open.
+  function setHTML(a, n) {
+    if (a._html === n) return;
+    const i = new Set(t("details[open] > summary", a).map((e) => e.textContent.replace(/\d+/g, "#"))),
+      s = a.contains(document.activeElement) && document.activeElement !== a ? document.activeElement : null,
+      l = s && [...s.attributes].filter((e) => e.name.startsWith("data-")).map((e) => `[${e.name}="${CSS.escape(e.value)}"]`).join("");
+    ((a.innerHTML = a._html = n),
+      t("details > summary", a).forEach((e) => {
+        i.has(e.textContent.replace(/\d+/g, "#")) && (e.parentElement.open = !0);
+      }),
+      l && e(l, a)?.focus({ preventScroll: !0 }));
+  }
+  const KIND = {
+    "Lesion network maps":
+      "Where the lesions, stimulation sites or atrophy linked to a condition connect, estimated with a normative connectome.",
+    "Sweet spots": "Where stimulation, or a focused lesion, went with a better or worse outcome. The signal sits deep in the brain.",
+    "Stimulation targets": "Published stimulation targets: where electrodes were placed, or a map for choosing the site.",
+    "Tracts / dysfunctomes": "White-matter pathways that stimulation targets, or that went with outcome when stimulated.",
+    "Meta-analyses": "Findings pooled across many studies or cohorts.",
+    "Brain signatures": "A whole-brain pattern whose weights predict a rating or state.",
+  };
   function jt() {
     if (!e("#decrefs") || !C) return;
-    const t = P && P.maps ? P.maps() : [],
-      n = t.find((e) => e.id === m.map) || null,
-      i = e("#decref-tab-active"),
+    const o = P && P.maps ? P.maps() : [],
+      n = o.find((e) => e.id === m.map) || null,
       s = e("#decref-tab-item"),
       l = e("#decref-active"),
       r = e("#decref-item");
-    if ((i && i.setAttribute("aria-pressed", String("active" === Be)), s)) {
-      s.setAttribute("aria-pressed", String("item" === Be));
-      let e = "Selected item research";
-      (Ne &&
-        ("peak" === Ne.kind
-          ? (e = `Selected peak · ${Ne.peak.label || bt(Ne.xyz)}`)
-          : "region" === Ne.kind
-            ? (e = Ne.region ? `Selected region · ${Ne.region.hemi} ${Ne.region.name}` : "Selected cortical point")
-            : "bundle" === Ne.kind
-              ? (e = `Selected bundle · ${Ne.map?.short || "Tract"}`)
-              : "hcp" === Ne.kind
-                ? (e = "Selected pathway · HCP842")
-                : "electrode" === Ne.kind && (e = `Selected sensor · ${Ne.label}`)),
-        (s.textContent = e));
-    }
+    t(".dx-tabs [role=tab]").forEach((e) => {
+      const t = e.dataset.reftab === Be;
+      (e.setAttribute("aria-selected", String(t)), (e.tabIndex = t ? 0 : -1));
+    });
+    (pill(), (e("#decpanel").hidden = "look" !== Be), s && s.classList.toggle("has-item", !!Ne));
     (l &&
       ((l.hidden = "active" !== Be),
       "active" === Be &&
-        (l.innerHTML = (function (e, t) {
-          const n = Lt(t, "Active disease map", { showPeaks: !0 });
+        setHTML(l, (function (e, t) {
+          const n = Lt(t, "", { showPeaks: !0, kind: !0 });
           let i = "";
           const s = e.filter((e) => e.hasFibers),
             l = P ? P.surfaceMeta() : null,
             r = mt();
-          if (m.tractSrc.startsWith("map:")) {
+          if (!m.showTracts) i = "";
+          else if (m.tractSrc.startsWith("map:")) {
             const t = +m.tractSrc.slice(4),
               a = e.find((e) => e.k === t) || null,
               n = a ? P.fibersOf(a.k) : null;
-            i = Lt(a, "Active skeletal anchor bundle", {
+            i = Lt(a, "White matter shown", {
               showPeaks: !1,
               connected:
                 n && r && l
@@ -1904,7 +1943,7 @@
               n = (he && he.page) || We,
               l =
                 "all" === m.tractSrc && s.length
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><span class="tlabel">Included clinical tract bundles (${s.length})</span><span class="decref-hint">Click any bundle for full citation &amp; connected regions</span></div>\n          <div class="decref-blist">${AtlasLib.decimateMapSections(
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Clinical bundles included (${s.length})</h3><span class="decref-hint">Pick one for its paper and the regions it joins</span></div>\n          <div class="decref-blist">${AtlasLib.decimateMapSections(
                       s,
                     )
                       .tracts.map((e) => {
@@ -1913,16 +1952,25 @@
                       })
                       .join("")}</div>\n        </div>`
                   : "";
-            i = `\n        <article class="decref-card">\n          <div class="decref-kick">\n            <span class="tlabel">Active skeletal anchor</span>\n            <span class="decref-pill">${"all" === m.tractSrc ? "Whole-brain + clinical bundles" : "Normative connectome"}</span>\n          </div>\n          <h3 class="decref-title">${a(e)}</h3>\n          <p class="decref-cite">${a(Oe)} <i>${a(Ve)}</i>. <a href="https://doi.org/${_e}" target="_blank" rel="noopener">doi:${_e}</a></p>\n          <p class="decref-stats mono">${he ? `Showing ${Math.min(m.connN, he.n).toLocaleString()} of ${he.total.toLocaleString()} streamlines ≥ 25 mm` : "Population-averaged tractogram (842 HCP subjects)"} · ${a(t)}</p>\n          <div class="decref-sec"><span class="tlabel">Data source</span><ul class="decref-srcs"><li><a href="${a(n)}" target="_blank" rel="noopener">HCP842 80-bundle MNI tractogram (Figshare / DIPY)</a> · <span class="decref-lic">${a(t)}</span></li></ul></div>\n          ${l}\n        </article>`;
+            i = `\n        <article class="decref-card">\n          <div class="decref-kick">\n            <span class="decref-lead">White matter shown</span>\n            <span class="decref-pill">${"all" === m.tractSrc ? "Whole brain and clinical bundles" : "Whole brain"}</span>\n          </div>\n          <h2 class="decref-title">${a(e)}</h2>\n          <p class="decref-cite">${a(Oe)} <i>${a(Ve)}</i>. <a href="https://doi.org/${_e}" target="_blank" rel="noopener">doi:${_e}</a></p>\n          <p class="decref-stats">${he ? `${Math.min(m.connN, he.n).toLocaleString()} of ${he.total.toLocaleString()} streamlines of 25 mm or longer drawn` : "Population-averaged tractogram (842 HCP subjects)"} · ${a(t)}</p>\n          <div class="decref-sec"><h3>Source</h3><ul class="decref-srcs"><li><a href="${a(n)}" target="_blank" rel="noopener">HCP842 80-bundle MNI tractogram (Figshare / DIPY)</a> · <span class="decref-lic">${a(t)}</span></li></ul></div>\n          ${l}\n        </article>`;
           }
-          return `<div class="decref-grid">${n}${i}</div>\n      <details class="decref-fold decref-atlas">\n        <summary>Base atlases, surfaces &amp; reference literature</summary>\n        <ul class="decref-srcs">\n          <li><b>Cortical parcellation (Desikan-Killiany):</b> Desikan et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2006.01.021</a></li>\n          <li><b>Cortical surface (fsaverage5):</b> Fischl (2012). FreeSurfer. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2012.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2012.01.021</a></li>\n          <li><b>Standard template (MNI152 2009):</b> Fonov et al. (2011). Unbiased average age-appropriate atlases for pediatric studies. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2010.07.033</a></li>\n          <li><b>Peak labels (Harvard-Oxford):</b> Makris et al. (2006) / Frazier et al. (2005) / Desikan et al. (2006) / Goldstein et al. (2007), distributed via FSL.</li>\n          <li><b>Clinical rTMS evidence guidelines:</b> Lefaucheur et al. (2014) <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">doi:10.1016/j.clinph.2014.05.021</a>; Lefaucheur et al. (2020) <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">doi:10.1016/j.clinph.2019.11.002</a></li>\n          <li><b>Network mapping specificity debate:</b> van den Heuvel et al. (2026) <a href="https://doi.org/10.1038/s41593-025-02196-7" target="_blank" rel="noopener">doi:10.1038/s41593-025-02196-7</a>; Siddiqi et al. (2026) <a href="https://doi.org/10.64898/2026.02.24.707529" target="_blank" rel="noopener">doi:10.64898/2026.02.24.707529</a></li>\n        </ul>\n      </details>`;
-        })(t, n))),
+          return `<div class="decref-grid">${n}${i}</div>\n      <details class="decref-fold decref-atlas">\n        <summary>Atlases and surfaces behind every map</summary>\n        <ul class="decref-srcs">\n          <li><b>Cortical parcellation (Desikan-Killiany):</b> Desikan et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2006.01.021</a></li>\n          <li><b>Cortical surface (fsaverage5):</b> Fischl (2012). FreeSurfer. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2012.01.021" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2012.01.021</a></li>\n          <li><b>Standard template (MNI152 2009):</b> Fonov et al. (2011). Unbiased average age-appropriate atlases for pediatric studies. <i>NeuroImage</i>. <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033" target="_blank" rel="noopener">doi:10.1016/j.neuroimage.2010.07.033</a></li>\n          <li><b>Peak labels (Harvard-Oxford):</b> Makris et al. (2006) / Frazier et al. (2005) / Desikan et al. (2006) / Goldstein et al. (2007), distributed via FSL.</li>\n          <li><b>Clinical rTMS evidence guidelines:</b> Lefaucheur et al. (2014) <a href="https://doi.org/10.1016/j.clinph.2014.05.021" target="_blank" rel="noopener">doi:10.1016/j.clinph.2014.05.021</a>; Lefaucheur et al. (2020) <a href="https://doi.org/10.1016/j.clinph.2019.11.002" target="_blank" rel="noopener">doi:10.1016/j.clinph.2019.11.002</a></li>\n          <li><b>Network mapping specificity debate:</b> van den Heuvel et al. (2026) <a href="https://doi.org/10.1038/s41593-025-02196-7" target="_blank" rel="noopener">doi:10.1038/s41593-025-02196-7</a>; Siddiqi et al. (2026) <a href="https://doi.org/10.64898/2026.02.24.707529" target="_blank" rel="noopener">doi:10.64898/2026.02.24.707529</a></li>\n        </ul>\n      </details>`;
+        })(o, n))),
       r &&
         ((r.hidden = "item" !== Be),
         "item" === Be &&
-          (r.innerHTML = (function (e, t) {
+          setHTML(r, (function (e, t) {
             if (!e)
-              return '<div class="decref-empty">\n        <p><b>Click any item in the 3D brain</b> to pull up relevant published research:</p>\n        <ul>\n          <li><b>Map peaks</b> (glowing beacons or rows in Active references) → primary paper + every study hitting that MNI coordinate + nearby tracts &amp; rTMS trials</li>\n          <li><b>Cortical regions</b> (click anywhere on the cortex) → Desikan-Killiany region identity + studies strongest across that region + local voxel hits &amp; rTMS trials</li>\n          <li><b>White-matter bundles &amp; HCP842 pathways</b> (click a tract or bundle) → tract paper &amp; abstract + connected cortical regions + overlapping studies</li>\n          <li><b>Scalp EEG electrodes</b> → underlying cortical region &amp; studies directly beneath that sensor</li>\n        </ul>\n      </div>';
+              return `<div class="decref-empty">
+                <h2>Nothing selected yet</h2>
+                <p>Click anywhere on the brain, or pick one of the strongest points under This map. You’ll get:</p>
+                <ul>
+                  <li><b>On the cortex:</b> the region’s name and the maps strongest there.</li>
+                  <li><b>On a dot:</b> a peak of this map, and every indexed map with signal within 6 mm.</li>
+                  <li><b>On a pathway:</b> its paper and the regions it joins.</li>
+                  <li><b>On a sensor:</b> the cortex underneath it.</li>
+                </ul>
+              </div>`;
             const n = new Map(t.map((e) => [e.key, e]));
             let i = "",
               s = "",
@@ -1936,9 +1984,9 @@
                 p = t?.binary ? `${c.nvox} voxels` : `${AtlasLib.fmt(c.v)}${gt(t)}`;
               ((i = `<span class="decref-pill peak">${a(d)}</span>`),
                 (s = c.label || (e.region ? `${e.region.hemi} ${e.region.name}` : `Peak at MNI ${bt(e.xyz)}`)),
-                (l = `MNI (${bt(e.xyz)}) mm · ${p}${e.region ? ` · Desikan-Killiany: ${e.region.hemi} ${e.region.name} (${e.region.lobe})` : ""}`),
-                e.region && (r += `<button type="button" data-pick-region="${e.region.id}">Inspect whole region</button>`),
-                (o = Lt(t, "Source map for this peak", { showPeaks: !1 }) + Nt(e, n) + zt(e.bundles) + Ft(e.tms)));
+                (l = `MNI (${bt(e.xyz)}) mm · ${p}${e.region ? ` · ${e.region.hemi} ${e.region.name}, ${e.region.lobe} lobe` : ""}`),
+                e.region && (r += `<button type="button" data-pick-region="${e.region.id}">See the whole region</button>`),
+                (o = Nt(e, n) + zt(e.bundles) + Ft(e.tms) + Lt(t, "The map this peak comes from", { showPeaks: !1 })));
             } else if ("region" === e.kind) {
               const t = e.region;
               ((i = t
@@ -1957,7 +2005,7 @@
               o =
                 c +
                 (d
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead">\n            <span class="tlabel">Published maps strongest in ${a(`${t.hemi} ${t.name}`)} (${d.totalMaps} maps)</span>\n            <span class="decref-hint">Ranked across all ${d.nVertices} cortical vertices in this region</span>\n          </div>\n          ${
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead">\n            <h3>Maps strongest in this region</h3>\n            <span class="decref-hint">Ranked over its ${d.nVertices} surface points</span>\n          </div>\n          ${
                       d.conditions.length
                         ? `<div class="decref-chips">${d.conditions
                             .slice(0, 12)
@@ -1971,12 +2019,12 @@
                         ? `<div class="dec-slist">${d.maps
                             .slice(0, 14)
                             .map((e) =>
-                              Bt(e.map, `mean ${yt(e.mean)} · peak ${yt(e.peak)} · ${Math.round(100 * e.coverage)}% cov`, {
+                              Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}, ${Math.round(100 * e.coverage)}% covered`, {
                                 polarity: e.mean || e.peak,
                               }),
                             )
                             .join("")}</div>`
-                        : '<p class="decref-muted">No indexed cortical map reaches ≥ 15% of scale inside this region.</p>'
+                        : '<p class="decref-muted">No indexed map reaches 15% of its scale inside this region.</p>'
                     }\n        </div>`
                   : "") +
                 Nt(e, n) +
@@ -1988,74 +2036,79 @@
                 (s = t ? t.label : "White-matter tract bundle"),
                 (l = [t?.disease, t?.method, e.xyz ? `Clicked near MNI (${bt(e.xyz)}) mm` : null].filter(Boolean).join(" · ")),
                 t &&
-                  ((r += `<button type="button" data-isolate-bundle="${t.k}">Isolate in tracts</button>`),
-                  (r += `<button type="button" data-load-map="${a(t.id)}">Show as disease map</button>`)));
+                  ((r += `<button type="button" data-isolate-bundle="${t.k}">Show only this bundle</button>`),
+                  (r += `<button type="button" data-load-map="${a(t.id)}">Open as the main map</button>`)));
               const c =
                 e.sameDisorder && e.sameDisorder.length
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><span class="tlabel">Other published studies in ${a(t.disease)} (${e.sameDisorder.length})</span><span class="decref-hint">Compare across modalities</span></div>\n          <div class="dec-slist">${e.sameDisorder
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Other maps of ${a(t.disease)} (${e.sameDisorder.length})</h3></div>\n          <div class="dec-slist">${e.sameDisorder
                       .slice(0, 12)
                       .map((e) => Bt(e, e.category || "", { polarity: 0 }))
                       .join("")}</div>\n        </div>`
                   : "";
-              o = Lt(t, "Primary tractography reference", { showPeaks: !1, connected: e.connected }) + (e.xyz ? Nt(e, n) : "") + c;
+              o = Lt(t, "Where this bundle comes from", { showPeaks: !1, connected: e.connected }) + (e.xyz ? Nt(e, n) : "") + c;
             } else if ("hcp" === e.kind) {
               const t = e.streamline;
-              ((i = '<span class="decref-pill bundle">HCP842 connectome pathway</span>'),
-                (s = e.endA && e.endB ? `${e.endA.label} ↔ ${e.endB.label}` : "Normative white-matter streamline"),
+              ((i = '<span class="decref-pill bundle">White-matter pathway, HCP842</span>'),
+                (s = e.endA && e.endB ? `${e.endA.label} ↔ ${e.endB.label}` : "White-matter pathway"),
                 (l = [
                   t ? `Streamline #${t.index + 1} · length ${t.lengthMM.toFixed(0)} mm` : "",
                   e.xyz ? `Clicked MNI (${bt(e.xyz)}) mm` : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")),
-                e.endA?.region && (r += `<button type="button" data-pick-region="${e.endA.region.id}">Inspect ${a(e.endA.label)}</button>`),
+                e.endA?.region && (r += `<button type="button" data-pick-region="${e.endA.region.id}">See ${a(e.endA.label)}</button>`),
                 e.endB?.region &&
                   e.endB.region.id !== e.endA?.region?.id &&
-                  (r += `<button type="button" data-pick-region="${e.endB.region.id}">Inspect ${a(e.endB.label)}</button>`));
+                  (r += `<button type="button" data-pick-region="${e.endB.region.id}">See ${a(e.endB.label)}</button>`));
               const c = (e, t) =>
                 e?.region && t?.maps?.length
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><span class="tlabel">Studies strongest at endpoint: ${a(e.label)}</span><button type="button" class="dec-linkbtn" data-pick-region="${e.region.id}">Full region →</button></div>\n          <div class="dec-slist">${t.maps
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Maps strongest where it ends: ${a(e.label)}</h3><button type="button" class="dec-linkbtn" data-pick-region="${e.region.id}">Whole region</button></div>\n          <div class="dec-slist">${t.maps
                       .slice(0, 6)
-                      .map((e) => Bt(e.map, `mean ${yt(e.mean)} · peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
+                      .map((e) => Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
                       .join("")}</div>\n        </div>`
                   : "";
               o =
-                `<article class="decref-card"><div class="decref-kick"><span class="tlabel">Normative tractogram source</span><span class="decref-pill">${a(qe)}</span></div><p class="decref-cite">${a(Oe)} <i>${a(Ve)}</i>. <a href="https://doi.org/${_e}" target="_blank" rel="noopener">doi:${_e}</a> · <a href="${a(We)}" target="_blank" rel="noopener">Dataset</a></p></article>` +
+                `<article class="decref-card"><div class="decref-kick"><span class="decref-lead">Where this pathway comes from</span><span class="decref-pill">${a(qe)}</span></div><p class="decref-cite">${a(Oe)} <i>${a(Ve)}</i>. <a href="https://doi.org/${_e}" target="_blank" rel="noopener">doi:${_e}</a> · <a href="${a(We)}" target="_blank" rel="noopener">Dataset</a></p></article>` +
                 zt(e.bundles) +
                 c(e.endA, e.endRankA) +
                 c(e.endB, e.endRankB) +
                 (e.xyz ? Nt(e, n) : "");
             } else if ("electrode" === e.kind) {
-              ((i = '<span class="decref-pill">Scalp electrode · TBD</span>'),
-                (s = `${e.label}${e.region ? ` → over ${e.region.hemi} ${e.region.name}` : ""}`),
+              ((i = '<span class="decref-pill">Scalp sensor, no recording loaded</span>'),
+                (s = `Sensor ${e.label}${e.region ? `, over ${e.region.hemi} ${e.region.name}` : ""}`),
                 (l = `Scalp MNI (${bt(e.xyz)}) mm${e.cortexPt ? ` · ${e.cortexDistMM.toFixed(0)} mm above cortex (${bt(e.cortexPt)})` : ""}`),
-                e.region && (r += `<button type="button" data-pick-region="${e.region.id}">Inspect cortical region</button>`));
-              const t = `<p class="decref-cite decref-atlasline"><b>Oscillatory state:</b> TBD (generic 257-ch MNI scalp cap; no patient EEG loaded). Research below reflects published neuroimaging maps and rTMS targets on the cortex directly beneath <b>${a(e.label)}</b>.</p>`,
+                e.region && (r += `<button type="button" data-pick-region="${e.region.id}">See the region underneath</button>`));
+              const t = `<p class="decref-cite decref-atlasline">This is a position on a generic 257-channel scalp cap in MNI space. No EEG is loaded. The findings below are for the cortex directly beneath <b>${a(e.label)}</b>.</p>`,
                 c = e.regionRank;
               o =
                 t +
                 (c && c.maps.length
-                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><span class="tlabel">Published studies in underlying cortex (${a(`${e.region.hemi} ${e.region.name}`)})</span></div>\n          <div class="dec-slist">${c.maps
+                  ? `\n        <div class="decref-sec">\n          <div class="decref-sechead"><h3>Maps strongest in the cortex underneath: ${a(`${e.region.hemi} ${e.region.name}`)}</h3></div>\n          <div class="dec-slist">${c.maps
                       .slice(0, 10)
-                      .map((e) => Bt(e.map, `mean ${yt(e.mean)} · peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
+                      .map((e) => Bt(e.map, `mean ${yt(e.mean)}, peak ${yt(e.peak)}`, { polarity: e.mean || e.peak }))
                       .join("")}</div>\n        </div>`
                   : "") +
                 (e.cortexPt ? Nt({ ...e, xyz: e.cortexPt }, n) : "") +
                 zt(e.bundles) +
                 Ft(e.tms);
             }
-            return `\n      <div class="decref-itemwrap">\n        <div class="decref-itemhead">\n          <div class="decref-itemtitle">\n            <div class="decref-kick">${i}</div>\n            <h3>${a(s)}</h3>\n            <p class="decref-stats mono">${a(l)}</p>\n          </div>\n          <div class="seg decref-itemact">\n            ${r}\n            <button type="button" data-clearitem title="Clear 3D selection and return to active map references">Clear ×</button>\n          </div>\n        </div>\n        ${o}\n        <p class="decref-caveat">Spatial overlap across indexed studies is descriptive, not a statistical significance test or causal claim. Different papers define positive (+) and negative (−) signs differently — read each study's sign note.</p>\n      </div>`;
-          })(Ne, t))));
+            return `\n      <div class="decref-itemwrap">\n        <div class="decref-itemhead">\n          <div class="decref-itemtitle">\n            <div class="decref-kick">${i}</div>\n            <h2>${a(s)}</h2>\n            <p class="decref-stats">${a(l)}</p>\n          </div>\n          <div class="seg decref-itemact">\n            ${r}\n            <button type="button" data-clearitem >Clear selection</button>\n          </div>\n        </div>\n        ${o}\n        <p class="decref-caveat">Overlap between studies is a description, not a significance test or a causal claim. Papers define + and − differently, so read each study’s sign note.</p>\n      </div>`;
+          })(Ne, o))));
   }
-  function Dt(e, t, n, i) {
+  const ICONS = {
+      prev: "M10 3.5 5.5 8l4.5 4.5",
+      next: "M6 3.5 10.5 8 6 12.5",
+    },
+    ico = (e) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[e]}"/></svg>`;
+  function segmented(e, t, n, i) {
     const s = document.createElement("div");
     return (
-      (s.className = "tgroup"),
-      t && (s.dataset.key = t),
+      (s.className = "field"),
+      (s.dataset.key = t),
       (s.innerHTML =
-        `<span class="tlabel">${e}</span><div class="seg">` +
+        `<span class="flabel" id="l-${t}">${e}</span><div class="seg" role="group" aria-labelledby="l-${t}">` +
         n
-          .map(([e, t, n]) => `<button type="button" data-v="${a(e)}" aria-pressed="false"${n ? ` title="${a(n)}"` : ""}>${t}</button>`)
+          .map(([e, t, n, i]) => `<button type="button" data-v="${a(e)}" aria-pressed="false"${n ? ` title="${a(n)}"` : ""}>${i || ""}${t}</button>`)
           .join("") +
         "</div>"),
       s.addEventListener("click", (e) => {
@@ -2064,6 +2117,295 @@
       }),
       s
     );
+  }
+  function slider(e, t, n, i, s = "") {
+    const l = document.createElement("div");
+    return (
+      (l.className = "field frange"),
+      (l.innerHTML = `<label class="flabel" for="${t}">${e}</label><output id="${t}o" for="${t}"></output><input id="${t}" type="range" min="${n[0]}" max="${n[1]}" step="${n[2]}">${s ? `<p class="fhelp">${s}</p>` : ""}`),
+      l.querySelector("input").addEventListener("input", (e) => i(e.target.value)),
+      l
+    );
+  }
+  function toggle(e, t, n = "") {
+    const i = document.createElement("div");
+    return (
+      (i.className = "field fswitch"),
+      (i.innerHTML = `<button type="button" role="switch" data-switch="${t}" aria-checked="false"><span>${e}</span><i aria-hidden="true"></i></button>${n ? `<p class="fhelp">${n}</p>` : ""}`),
+      i.firstElementChild.addEventListener("click", () => Gt(t, !m[t])),
+      i
+    );
+  }
+  function group(e, ...t) {
+    const n = document.createElement("section");
+    return ((n.className = "decsec"), (n.innerHTML = `<h2>${e}</h2>`), n.append(...t), n);
+  }
+  function buildPanel() {
+    const t = e("#decpanel"),
+      n = document.createElement("div"),
+      i = document.createElement("div"),
+      c = document.createElement("p"),
+      u = document.createElement("div");
+    ((n.className = "field"),
+      (n.innerHTML = '<label class="flabel" for="dectractsrc">Pathways shown</label><select id="dectractsrc" class="eselect"></select>'),
+      n.querySelector("select").addEventListener("change", (e) => Gt("tractSrc", e.target.value)),
+      (i.className = "connkey dechcp"),
+      (i.innerHTML =
+        '<p class="fhelp">Each pathway is colored by the lobes its ends reach:</p>' +
+        AtlasLib.CONN_LOBES.map((e) => `<span><i class="cdot" style="--c:${e.hex}"></i>${a(e.key)}</span>`).join("") +
+        '<span><i class="cdot" style="--c:#f5bd58"></i>Clinical bundles</span>'),
+      (c.className = "fhelp"),
+      (c.textContent =
+        "257 scalp positions in MNI space, for orientation. No EEG recording is loaded yet, so the sensors carry no signal. Click one to see the cortex under it."),
+      (u.className = "field frange"),
+      (u.innerHTML = `<label class="flabel" for="decsplit">Distance</label><output id="decsplito" for="decsplit"></output><input id="decsplit" type="range" min="0" max="100" step="1" value="${Math.round(100 * m.split)}">`));
+    const p = slider("Pathways drawn", "decconnn", [100, 1500, 50], (e) => Gt("connN", e));
+    (p.classList.add("dechcp"),
+      t.replaceChildren(
+        group(
+          "Map on the cortex",
+          segmented("Style", "style", s, (e) => Gt("style", e)),
+          segmented(
+            "Color scale",
+            "pal",
+            l.map(([e, t, a]) => [e, t, a, `<i class="palsw" style="background:${palCss(+e)}" aria-hidden="true"></i>`]),
+            (e) => Gt("pal", e),
+          ),
+          segmented(
+            "Cortex shape",
+            "morph",
+            [
+              ["0", "Folded", "The pial surface, as the cortex sits in the head"],
+              ["1", "Inflated", "Folds smoothed out, so the inside of each fold shows"],
+            ],
+            (e) => Gt("morph", e),
+          ),
+          slider("Cortex opacity", "decop", [0.25, 1, 0.01], (e) => Gt("opacity", e), "Lower it to see the white matter inside."),
+          slider("Map glow", "decglow", [0.2, 2.2, 0.05], (e) => Gt("glow", e)),
+          toggle("Peak markers", "showPeaks"),
+        ),
+        group("White matter", n, slider("Brightness", "dectalpha", [0.05, 1, 0.05], (e) => Gt("talpha", e)), p, i),
+        group(
+          "Pull the layers apart",
+          u,
+          segmented(
+            "Direction",
+            "splitArr",
+            [
+              ["vertical", "Stacked"],
+              ["horizontal", "Side by side"],
+              ["triad", "Diagonal"],
+            ],
+            (e) => Gt("splitArr", e),
+          ),
+          slider("Widest gap", "decspan", [110, 280, 5], (e) => Gt("splitSpan", e)),
+          toggle("Zoom out to fit", "autoFrame"),
+          toggle("Guide lines between layers", "guides"),
+          toggle("Make the cortex solid when apart", "autoSolid"),
+        ),
+        group("Scalp sensors", c),
+      ),
+      (Le = ""),
+      lt());
+  }
+  // Pulling apart needs layers to pull: bring in the hidden ones, and put them away again afterwards.
+  const LAYERS = ["showBrain", "showTracts", "showEEG"];
+  let hiddenBefore = [];
+  function peel() {
+    ((hiddenBefore = LAYERS.filter((e) => !m[e])), hiddenBefore.forEach((e) => (m[e] = !0)), h(), hiddenBefore.includes("showTracts") && ot(), Wt());
+  }
+  function unpeel() {
+    (hiddenBefore.forEach((e) => (m[e] = !1)), (hiddenBefore = []), h(), setTimeout(Wt, d ? 0 : 950));
+  }
+  function hookPicker() {
+    window.Atlas.mapPicker &&
+      window.Atlas.mapPicker(
+        e("#dxpick"),
+        () => +String(v || m.map).split(":")[1],
+        (e) => pickMap(e),
+      );
+  }
+  function stepMap(e) {
+    const t = window.Atlas && window.Atlas.browseOrder ? window.Atlas.browseOrder() : [],
+      a = t.indexOf(+String(v || m.map).split(":")[1]);
+    t.length && pickMap(t[(a + e + t.length) % t.length]);
+  }
+  // Bring the evidence panel's top into view after a choice, unless it is already there.
+  function toDock(t = !1) {
+    const a = e("#decrefs");
+    if (!a) return;
+    const n = matchMedia("(max-width: 999px)").matches,
+      i = n ? e(".dx-stage").offsetHeight : 0,
+      s = a.getBoundingClientRect().top - i;
+    ((n ? s < -4 || a.getBoundingClientRect().top > innerHeight - 140 : s < 0) &&
+      window.scrollTo({ top: scrollY + s - (n ? 0 : 72), behavior: d ? "auto" : "smooth" }),
+      t && e("item" === Be ? "#decref-item" : "#decref-active")?.focus({ preventScroll: !0 }));
+  }
+  function pill(t = !0) {
+    const a = e(".t-tabs-pill"),
+      n = e('.dx-tabs [aria-selected="true"]');
+    a &&
+      n &&
+      (t || (a.style.transition = "none"),
+      (a.style.transform = `translateX(${n.offsetLeft}px)`),
+      (a.style.width = `${n.offsetWidth}px`),
+      t || (a.offsetWidth, (a.style.transition = "")));
+  }
+
+  // ---------- color legend: the same ramps as the cortex shader, on the map's own numbers
+  const RAMP = [
+      [
+        [[0.58, 0.04, 0.07], [0.99, 0.36, 0.08], [1, 0.94, 0.56]],
+        [[0.05, 0.14, 0.58], [0.14, 0.52, 0.99], [0.64, 0.95, 1]],
+      ],
+      [
+        [[0.55, 0.05, 0.48], [0.98, 0.3, 0.36], [1, 0.92, 0.38]],
+        [[0.03, 0.32, 0.42], [0.08, 0.78, 0.68], [0.62, 1, 0.88]],
+      ],
+      [
+        [[0.32, 0.06, 0.54], [0.96, 0.34, 0.14], [1, 0.96, 0.72]],
+        [[0.08, 0.12, 0.44], [0.18, 0.64, 0.94], [0.8, 0.96, 1]],
+      ],
+    ],
+    mix = (e, t, a) => e.map((e, n) => e + (t[n] - e) * a),
+    ramp3 = (e, t) => ((t = Math.min(1, Math.max(0, t))), t < 0.5 ? mix(e[0], e[1], 2 * t) : mix(e[1], e[2], 2 * t - 1)),
+    rgb = (e) => `rgb(${e.map((e) => Math.round(255 * Math.min(1, Math.max(0, e)))).join(" ")})`,
+    palCss = (e) => {
+      const [t, a] = RAMP[e];
+      return `linear-gradient(90deg, ${[...a].reverse().map(rgb).join(", ")}, ${t.map(rgb).join(", ")})`;
+    };
+  function ironAt(e) {
+    // the Thermal style's camera palette, for a point on flat, half-lit cortex
+    const t = (e, t, a) => ((e = Math.min(1, Math.max(0, (e - t) / (a - t)))), e * e * (3 - 2 * e));
+    let a = mix([0.02, 0.01, 0.08], [0.26, 0.04, 0.52], t(e, 0, 0.25));
+    return (
+      (a = mix(a, [0.86, 0.12, 0.46], t(e, 0.2, 0.46))),
+      (a = mix(a, [1, 0.5, 0.06], t(e, 0.42, 0.72))),
+      (a = mix(a, [1, 0.93, 0.3], t(e, 0.68, 0.92))),
+      mix(a, [1, 1, 1], t(e, 0.9, 1))
+    );
+  }
+  const unitOf = (e) => ({ "T map": " t", "Z map": " z" })[e?.map_type] || "";
+  function legend(t) {
+    const n = e("#dxlegend");
+    if (!n) return;
+    const i = t && t.range ? t : null,
+      s = e("#dxlg"),
+      l = s.getContext("2d"),
+      r = s.width,
+      o = s.height,
+      c = (e) => {
+        for (let t = 0; t < r; t++) ((l.fillStyle = rgb(e((t + 0.5) / r))), l.fillRect(t, 0, 1, o));
+      },
+      p = (t, n, i, l = !0) => {
+        ((e("#dxlgname").textContent = t),
+          (e("#dxlgticks").innerHTML = n.map((e) => `<span>${a(e)}</span>`).join("")),
+          s.setAttribute("aria-label", i),
+          (e("#dxcut").hidden = !l));
+      };
+    if (((n.hidden = !i || !m.showBrain), !i)) return;
+    if (t.hasFibers) {
+      c((e) => mix([0.86, 0.34, 0.16], [1, 0.85, 0.44], e));
+      return void p("Pathway weight", ["Lower", "Higher"], "Pathways run from dark orange, lower weight, to pale gold, higher weight", !1);
+    }
+    if (t.binary) {
+      c(() => ramp3(RAMP[m.pal][0], 1));
+      return void p("Inside this map’s mask", ["The map only says yes or no"], "One color marks cortex inside the mask", !1);
+    }
+    const u = AtlasLib.fmt(t.scale).replace("+", ""),
+      f = unitOf(t),
+      v = t.range[0] < 0,
+      h = t.range[1] > 0,
+      g = (e) => (v && h ? 2 * e - 1 : v ? e - 1 : e),
+      b = "thermal" === m.style;
+    (c((e) => {
+      const t = g(e),
+        a = Math.abs(t);
+      if (b) return ironAt(0.48 + 0.52 * t * (a >= m.mthr ? 1 : 0.35));
+      if (a < m.mthr) return [0.22, 0.205, 0.27];
+      const n = (a - m.mthr) / Math.max(1 - m.mthr, 0.001);
+      return ramp3(RAMP[m.pal][t < 0 ? 1 : 0], "toon" === m.style ? 0.18 + 0.82 * (Math.floor(4 * n + 0.5) / 4) : n);
+    }),
+      p(
+        ({ " t": "t-statistic", " z": "z-score" })[f] || "Map value",
+        v && h ? [`−${u}`, "0", `+${u}`] : v ? [`−${u}`, "0"] : ["0", `+${u}`],
+        `Color scale from ${v ? `minus ${u}` : "0"} to ${h ? `plus ${u}` : "0"}${f}. Values weaker than ${Math.round(100 * m.mthr)} percent of that are not colored.`,
+      ),
+      (e("#dxthro").textContent = m.mthr < 0.005 ? "nothing hidden" : `±${AtlasLib.fmt(m.mthr * t.scale).replace("+", "")}`));
+  }
+  // Deep maps leave the cortex blank; say so instead of showing an empty brain.
+  function notice(t) {
+    const a = e("#dxnotice");
+    if (!a) return;
+    const n = t && !t.hasFibers && P && P.surfaceVals && P.surfaceVals(t.k),
+      o = n ? n.reduce((e, t) => e + (Math.abs(t) >= Math.max(m.mthr, 0.01)), 0) : 0,
+      r = o > 0,
+      i = n && m.showBrain && o < 0.004 * n.length;
+    if (((a.hidden = !i || !G), !i)) return;
+    const s = !r && n.some((e) => Math.abs(e) > 0.05);
+    ((e("p", a).textContent = s
+      ? "Nothing on the cortex is stronger than the cutoff. Lower it to see fainter values."
+      : `This map’s signal is ${r ? "almost all" : ""} deep in the brain, so ${r ? "little" : "nothing"} shows on the cortex.${Y.length ? " The dots mark its peaks." : ""}`.replace("  ", " ")),
+      (e("#dxglass").hidden = s || "glass" === m.style));
+  }
+
+  // The sensor cap is wider than the brain, so the camera stands closer when the cap is hidden.
+  const fitK = () => (m.showEEG ? 1.04 : 0.9);
+  let camMove = null;
+  // Turn (and dolly) the camera along the sphere around the brain instead of cutting to the new view.
+  function flyTo(e, t = 620) {
+    if (!E || !$) return;
+    const a = E.position.clone().sub($.target),
+      n = (e) => ({ r: e.length(), th: Math.atan2(e.y, e.x), ph: Math.acos(Math.max(-1, Math.min(1, e.z / e.length()))) }),
+      i = n(a),
+      s = { ...i, ...e };
+    ((s.th = i.th + (((s.th - i.th + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI),
+      (camMove = { from: i, to: s, tg0: $.target.clone(), tg1: e.recentre ? R.clone() : $.target.clone(), t0: performance.now(), dur: d ? 1 : t }),
+      P && P.dirty());
+  }
+  function camStep(e) {
+    if (!camMove) return !1;
+    const t = Math.min(1, Math.max(0, (e - camMove.t0) / camMove.dur)),
+      a = AtlasLib.decimateEase(t),
+      { from: n, to: i } = camMove,
+      s = (e) => n[e] + (i[e] - n[e]) * a,
+      l = s("r"),
+      r = Math.min(Math.PI - 0.01, Math.max(0.01, s("ph"))),
+      o = s("th");
+    return (
+      $.target.copy(camMove.tg0).lerp(camMove.tg1, a),
+      E.position.set(l * Math.sin(r) * Math.cos(o), l * Math.sin(r) * Math.sin(o), l * Math.cos(r)).add($.target),
+      t >= 1 && (camMove = null),
+      !0
+    );
+  }
+  function turnTo(e) {
+    if (!$) return;
+    if ("spin" === e) return ((camMove = null), ($.autoRotate = !$.autoRotate && !d), Ht($.autoRotate ? "spin" : ""), void P.dirty());
+    $.autoRotate = !1;
+    const [t, a, i] = n[e],
+      s = Math.hypot(t, a, i);
+    (flyTo({ th: Math.atan2(a, t), ph: Math.acos(i / s), recentre: !0 }), Ht(e));
+  }
+  function stageKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || !$) return;
+    const t = E.position.clone().sub($.target),
+      a = t.length(),
+      n = Math.atan2(t.y, t.x),
+      i = Math.acos(t.z / a),
+      s = {
+        ArrowLeft: { th: n - 0.35 },
+        ArrowRight: { th: n + 0.35 },
+        ArrowUp: { ph: Math.max(0.02, i - 0.3) },
+        ArrowDown: { ph: Math.min(Math.PI - 0.02, i + 0.3) },
+        "+": { r: Math.max($.minDistance, a * 0.85) },
+        "=": { r: Math.max($.minDistance, a * 0.85) },
+        "-": { r: Math.min($.maxDistance, a / 0.85) },
+      }[e.key];
+    s && (e.preventDefault(), touched(), ($.autoRotate = !1), Ht(""), flyTo(s, 220));
+  }
+  function touched() {
+    e("#dxhint")?.classList.add("is-gone");
   }
   function Gt(e, t) {
     if ("pal" === e || "morph" === e) m[e] = +t;
@@ -2102,16 +2444,100 @@
       "connN" === e && (ct(), It(!1)),
       ("splitArr" !== e && "splitSpan" !== e && "guides" !== e) || dt(!1),
       ["showEEG", "showBrain", "showTracts", "showPeaks", "elec"].includes(e) && wt(),
+      "showTracts" === e && (t && ot(), It(!0)),
+      "showEEG" === e && E && flyTo({ r: E.position.distanceTo($.target) * (t ? 1.04 / 0.9 : 0.9 / 1.04) }, 480),
       Wt());
   }
   function Ot() {
     C = !0;
-    ((e("#decimate").innerHTML =
-      `\n      <div class="decstage">\n        <div class="decview" id="decview"><div class="load">Loading 3D scene…</div></div>\n        <div class="deccap" id="deccap">\n          <span class="declbl dec-frozen" id="deccap-eeg" title="Oscillatory state is frozen on TBD"><b>oscillatory state</b> <span class="dec-tbd">TBD</span></span>\n          <span class="declbl decpick" id="deccap-brain" title="Select disease map (Cortex or Tracts)">\n            <b class="decpick-txt" id="deccap-brain-txt">disease map</b>\n            <span id="deccap-brain-sub"></span><span class="decpick-car" aria-hidden="true">▾</span>\n            <select class="decpick-sel" id="decmapcap" aria-label="Select disease map (Cortex or Tracts)"></select>\n          </span>\n          <span class="declbl decpick" id="deccap-tracts" title="Select white matter tracts for skeletal anchor">\n            <b class="decpick-txt" id="deccap-tracts-txt">skeletal anchor</b>\n            <span id="deccap-tracts-sub">All white matter tracts</span><span class="decpick-car" aria-hidden="true">▾</span>\n            <select class="decpick-sel" id="dectractcap" aria-label="Select white matter tracts for skeletal anchor"></select>\n          </span>\n        </div>\n        <div class="decbar" id="decbar" role="toolbar" aria-label="Decimate split and view controls">\n          <div class="tgroup">\n            <span class="tlabel">Split</span>\n            <div class="seg"><button type="button" id="decsplitbtn" aria-pressed="false" title="Animate separating oscillatory state, disease map, and skeletal anchor apart">Split layers</button></div>\n            <input id="decsplit" type="range" min="0" max="100" step="1" value="${Math.round(100 * m.split)}" aria-label="Split amount">\n            <output id="decsplito" class="mono">${Math.round(100 * m.split)}%</output>\n          </div>\n          <div class="tgroup" data-key="splitArr" id="decarr">\n            <span class="tlabel">Axis</span>\n            <div class="seg">\n              <button type="button" data-v="vertical" aria-pressed="false" title="Vertical stack: oscillatory state on top, disease map center, skeletal anchor below">Vertical</button>\n              <button type="button" data-v="horizontal" aria-pressed="false" title="Side-by-side triptych">Horizontal</button>\n              <button type="button" data-v="triad" aria-pressed="false" title="Diagonal triad spread">Triad</button>\n            </div>\n          </div>\n          <div class="tgroup">\n            <span class="tlabel">Layers</span>\n            <div class="seg" id="declayers">\n              <button type="button" data-layer="showEEG" aria-pressed="true" title="Toggle oscillatory state (gray EEG net)">EEG</button>\n              <button type="button" data-layer="showBrain" aria-pressed="true" title="Toggle disease-map cortex">Brain (map)</button>\n              <button type="button" data-layer="showTracts" aria-pressed="true" title="Toggle skeletal anchor (white matter tracts)">Tracts</button>\n            </div>\n          </div>\n          <div class="tgroup">\n            <span class="tlabel">View</span>\n            <div class="seg" id="decviewseg">\n              ${[["spin", "Spin"], ...Object.keys(n).map((e) => [e, i[e]])].map(([e, t]) => `<button type="button" data-v="${e}" aria-pressed="false">${t}</button>`).join("")}\n            </div>\n          </div>\n        </div>\n        <details class="decdrawer" id="decdrawer">\n          <summary>Controls <span class="dec-sum-hint" id="decsumhint"></span></summary>\n          <div class="decpanel" id="decpanel"></div>\n        </details>\n        <section class="decrefs" id="decrefs" aria-label="Literature references and selected item research">\n          <div class="decref-head">\n            <div class="seg">\n              <button type="button" id="decref-tab-active" data-reftab="active" aria-pressed="true">Literature references</button>\n              <button type="button" id="decref-tab-item" data-reftab="item" aria-pressed="false">Selected item research</button>\n            </div>\n            <span class="decref-hint">Click any peak, cortical region, white-matter bundle, or sensor in 3D for relevant research</span>\n          </div>\n          <div id="decref-active"></div>\n          <div id="decref-item" hidden></div>\n        </section>\n      </div>`),
-      e("#decmapcap").addEventListener("change", (e) => Gt("map", e.target.value)),
-      e("#dectractcap").addEventListener("change", (e) => Gt("tractSrc", e.target.value)),
+    const o = (e, t, a, n = "") => `<button type="button" data-layer="${e}" aria-pressed="true" title="${n}"><i class="lay lay-${a}" aria-hidden="true"></i>${t}</button>`;
+    ((e("#decimate").innerHTML = `
+      <div class="dx-main">
+        <header class="dx-head" id="dxhead">
+          <h1 id="dxtitle">Loading the map…</h1>
+          <p class="dx-sub" id="dxsub"></p>
+          <div class="dx-pickrow">
+            <details class="dropdown mappick dx-pick" id="dxpick"><summary>Change map</summary>
+              <div class="menu pickmenu">
+                <div class="pickbar">
+                  <input type="search" class="pickq" placeholder="Search maps: condition, group, method…" autocomplete="off" aria-label="Search maps">
+                  <div class="pickcats" role="group" aria-label="Kind of map"></div>
+                </div>
+                <div class="picklist"></div>
+              </div>
+            </details>
+            <button type="button" class="iconbtn" id="dxprev" aria-label="Previous map" title="Previous map">${ico("prev")}</button>
+            <button type="button" class="iconbtn" id="dxnext" aria-label="Next map" title="Next map">${ico("next")}</button>
+          </div>
+        </header>
+        <div class="dx-over" id="dxover">
+          <div class="dx-legend" id="dxlegend" hidden>
+            <div class="dx-lghead" id="dxlgname"></div>
+            <canvas id="dxlg" width="520" height="14" role="img"></canvas>
+            <div class="dx-lgticks" id="dxlgticks"></div>
+            <div class="dx-cut" id="dxcut">
+              <label for="dxthr">Hide weaker than</label>
+              <output id="dxthro" for="dxthr"></output>
+              <input id="dxthr" type="range" min="0" max="0.95" step="0.01">
+            </div>
+          </div>
+          <div class="dx-notice" id="dxnotice" hidden><p></p><button type="button" id="dxglass">See through the cortex</button></div>
+          <p class="dx-hint" id="dxhint">Drag to turn. Click any spot to see which studies found something there.</p>
+        </div>
+        <div class="dx-stage">
+          <div class="decview" id="decview" tabindex="0" role="application" aria-label="3D brain. Arrow keys turn it, plus and minus zoom. The same findings are listed under This map.">
+            <div class="load"><i class="orbit" aria-hidden="true"></i><span>Loading the brain…</span></div>
+          </div>
+        </div>
+        <div class="dx-bar" role="toolbar" aria-label="Brain view">
+          <div class="tgroup">
+            <span class="tlabel">Show</span>
+            <div class="seg" id="declayers">
+              ${o("showBrain", "Map", "map", "The chosen map on the cortex")}${o("showTracts", "White matter", "tract", "White-matter pathways")}${o("showEEG", "Sensors", "eeg", "Positions of 257 scalp EEG sensors. No recording is loaded.")}
+            </div>
+            <div class="seg"><button type="button" id="decsplitbtn" aria-pressed="false" title="Separate the layers so you can see each one">Pull apart</button></div>
+          </div>
+          <div class="tgroup dx-views">
+            <span class="tlabel">View from</span>
+            <div class="seg" id="decviewseg">
+              ${[...Object.keys(n).map((e) => [e, i[e]]), ["spin", "Spin"]].map(([e, t]) => `<button type="button" data-v="${e}" aria-pressed="false">${t}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="dx-dock" id="decrefs" aria-label="Evidence and display options">
+        <div class="t-tabs dx-tabs" role="tablist" aria-label="Evidence and display options">
+          <span class="t-tabs-pill" aria-hidden="true"></span>
+          <button type="button" class="t-tab" role="tab" id="decref-tab-active" data-reftab="active" aria-controls="decref-active" aria-selected="true">This map</button>
+          <button type="button" class="t-tab" role="tab" id="decref-tab-item" data-reftab="item" aria-controls="decref-item" aria-selected="false">Selected spot</button>
+          <button type="button" class="t-tab" role="tab" id="decref-tab-look" data-reftab="look" aria-controls="decpanel" aria-selected="false">Display</button>
+        </div>
+        <p class="dx-loading" id="dxloading" hidden><span></span><progress max="1" value="0"></progress></p>
+        <div id="decref-active" role="tabpanel" aria-labelledby="decref-tab-active" tabindex="0"></div>
+        <div id="decref-item" role="tabpanel" aria-labelledby="decref-tab-item" tabindex="0" hidden></div>
+        <div id="decpanel" class="decpanel" role="tabpanel" aria-labelledby="decref-tab-look" hidden></div>
+      </section>`),
+      buildPanel(),
+      e("#dxthr").addEventListener("input", (e) => Gt("mthr", e.target.value)),
+      e("#dxglass").addEventListener("click", () => Gt("style", "glass")),
+      e("#dxprev").addEventListener("click", () => stepMap(-1)),
+      e("#dxnext").addEventListener("click", () => stepMap(1)),
+      window.Atlas && window.Atlas.mapPicker
+        ? hookPicker()
+        : document.addEventListener("atlas:ready", hookPicker, { once: !0 }),
+      e(".dx-tabs").addEventListener("keydown", (a) => {
+        const n = { ArrowRight: 1, ArrowLeft: -1 }[a.key];
+        if (!n) return;
+        a.preventDefault();
+        const i = t(".dx-tabs [role=tab]"),
+          s = i[(i.findIndex((e) => e.dataset.reftab === Be) + n + i.length) % i.length];
+        ((Be = s.dataset.reftab), jt(), s.focus());
+      }),
+      new ResizeObserver(() => pill(!1)).observe(e(".dx-tabs")),
+      e(".dx-bar").addEventListener("click", touched),
       e("#decsplitbtn").addEventListener("click", () => {
         (($e = !1),
+          ke > 0.5 ? unpeel() : peel(),
           (function (e) {
             if (((ke = Math.min(1, Math.max(0, e))), (m.split = ke), h(), ut(!1), d)) return ((Me = ke), (Ee = null), void dt(!1));
             ((Ee = { from: Me, to: ke, t0: performance.now(), dur: 1050 }), P && P.dirty());
@@ -2133,32 +2559,20 @@
       t.addEventListener("change", () => {
         (($e = !1), h(), ut(!1));
       }),
-      e("#decarr").addEventListener("click", (e) => {
-        const t = e.target.closest("button[data-v]");
-        t && Gt("splitArr", t.dataset.v);
-      }),
       e("#declayers").addEventListener("click", (e) => {
         const t = e.target.closest("button[data-layer]");
         t && Gt(t.dataset.layer, !m[t.dataset.layer]);
       }),
       e("#decviewseg").addEventListener("click", (e) => {
         const t = e.target.closest("button[data-v]");
-        t &&
-          (function (e) {
-            if (!$) return;
-            if ("spin" === e) return (($.autoRotate = !$.autoRotate && !d), Ht($.autoRotate ? "spin" : ""), void P.dirty());
-            $.autoRotate = !1;
-            const t = E.position.distanceTo($.target);
-            (E.position.copy(R).add(new THREE.Vector3(...n[e]).normalize().multiplyScalar(t)),
-              $.target.copy(R),
-              $.update(),
-              Ht(e),
-              P.dirty());
-          })(t.dataset.v);
+        t && (touched(), turnTo(t.dataset.v));
       }),
       e("#decrefs").addEventListener("click", (e) => {
         const t = e.target.closest("[data-reftab]");
         if (t) return ((Be = t.dataset.reftab), void jt());
+        // everything below was pressed in a list: keep the list's own scroll position honest and bring the answer to the top
+        const c = e.target.closest("[data-pick-peak], [data-pick-bundle], [data-pick-region], [data-load-map]");
+        c && setTimeout(() => toDock(!0));
         if (e.target.closest("[data-clearitem]")) return void Ct(!0);
         const a = e.target.closest("[data-pick-peak]");
         if (a) {
@@ -2228,147 +2642,19 @@
             });
           })(+s.dataset.pickRegion);
         const l = e.target.closest("[data-load-map]");
-        if (l) return void Gt("map", l.dataset.loadMap);
+        if (l) return ((Be = "active"), void Gt("map", l.dataset.loadMap));
         const r = e.target.closest("[data-isolate-bundle]");
         r && Gt("tractSrc", `map:${r.dataset.isolateBundle}`);
       }),
-      (function () {
-        const t = e("#decpanel");
-        if (!t) return;
-        t.innerHTML = "";
-        const n = document.createElement("div");
-        ((n.className = "decsec"), (n.innerHTML = '<h4>Disease map surface</h4><div class="decrow"></div>'));
-        const i = e(".decrow", n),
-          r = document.createElement("div");
-        ((r.className = "tgroup"),
-          (r.innerHTML =
-            '<label class="tlabel" for="decmap">Map</label><select id="decmap" class="eselect"><option value="">Loading maps…</option></select>'),
-          r.querySelector("select").addEventListener("change", (e) => Gt("map", e.target.value)));
-        const o = document.createElement("div");
-        ((o.className = "tgroup"),
-          (o.innerHTML =
-            '<label class="tlabel" for="decmthr" title="0% paints the entire cortical surface continuously by map value">Threshold</label><input id="decmthr" type="range" min="0" max="0.95" step="0.01"><output id="decmthro" class="mono"></output>'),
-          o.querySelector("input").addEventListener("input", (e) => Gt("mthr", e.target.value)));
-        const c = document.createElement("div");
-        ((c.className = "tgroup"),
-          (c.innerHTML =
-            '<label class="tlabel" for="decop" title="Cortex opacity when merged (below 100% lets interior white matter shine through)">Opacity</label><input id="decop" type="range" min="0.25" max="1" step="0.01"><output id="decopo" class="mono"></output>'),
-          c.querySelector("input").addEventListener("input", (e) => Gt("opacity", e.target.value)));
-        const d = document.createElement("div");
-        ((d.className = "tgroup"),
-          (d.innerHTML =
-            '<label class="tlabel" for="decglow" title="Emissive glow intensity of disease-map values on the surface">Glow</label><input id="decglow" type="range" min="0.2" max="2.2" step="0.05"><output id="decglowo" class="mono"></output>'),
-          d.querySelector("input").addEventListener("input", (e) => Gt("glow", e.target.value)),
-          i.append(
-            r,
-            Dt("Shader", "style", s, (e) => Gt("style", e)),
-            Dt("Palette", "pal", l, (e) => Gt("pal", e)),
-            Dt(
-              "Mesh",
-              "morph",
-              [
-                ["0", "Pial"],
-                ["1", "Inflated"],
-              ],
-              (e) => Gt("morph", e),
-            ),
-            Dt(
-              "Peak markers",
-              "showPeaks",
-              [
-                ["true", "On"],
-                ["false", "Off"],
-              ],
-              (e) => Gt("showPeaks", "true" === e),
-            ),
-            o,
-            c,
-            d,
-          ),
-          t.append(n));
-        const p = document.createElement("div");
-        ((p.className = "decsec"),
-          (p.innerHTML =
-            '<h4>Oscillatory state <span class="dec-tbd">TBD</span></h4><p class="dec-frozen-note">Frozen on TBD (gray 257-ch MNI scalp sensor net; click any sensor for underlying cortex research).</p>'),
-          t.append(p));
-        const u = document.createElement("div");
-        ((u.className = "decsec"), (u.innerHTML = '<h4>Skeletal anchor <span>white matter tracts</span></h4><div class="decrow"></div>'));
-        const m = e(".decrow", u),
-          f = document.createElement("div");
-        ((f.className = "tgroup"),
-          (f.innerHTML = '<label class="tlabel" for="dectractsrc">Source</label><select id="dectractsrc" class="eselect"></select>'),
-          f.querySelector("select").addEventListener("change", (e) => Gt("tractSrc", e.target.value)));
-        const v = document.createElement("div");
-        ((v.className = "tgroup"),
-          (v.innerHTML =
-            '<label class="tlabel" for="dectalpha">Tract glow</label><input type="range" id="dectalpha" min="0.05" max="1" step="0.05"><output id="dectalphao" class="mono"></output>'),
-          v.querySelector("input").addEventListener("input", (e) => Gt("talpha", e.target.value)));
-        const h = document.createElement("div");
-        ((h.className = "tgroup dechcp"),
-          (h.innerHTML =
-            '<label class="tlabel" for="decconnn">HCP842 streamlines</label><input type="range" id="decconnn" min="100" max="1500" step="50"><output id="decconnno" class="mono"></output>'),
-          h.querySelector("input").addEventListener("input", (e) => Gt("connN", e.target.value)));
-        const g = document.createElement("div");
-        ((g.className = "connkey dechcp"),
-          (g.innerHTML =
-            AtlasLib.CONN_LOBES.map((e) => `<span><i class="cdot" style="--c:${e.hex}"></i>${a(e.key)}</span>`).join("") +
-            '<span><i class="cdot" style="--c:#f5bd58"></i>Clinical bundles</span>'),
-          m.append(f, v, h),
-          u.append(g),
-          t.append(u));
-        const b = document.createElement("div");
-        ((b.className = "decsec"), (b.innerHTML = '<h4>Split animation</h4><div class="decrow"></div>'));
-        const y = e(".decrow", b),
-          w = document.createElement("div");
-        ((w.className = "tgroup"),
-          (w.innerHTML =
-            '<label class="tlabel" for="decspan">Spread</label><input id="decspan" type="range" min="110" max="280" step="5"><output id="decspano" class="mono"></output>'),
-          w.querySelector("input").addEventListener("input", (e) => Gt("splitSpan", e.target.value)),
-          y.append(
-            w,
-            Dt(
-              "Auto-frame camera",
-              "autoFrame",
-              [
-                ["true", "On"],
-                ["false", "Off"],
-              ],
-              (e) => Gt("autoFrame", "true" === e),
-            ),
-            Dt(
-              "Alignment guides",
-              "guides",
-              [
-                ["true", "On"],
-                ["false", "Off"],
-              ],
-              (e) => Gt("guides", "true" === e),
-            ),
-            Dt(
-              "Auto-solidify on split",
-              "autoSolid",
-              [
-                ["true", "On"],
-                ["false", "Off"],
-              ],
-              (e) => Gt("autoSolid", "true" === e),
-            ),
-          ),
-          t.append(b),
-          (Ae = ""),
-          (Le = ""),
-          Ze(),
-          lt(),
-          Vt());
-      })(),
       jt());
   }
   function Vt() {
-    (t("#decimate .tgroup[data-key]").forEach((e) => {
+    (t("#decimate .field[data-key]").forEach((e) => {
       const a = e.dataset.key,
         n = String(m[a]);
       t("button", e).forEach((e) => e.setAttribute("aria-pressed", String(e.dataset.v === n)));
     }),
+      t("#decimate [data-switch]").forEach((e) => e.setAttribute("aria-checked", String(!!m[e.dataset.switch]))),
       t("#declayers button[data-layer]").forEach((e) => e.setAttribute("aria-pressed", String(!!m[e.dataset.layer]))));
     const a = (t, a, n) => {
       const i = e(t);
@@ -2376,49 +2662,46 @@
       const s = e(t + "o");
       s && (s.textContent = n);
     };
-    (a("#decmthr", m.mthr, `${Math.round(100 * m.mthr)}%`),
+    (e("#dxthr") && document.activeElement !== e("#dxthr") && (e("#dxthr").value = String(m.mthr)),
       a("#decop", m.opacity, `${Math.round(100 * m.opacity)}%`),
-      a("#decglow", m.glow, `×${m.glow.toFixed(2)}`),
-      a("#dectalpha", m.talpha, m.talpha.toFixed(2)),
+      a("#decglow", m.glow, `${Math.round(100 * m.glow)}%`),
+      a("#dectalpha", m.talpha, `${Math.round(100 * m.talpha)}%`),
       a("#decconnn", m.connN, String(m.connN)),
       a("#decspan", m.splitSpan, `${m.splitSpan} mm`));
     const n = "all" === m.tractSrc || "hcp842" === m.tractSrc;
     t("#decpanel .dechcp").forEach((e) => {
       e.hidden = !n;
     });
-    ([e("#dectractsrc"), e("#dectractfloat"), e("#dectractcap")].filter(Boolean).forEach((e) => {
+    ([e("#dectractsrc")].filter(Boolean).forEach((e) => {
       e.value !== m.tractSrc && (e.value = m.tractSrc);
     }),
       ut(!1),
       _t());
   }
+  // Title, legend and notices: everything on the stage that says what is being shown.
   function _t() {
-    const t = P && P.maps ? P.maps().find((e) => e.id === m.map) : null,
-      a = (s.find(([e]) => e === m.style) || s[0])[1],
-      n = AtlasLib.decimateLayerLabels(t),
-      i = P && P.maps ? P.maps().filter((e) => e.hasFibers).length : 0,
-      l =
-        "all" === m.tractSrc
-          ? `All white matter tracts (HCP842${i ? ` + ${i} bundles` : ""})`
-          : "hcp842" === m.tractSrc
-            ? "HCP842 whole-brain connectome"
-            : (P && P.maps ? P.maps().find((e) => `map:${e.k}` === m.tractSrc)?.label : null) || "White matter tracts",
-      r = e("#deccap-eeg"),
-      o = e("#deccap-brain"),
-      c = e("#deccap-tracts");
-    if ((r && r.classList.toggle("off", !m.showEEG || "off" === m.elec), o)) {
-      o.classList.toggle("off", !m.showBrain);
-      const i = e("#deccap-brain-txt"),
-        s = e("#deccap-brain-sub");
-      (i && (i.textContent = n.brain), s && (s.textContent = t ? `${t.label} · ${t.hasFibers ? "Glass tracts" : a}` : "Loading…"));
+    const t = P && P.maps ? P.maps() : [],
+      n = t.find((e) => e.id === m.map) || null,
+      i = window.Atlas && window.Atlas.curated ? window.Atlas.curated() : null,
+      s = v ? i?.meta?.[+v.split(":")[1]] : null,
+      l = e("#dxtitle"),
+      r = e("#dxsub");
+    if (!l) return;
+    const o = (e, t) => (e && "Unlabeled" !== e ? e : t || "Untitled map");
+    if (s) ((l.textContent = o(s.disorder || s.dimension, s.short)), (r.textContent = "Loading this map…"));
+    else if (n) {
+      const e = /^\d+$/.test(String(n.year || "")) && !n.cite.includes(n.year) ? ` ${n.year}` : "";
+      ((l.textContent = o(n.disease, n.short)), (r.innerHTML = `${a(n.title || n.label)}<br><span>${a(n.cite)}${e}${n.journal ? ` · <i>${a(n.journal)}</i>` : ""}</span>`));
     }
-    if (c) {
-      c.classList.toggle("off", !m.showTracts);
-      const t = e("#deccap-tracts-sub");
-      t && (t.textContent = l);
-    }
-    const d = e("#decsumhint");
-    (d && (d.textContent = t ? `${n.brain} · ${t.hasFibers ? "Glass tracts" : a} · ${l}` : ""), pt());
+    const c = window.Atlas && window.Atlas.browseOrder ? window.Atlas.browseOrder().length : 0,
+      d = e("#dxloading"),
+      p = c > 0 && t.length < c && !(window.Atlas.mapsDone && window.Atlas.mapsDone());
+    (d &&
+      ((d.hidden = !p),
+      p && ((e("span", d).textContent = `Loading the other maps: ${t.length} of ${c}`), (e("progress", d).value = t.length / c))),
+      legend(n),
+      notice(n),
+      pt());
   }
   function Wt() {
     C && (Vt(), P && (wt(), P.dirty()));
@@ -2432,7 +2715,11 @@
       C && !P && (Xe(window.AtlasGL), Wt());
     }),
     document.addEventListener("atlas:map", () => {
-      P && C && (Ze(), at(!0), lt(), "all" === m.tractSrc && rt(), _t(), It(!1));
+      if (!P || !C) return;
+      // 84 maps arrive one by one: redraw the cortex only when the one being shown is among them
+      const e = m.map,
+        t = drawn;
+      (Ze(), (m.map !== e || t !== m.map) && at(!0), lt(), "all" === m.tractSrc && m.showTracts && rt(), _t(), It(!1));
     }),
     document.addEventListener("atlas:prop", () => {
       if (P && C) {
