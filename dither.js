@@ -1,4 +1,4 @@
-/*! Brain Atlas. MIT licence: see LICENSE. */
+/*! Brain Atlas. Apache-2.0 licence: see LICENSE and NOTICE. */
 // A turning brain in one-bit dots. It holds the stage while the maps download, then breaks up to show the real one,
 // and it opens the About panel. It is decoration: no map, value or map color is drawn on it.
 // Plain WebGL with a 52 KB mesh, so it can start before three.js and the map data arrive.
