@@ -76,11 +76,11 @@ h3 { font: 600 15px/1.3 var(--sans); }
 .tgroup { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
 .tlabel, .flabel { font: 500 13px/1.2 var(--sans); color: var(--ink-3); }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
-.seg button, .tclear, .dropdown > summary, .infobtn, .iconbtn, .slotnav button, .card .tools button, .menuall button, .navgrid button, .prow button, .flow .views button, .flow .player button {
+.seg button, .tclear, .dropdown > summary, .infobtn, .iconbtn, .slotnav button, .card .tools button, .menuall button, .navgrid button, .prow button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 32px; padding: 5px 11px;
   border: 1px solid transparent; border-radius: 6px; background: var(--bg-3); color: var(--ink-2); font: 500 13.5px/1.2 var(--sans);
   transition: background-color .15s, color .15s, border-color .15s; }
-.seg button:hover, .tclear:hover, .dropdown > summary:hover, .infobtn:hover, .iconbtn:hover, .slotnav button:hover, .card .tools button:hover, .menuall button:hover, .navgrid button:hover, .prow button:hover, .flow .views button:hover, .flow .player button:hover { background: #322d3f; color: var(--ink); }
+.seg button:hover, .tclear:hover, .dropdown > summary:hover, .infobtn:hover, .iconbtn:hover, .slotnav button:hover, .card .tools button:hover, .menuall button:hover, .navgrid button:hover, .prow button:hover { background: #322d3f; color: var(--ink); }
 .seg button[aria-pressed="true"], .navgrid button[aria-pressed="true"], .prow button[aria-pressed="true"] { background: var(--violet); color: #fff; }
 .seg button[aria-pressed="true"]:hover { background: #7747f5; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
@@ -382,7 +382,7 @@ section.yoked { gap: 14px; }
 .cmname .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmname .grp { color: var(--ink-3); }
 
-/* TMS targets + linear pushforward (tms.js): laid out with the Ephys classes, plus these */
+/* TMS targets + linear pushforward (tms.js): laid out with the shared stage classes below, plus these */
 .tmain { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 @media (max-width: 980px) { .tmain { grid-template-columns: minmax(0, 1fr); } }
 .tright { display: grid; gap: 12px; align-content: start; min-width: 0; }
@@ -462,8 +462,8 @@ table.tstudies tr.tnot td { color: var(--ink-3); }
 .tout.t-no { color: var(--ink-3); }
 .tout.t-comparison { color: var(--ink-3); border-style: dashed; }
 
-/* Ephys (staging prototype, ephys.js) */
-section.ephys { gap: 18px; }
+/* Shared stage: a 3D view beside its panels */
+section.tms { gap: 18px; }
 .ehead { display: grid; gap: 8px; }
 .ehead .esub { margin: 0; max-width: 92ch; color: var(--ink-2); font-size: 14.5px; }
 .econtrols { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 12px 0; border-block: 1px solid var(--line); }
@@ -481,111 +481,14 @@ section.ephys { gap: 18px; }
 .eview .load { position: absolute; inset: 0; display: grid; place-items: center; font: 12.5px var(--mono); color: var(--ink-3); text-align: center; padding: 8px; }
 .eviewbar { flex-wrap: wrap; gap: 8px 18px; justify-content: flex-start; margin-top: 0; }
 .eselect { background: var(--bg-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 4px; padding: 4px 8px; font: 14px var(--sans); max-width: 100%; }
-.esw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line-2); }
 .elegend { display: grid; gap: 3px; max-width: 360px; }
 .elegend canvas { width: 100%; height: 12px; border-radius: 3px; display: block; }
-.etk, .ecaps { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-3); }
+.etk { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-3); }
 .etk { font: 12.5px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.emaps { display: grid; gap: 14px; min-width: 0; }
-.egrp { display: grid; gap: 8px; }
-.egrp + .egrp { border-top: 1px solid var(--line); padding-top: 12px; }
-.egh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-.egh b { font: 500 13.5px var(--mono); }
-.egh span { color: var(--ink-3); font-size: 13.5px; }
-.epair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.emap { font: inherit; color: inherit; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 8px;
-  cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.emap:hover { background: var(--bg-3); }
-.emap[aria-pressed="true"] { border-color: var(--ink-2); background: var(--bg-2); }
-.emap:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.emt { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
-.ecv { position: relative; aspect-ratio: 1 / 1; width: 100%; }
-.ecv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.enone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--ink-3);
-  font-size: 13px; padding: 10px; border: 1px dashed var(--line-2); border-radius: 50%; }
-.est { font-size: 12.5px; color: var(--ink-2); min-height: 1.45em; }
-.eep { font-size: 12.5px; color: var(--ink-3); min-height: 1.45em; }
 .echip { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid #d9a441; border-radius: 9px; color: #d9a441; font-size: 12.5px; white-space: nowrap; }
 .enotes { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 92ch; font-size: 13.5px; color: var(--ink-3); }
 #tip .etr { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; align-items: center; color: var(--ink-2); }
 #tip .etr.on { color: var(--ink); font-weight: 600; }
-
-/* Flow panel (staging Ephys tab, flow.js): the SCC DBS Gradient Modes artifact's layout, in Brain Atlas's colours */
-section.flow { --surface: var(--bg-2); --surface-2: var(--bg-3); --accent: #3987e5; --neg1: #3987e5; --neg2: #a8cfff; --pos1: #e0524a;
-  --body3d: #2c2e31; --warn: #fab219; --b0: #3987e5; --b1: #d95926; --b2: #199e70; --b3: #c98500; --b4: #d55181; --bs: #7d8389;
-  display: grid; gap: 18px; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line-2); }
-.flow .fmain { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 900px) { .flow .fmain { grid-template-columns: minmax(0, 1fr); } }
-.flow .fcol { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.flow .fpanel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.flow .phead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
-.flow .ptitle { font-weight: 600; font-size: 15px; }
-.flow .psub { color: var(--ink-3); font-size: 13px; }
-.flow .chip { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--warn); border-radius: 9px; color: var(--warn); font-size: 12.5px; white-space: nowrap; font-weight: 400; }
-.flow #fl-spec { width: 100%; height: auto; display: block; }
-.flow #fl-spec text { font-family: var(--mono); font-size: 12.5px; fill: var(--ink-3); }
-.flow #fl-spec .bl { font-family: var(--sans); font-size: 12.5px; }
-.flow #fl-spec .m { cursor: pointer; }
-.flow .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); }
-.flow .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.flow .bands { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; gap: 4px 12px; align-items: center; font-size: 13px; }
-.flow .bands .row { display: contents; }
-.flow .bands .bn { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.flow .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; margin: 0; vertical-align: -1px; }
-.flow .bands .bar { position: relative; height: 10px; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
-.flow .bands .bar span { position: absolute; top: 1px; bottom: 1px; border-radius: 2px; }
-.flow .bands .bv, .flow .bands .bc { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; }
-.flow .bands .bc { color: var(--ink-3); }
-.flow .tw { overflow-x: auto; max-height: 340px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; }
-.flow .ftbl { border-collapse: collapse; width: 100%; font-size: 13px; }
-.flow .ftbl th { position: sticky; top: 0; background: var(--surface-2); text-align: right; font-weight: 500; color: var(--ink-2); padding: 6px 10px; white-space: nowrap; font-size: 12.5px; }
-.flow .ftbl th:first-child, .flow .ftbl td:first-child { text-align: left; }
-.flow .ftbl td { padding: 5px 10px; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); white-space: nowrap; }
-.flow .ftbl td:first-child { font-family: var(--sans); }
-.flow .ftbl tr { cursor: pointer; }
-.flow .ftbl tbody tr:hover { background: var(--surface-2); }
-.flow .ftbl tr[aria-selected="true"] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
-.flow .ftbl tr.dim { opacity: .4; }
-.flow .heads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-@media (min-width: 1100px) { .flow .heads { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); } }
-.flow .fstage, .flow .flat { position: relative; aspect-ratio: 1 / 1; width: 100%; }
-.flow .fstage { touch-action: none; cursor: grab; }
-.flow .fstage:active { cursor: grabbing; }
-.flow .fstage canvas { display: block; width: 100%; height: 100%; }
-.flow .flat canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.flow .empty3d { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); text-align: center; padding: 16px; pointer-events: none; }
-.flow .views { display: flex; flex-wrap: wrap; gap: 6px; }
-.flow .views button { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 5px; background: transparent; color: var(--ink-2); cursor: pointer; }
-.flow .views button:hover { background: var(--surface-2); color: var(--ink); }
-.flow .legend { display: flex; flex-direction: column; align-items: stretch; gap: 3px; max-width: 340px; font: inherit; }
-.flow .legend canvas { width: 100%; height: 12px; border-radius: 3px; display: block; }
-.flow .legend .tk { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
-.flow .legend .cap { font-size: 12.5px; color: var(--ink-3); }
-.flow .orient { position: absolute; left: 6px; bottom: 4px; font-size: 12.5px; color: var(--ink-3); pointer-events: none; }
-.flow .player { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.flow .player button { font: inherit; font-size: 13px; padding: 5px 12px; border: 1px solid var(--line-2); border-radius: 5px; background: transparent; color: var(--ink); cursor: pointer; min-width: 64px; }
-.flow .player button:hover { background: var(--surface-2); }
-.flow .player label { font: 500 12.5px/1 var(--mono); color: var(--ink-3); }
-.flow .player input[type="range"] { flex: 1; min-width: 120px; max-width: 260px; }
-.flow .player output { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); min-width: 5ch; }
-.flow .simwrap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 620px) { .flow .simwrap { grid-template-columns: minmax(0, 1fr); } }
-.flow #fl-sim { width: 100%; height: auto; display: block; }
-.flow #fl-sim rect.c { cursor: pointer; }
-.flow .like { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.flow .like .lh { color: var(--ink-3); font-size: 12.5px; margin-bottom: 2px; }
-.flow .like button { all: unset; display: grid; grid-template-columns: 12px 8ch minmax(40px, 1fr) 4ch auto; gap: 8px; align-items: center; cursor: pointer; padding: 3px 4px; border-radius: 4px; }
-.flow .like button:hover { background: var(--surface-2); }
-.flow .like .f, .flow .like .s { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.flow .like .bar { height: 8px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
-.flow .like .bar span { display: block; height: 100%; background: var(--accent); }
-.flow .pgrid { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 3px; font-size: 12.5px; }
-.flow .pgrid .h { color: var(--ink-3); font-size: 12.5px; text-align: center; padding: 2px 0; }
-.flow .pgrid .h.l { text-align: left; padding-right: 6px; }
-.flow .pgrid button { all: unset; cursor: pointer; text-align: center; padding: 7px 2px; border-radius: 4px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; border: 1px solid transparent; color: var(--ink); }
-.flow .pgrid button:hover { border-color: var(--ink-3); }
-.flow .pgrid button[aria-pressed="true"] { border: 2px solid var(--ink); }
-.flow .tag { font-size: 12.5px; border: 1px solid var(--line-2); border-radius: 9px; padding: 0 6px; color: var(--ink-2); white-space: nowrap; }
 
 
 /* ---------- Explore: the brain holds still, its evidence scrolls beside it ---------- */
