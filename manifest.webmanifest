@@ -1,6 +1,8 @@
 {
   "name": "Brain Atlas",
   "short_name": "Brain Atlas",
+  "description": "Interactive 3D brain atlas of published brain maps of disorders and behavior.",
+  "lang": "en",
   "start_url": ".",
   "scope": ".",
   "display": "browser",

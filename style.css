@@ -1,4 +1,4 @@
-/* Brain Atlas. MIT licence: see LICENSE.
+/* Brain Atlas. AGPL-3.0 licence: see LICENSE.
    Violet belongs to the brain: the dotted brain, the logo and the part that is picked.
    Controls are off-white and grey on near-black: off-white for the one next step in view,
    a raised grey for where the reader is, plain grey for the rest. Map values keep their
@@ -63,6 +63,7 @@ p { text-wrap: pretty; }
 .wrap { max-width: var(--wrap); margin-inline: auto; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 30; padding: 10px 16px; border-radius: var(--r); background: var(--paper); color: var(--on-paper); }
 .skip:focus { top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
 h1, h2, h3, h4 { margin: 0; text-wrap: balance; }

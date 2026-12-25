@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cyoren.github.io/brain-atlas/sitemap.xml

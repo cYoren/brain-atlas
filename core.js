@@ -1,4 +1,4 @@
-/*! Brain Atlas. MIT licence: see LICENSE. */
+/*! Brain Atlas. AGPL-3.0 licence: see LICENSE. */
 !(function (e) {
   "use strict";
   const n = [1, 2, 3],

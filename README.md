@@ -1,10 +1,43 @@
 # Brain Atlas
 
-Interactive 3D viewer for brain maps and territories. Browse maps by category, disorder and behavior, inspect one map in detail, compare two maps side by side, and explore cortical surfaces, tractography and TMS targets.
+[![Open the live atlas](https://img.shields.io/badge/open-cyoren.github.io%2Fbrain--atlas-6a35f0)](https://cyoren.github.io/brain-atlas/)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-6a35f0)](LICENSE)
 
-Static site, no build step, no backend.
+**Brain Atlas is an interactive 3D brain atlas of published brain maps.** See where depression, Parkinson's disease, OCD and other disorders and behaviors show up on one cortex you can turn, with every map linked to its paper and source files.
+
+Open it at **[cyoren.github.io/brain-atlas](https://cyoren.github.io/brain-atlas/)**. The full atlas (Grid, Map detail, Compare two, Favorites, Search, Metascience and TMS targets) opens with `?staging` in the URL: [cyoren.github.io/brain-atlas/?staging](https://cyoren.github.io/brain-atlas/?staging).
+
+![Brain Atlas showing a published depression map on a 3D brain, with the paper, colour bar and strongest points beside it](docs/screenshots/simple-desktop.jpg)
+
+## What you can do
+
+- **Explore a map in 3D**: turn, zoom and tap any spot to see which studies found something there. Add white matter pathways and scalp sensor positions.
+- **Browse the Grid**: maps from the field's leading groups, grouped by category, disorder and behavior.
+- **Compare two maps** side by side under one camera, on the same brain.
+- **Search every map**, list the strongest maps at a point, and save Favorites.
+- **Inspect one map in full**: its colour bar in words, strongest points, method, paper and source files.
+- **Check the evidence**: Metascience shows how much published maps agree, competing maps for the same disorder, and group against group.
+- **See TMS targets**: where sham-controlled rTMS trials aimed and what each spot reaches across every map.
+- **Study the brain**: a guided tour of the brain's parts step by step, with a quiz and a source for every fact.
+
+![Brain Atlas Study mode showing the hippocampus on a 3D brain with sourced facts](docs/screenshots/study-desktop.jpg)
+
+## Maps and data
+
+Brain Atlas brings together published maps that are usually scattered across papers, supplements and repositories:
+
+- lesion network maps of disorders and behaviors
+- DBS sweet spots and stimulation targets
+- white matter tracts and dysfunctomes
+- coordinate and transdiagnostic meta-analyses
+- multivariate brain signatures
+- behaviors including memory, pain, aphantasia and political behavior
+
+Every map keeps its authors' values and links to its paper and source files. The base layers are the fsaverage5 pial and inflated surfaces, the MNI152 2 mm template, Harvard-Oxford labels and the Desikan-Killiany parcellation. The in-app Licences section lists each source and what its licence allows.
 
 ## Run locally
+
+Static site, no build step, no backend.
 
 ```
 python3 -m http.server 8000
@@ -19,7 +52,7 @@ Open http://localhost:8000.
 - `app.js`: main app (Grid, Map detail, Compare two, Favorites, Search, Metascience) and the map picker
 - `decimate.js`: Explore, the 3D view visitors open on
 - `tms.js`: the TMS targets view
-- `study.js`, `data/regions.json`: the Study view: 62 parts of the brain step by step, and the quiz; every fact lists its sources
+- `study.js`, `data/regions.json`: the Study view, step by step through the parts of the brain, and the quiz; every fact lists its sources
 - `data/deep.json`: surfaces of the deep parts, made from the Harvard-Oxford atlas by `scripts/deep_structures.py`
 - `glossary.js`, `data/glossary.json`: the (i) buttons and the words they explain, each with its source
 - `data/plain.json`: one plain sentence per map, and what the two ends of its color bar stand for
@@ -31,10 +64,8 @@ Open http://localhost:8000.
 - `data/`: maps, cards, voxel volumes, connectome and parcellation
 - `tms/`: TMS studies and sites tables
 
-`?staging` in the URL unlocks the full tab bar (Grid, Map detail, Compare two, Favorites, Search, Metascience, TMS targets); without it the site opens the single Explore view.
+## Licence
 
-## Licences
-
-Code: MIT (see `LICENSE`). `vendor/` keeps its own notices (three.js MIT, d3 ISC). `fonts/` is SIL OFL 1.1. The bundled maps, atlases and templates keep the licences of their sources; the in-app Licences section lists them.
+Code: GNU Affero General Public License v3.0 (see `LICENSE`). `vendor/` keeps its own notices (three.js MIT, d3 ISC). `fonts/` is SIL OFL 1.1. The bundled maps, atlases and templates keep the licences of their sources; the in-app Licences section lists them.
 
 Research tool, not for clinical decisions.

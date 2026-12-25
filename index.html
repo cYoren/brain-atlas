@@ -1,26 +1,80 @@
 <!doctype html>
-<!-- Brain Atlas. MIT licence: see LICENSE. -->
+<!-- Brain Atlas. AGPL-3.0 licence: see LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brain Atlas: published brain maps of disorders and behavior, in 3D</title>
-<meta name="description" content="See where depression, OCD, Parkinson's and other conditions show up in the brain. 84 published maps on one 3D cortex, each with its paper, peaks and sources.">
+<title>Brain Atlas: interactive 3D brain maps of disorders and behavior</title>
+<meta name="description" content="Interactive 3D brain atlas: see where depression, Parkinson's, OCD and other disorders show up in published brain maps, with papers, sources and a study mode.">
+<meta name="author" content="Gustavo Marcelino">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#111015">
+<link rel="canonical" href="https://cyoren.github.io/brain-atlas/">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:site_name" content="Brain Atlas">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Brain Atlas">
-<meta property="og:description" content="Published brain maps of disorders and behavior, on one 3D brain you can turn.">
+<meta property="og:title" content="Brain Atlas: interactive 3D brain maps of disorders and behavior">
+<meta property="og:description" content="See where depression, Parkinson's, OCD and other disorders show up in published brain maps on one 3D brain, with papers and sources.">
 <meta property="og:url" content="https://cyoren.github.io/brain-atlas/">
 <meta property="og:image" content="https://cyoren.github.io/brain-atlas/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A brain drawn in violet and pale lilac dots, beside the name Brain Atlas">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brain Atlas: interactive 3D brain maps of disorders and behavior">
+<meta name="twitter:description" content="See where depression, Parkinson's, OCD and other disorders show up in published brain maps on one 3D brain, with papers and sources.">
+<meta name="twitter:image" content="https://cyoren.github.io/brain-atlas/preview.png">
+<meta name="twitter:image:alt" content="A brain drawn in violet and pale lilac dots, beside the name Brain Atlas">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://cyoren.github.io/brain-atlas/#website",
+      "url": "https://cyoren.github.io/brain-atlas/",
+      "name": "Brain Atlas",
+      "description": "Interactive 3D brain atlas of published brain maps of disorders and behavior.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://cyoren.github.io/brain-atlas/#app",
+      "name": "Brain Atlas",
+      "url": "https://cyoren.github.io/brain-atlas/",
+      "description": "Interactive 3D brain atlas: see where depression, Parkinson's, OCD and other disorders show up in published brain maps, with papers, sources and a study mode.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any web browser with JavaScript and WebGL",
+      "browserRequirements": "Requires JavaScript and WebGL",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+      "codeRepository": "https://github.com/cYoren/brain-atlas",
+      "author": {
+        "@type": "Person",
+        "name": "Gustavo Marcelino",
+        "url": "https://github.com/cYoren"
+      },
+      "keywords": "brain atlas, 3D brain, brain maps, neuroimaging, lesion network mapping, DBS, TMS, connectomics, neuroanatomy, neuroscience",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Students, clinicians and researchers in neuroscience and neurology"
+      },
+      "isPartOf": {
+        "@id": "https://cyoren.github.io/brain-atlas/#website"
+      }
+    }
+  ]
+}
+</script>
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="data/brain-lite.json" as="fetch" crossorigin>
@@ -31,6 +85,7 @@
 /* whoever left the details open gets them back, before anything is drawn */ try { localStorage.getItem("atlas.details") && document.body.classList.add("dx-details"); } catch (e) {}</script>
 
 <a class="skip" href="#main">Skip to the atlas</a>
+<h1 class="sr-only">Brain Atlas: interactive 3D brain maps of disorders and behavior</h1>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <div class="wrap">
@@ -445,7 +500,7 @@
           <tr><td>Desikan-Killiany parcellation</td><td>Region names and outlines</td><td><a href="https://github.com/MICA-MNI/ENIGMA/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a> (vertex labels, ENIGMA Toolbox); <a href="https://github.com/freesurfer/freesurfer/blob/dev/LICENSE" target="_blank" rel="noopener">FreeSurfer licence</a> (colors)</td><td>Any use; keep the copyright notice; copies of FreeSurfer files carry Part B.</td></tr>
           <tr><td>Harvard-Oxford atlas (FSL)</td><td>Peak labels; ENIGMA and Mišić regions; the deep parts drawn in Study</td><td><a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/#/license" target="_blank" rel="noopener">FSL licence</a></td><td>Non-commercial only.</td></tr>
           <tr class="grp"><td colspan="4">Software</td></tr>
-          <tr><td>Brain Atlas (this site's code)</td><td>Brain Atlas contributors</td><td><a href="LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
+          <tr><td>Brain Atlas (this site's code)</td><td>Brain Atlas</td><td><a href="LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></td><td>Any use; changed versions and network services must share their source under AGPL-3.0.</td></tr>
           <tr><td>three.js, OrbitControls</td><td>3D brains</td><td><a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE" target="_blank" rel="noopener">MIT</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>d3</td><td>Plots and grids</td><td><a href="https://github.com/d3/d3/blob/main/LICENSE" target="_blank" rel="noopener">ISC</a></td><td>Any use; keep the copyright notice.</td></tr>
           <tr><td>Archivo typeface</td><td>All text</td><td><a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a></td><td>Any use; the font files keep this licence.</td></tr>
@@ -453,7 +508,7 @@
         </tbody>
       </table></div>
     </details>
-    <p class="copyright">© 2026 Brain Atlas · code: MIT licence (<a href="LICENSE" target="_blank" rel="noopener">licence</a>) · maps and atlases keep their own licences (above) · research use, not for clinical decisions</p>
+    <p class="copyright">© 2026 Brain Atlas · code: AGPL-3.0 licence (<a href="LICENSE" target="_blank" rel="noopener">licence</a>) · maps and atlases keep their own licences (above) · research use, not for clinical decisions</p>
   </footer>
 </div>
 
