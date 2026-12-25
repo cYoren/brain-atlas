@@ -2667,7 +2667,7 @@
           (e(".picknone", d).hidden = n));
       },
       f = (e) => {
-        ((o.open = !1), i(e));
+        ((o.open = !1), o.querySelector("summary").focus({ preventScroll: !0 }), i(e));
       };
     (o.addEventListener("toggle", () => {
       if (!o.open) return;
