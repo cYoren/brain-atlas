@@ -1,3 +1,10 @@
+<!-- Status: current. Last verified: 2026-12-26 against main 5151571.
+Owner: feature list, run instructions and layout summary. Map counts and
+values live in data/, version in CITATION.cff, per-source licences in the
+in-app Licences section. Docs index and write rules: AGENTS.md.
+Supersedes or expiry: none, update in the same PR that adds or removes a
+view, a top-level script or a data pipeline. -->
+
 # Brain Atlas
 
 [![Open the live atlas](https://img.shields.io/badge/open-cyoren.github.io%2Fbrain--atlas-6a35f0)](https://cyoren.github.io/brain-atlas/)
@@ -64,7 +71,7 @@ Open http://localhost:8000.
 - `data/plain.json`: one plain sentence per map, and what the two ends of its color bar stand for
 - `dither.js`: the turning brain in dots shown while the maps load and in About; decoration only, it carries no data. `data/brain-lite.json` is its small mesh, `brain-still.png` its still for browsers without WebGL
 - `icon*`, `favicon-*`, `apple-touch-icon.png`, `manifest.webmanifest`, `preview.png`: icons and the link preview image
-- `scripts/`: how the small mesh and the icons are made
+- `scripts/`: the NeuroVault importer (`import_neurovault.py`, spec in `curated_neurovault_batch.json`) that writes the map data under `data/`, plus how the small mesh, the deep structures and the icons are made. Generated data is regenerated with these, never hand-edited (see `AGENTS.md`)
 - `static.js`, `core.js`, `lib.js`: data loading and helpers
 - `vendor/`: three.js, OrbitControls, d3
 - `data/`: maps, cards, voxel volumes, connectome and parcellation
