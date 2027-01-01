@@ -18,6 +18,7 @@ not a docs folder, so do not add an index there.
 | File | Status | Owns |
 | --- | --- | --- |
 | `README.md` | current | What the atlas does, how to run it, and the layout summary. Points at the owners below instead of copying their facts. |
+| `llms.txt` | current | Short citable summary for AI assistants and generative search. Points at README, CITATION.cff and the live site; copies no map counts or licence terms beyond the pointer. |
 | `AGENTS.md` | current | This index, the canonical owners and the docs write rules. |
 | `CITATION.cff` | current | Citation metadata, version and release date. The only place a version or release date is written. |
 | `LICENSE`, `NOTICE` | current | Code licence and attribution. Never paraphrase them into a new claim elsewhere. |
