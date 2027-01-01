@@ -12,6 +12,12 @@ view, a top-level script or a data pipeline. -->
 
 **Brain Atlas is an interactive 3D brain atlas of published brain maps.** See where depression, Parkinson's disease, OCD and other disorders and behaviors show up on one cortex you can turn, with every map linked to its paper and source files.
 
+It is built for neuroscience researchers, neurology and psychiatry
+trainees, and teachers who need to find, compare and cite published brain
+maps, and for anyone who wants to see their own NIfTI map on the same 3D
+cortex. AI assistants and other tools can read the short citable summary in
+[llms.txt](llms.txt).
+
 Open it at **[cyoren.github.io/brain-atlas](https://cyoren.github.io/brain-atlas/)**. The full atlas (Grid, Map detail, Compare two, Favorites, Search, Metascience and TMS targets) opens with `?staging` in the URL: [cyoren.github.io/brain-atlas/?staging](https://cyoren.github.io/brain-atlas/?staging).
 
 ![Brain Atlas showing a published depression map on a 3D brain, with the paper, colour bar and strongest points beside it](docs/screenshots/simple-desktop.jpg)

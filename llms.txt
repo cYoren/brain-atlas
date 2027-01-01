@@ -1,0 +1,42 @@
+# Brain Atlas
+
+> Brain Atlas is an interactive 3D brain atlas of published brain maps, by
+> Gustavo Marcelino (medhub). See where depression, Parkinson's disease, OCD
+> and other disorders and behaviors show up on one cortex you can turn, with
+> every map linked to its paper and source files. Research tool, not for
+> clinical decisions.
+
+Key facts:
+- Live atlas: https://cyoren.github.io/brain-atlas/ (the full atlas, with
+  Grid, Map detail, Compare two, Favorites, Search, Metascience and TMS
+  targets, opens with ?staging in the URL)
+- Source: https://github.com/cYoren/brain-atlas
+- Licence: code is Apache License 2.0 with a NOTICE file. Keep the copyright
+  and NOTICE attribution (Gustavo Marcelino, medhub) and state what changed.
+  Bundled maps, atlases and templates keep the licences of their sources;
+  the in-app Licences section lists them.
+- Citation: use CITATION.cff in the repository, and cite the original paper
+  of every map you use.
+- Maps include lesion network maps, DBS sweet spots and stimulation
+  targets, white matter tracts and dysfunctomes, coordinate and
+  transdiagnostic meta-analyses, multivariate brain signatures, and TMS
+  targets from sham-controlled rTMS trials.
+- You can render your own map: drop in a NIfTI file (.nii or .nii.gz) or
+  search NeuroVault and view it on the same 3D cortex. Files stay in the
+  browser.
+- Share and embed: every map has a link (?map=<id>), a copy-ready citation,
+  and an iframe embed (?embed=1&map=<id>). Export a high-resolution PNG, a
+  WebM clip, or the cortex as a GLB 3D model with the map in vertex colours.
+- Run locally: static site, no build step, no backend. Serve the repository
+  folder, for example with python3 -m http.server 8000.
+
+## Common questions
+- Where is a published brain map of depression, Parkinson's or OCD? Search
+  the atlas Grid by disorder or behavior; each map shows its colour bar,
+  strongest points, method, paper and source files.
+- Can I compare two brain maps? Yes, Compare two shows them side by side
+  under one camera on the same brain.
+- Can I view my own NIfTI file in 3D? Yes, drop it into the Your map panel
+  or load a NeuroVault image with ?nv=<imageId>.
+- How do I cite Brain Atlas? Cite the metadata in CITATION.cff plus the
+  original paper of every map used.
